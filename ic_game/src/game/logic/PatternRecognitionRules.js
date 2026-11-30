@@ -43,6 +43,59 @@ export class AnswerSlot {
   }
 }
 
+/**
+ * Gerencia a organização visual dos post-its brancos nos slots da bandeja.
+ * Mantém o mapeamento `slotIndex -> optionIndex`, permitindo reorganizar as
+ * opções sem alterar a identidade (`optionIndex`) usada na validação da resposta.
+ */
+export class TrayArrangement {
+  constructor(count = 0) {
+    this.slots = [];
+    this.reset(count);
+  }
+
+  reset(count = 0) {
+    const safeCount = Math.max(0, Number(count) || 0);
+    this.slots = Array.from({ length: safeCount }, (_, i) => i);
+  }
+
+  get length() {
+    return this.slots.length;
+  }
+
+  getSlotOf(optionIndex) {
+    return this.slots.indexOf(optionIndex);
+  }
+
+  getOptionAt(slotIndex) {
+    if (slotIndex < 0 || slotIndex >= this.slots.length) return NO_ANSWER;
+    return this.slots[slotIndex];
+  }
+
+  /**
+   * Troca os donos de dois slots da bandeja.
+   * @param {number} fromSlot
+   * @param {number} toSlot
+   * @returns {number} Índice da opção que ocupava `toSlot` e foi movida para `fromSlot`, ou NO_ANSWER.
+   */
+  moveOrSwap(fromSlot, toSlot) {
+    if (
+      fromSlot === toSlot ||
+      fromSlot < 0 ||
+      toSlot < 0 ||
+      fromSlot >= this.slots.length ||
+      toSlot >= this.slots.length
+    ) {
+      return NO_ANSWER;
+    }
+
+    const displacedOption = this.slots[toSlot];
+    this.slots[toSlot] = this.slots[fromSlot];
+    this.slots[fromSlot] = displacedOption;
+    return displacedOption;
+  }
+}
+
 export function evaluateAnswer(occupantIndex, correctOptionIndex) {
   if (occupantIndex === NO_ANSWER) return AnswerStatus.EMPTY;
   return occupantIndex === correctOptionIndex
@@ -57,6 +110,37 @@ export function evaluateAnswer(occupantIndex, correctOptionIndex) {
 export function isOverSlot(px, py, slotX, slotY, slotSize, tolerance = 0.7) {
   const limit = slotSize * tolerance;
   return Math.abs(px - slotX) <= limit && Math.abs(py - slotY) <= limit;
+}
+
+/**
+ * Encontra o índice do slot da bandeja mais próximo sob a posição (px, py).
+ * @param {number} px
+ * @param {number} py
+ * @param {Array<{x: number, y: number, size: number}>} traySlots
+ * @param {number} [tolerance=0.65]
+ * @returns {number} Índice do slot ou NO_ANSWER (-1).
+ */
+export function findTraySlotAt(px, py, traySlots, tolerance = 0.65) {
+  if (!Array.isArray(traySlots) || traySlots.length === 0) return NO_ANSWER;
+
+  let bestIndex = NO_ANSWER;
+  let bestDistSq = Infinity;
+
+  for (let i = 0; i < traySlots.length; i++) {
+    const slot = traySlots[i];
+    if (!slot || !isOverSlot(px, py, slot.x, slot.y, slot.size, tolerance)) {
+      continue;
+    }
+    const dx = px - slot.x;
+    const dy = py - slot.y;
+    const distSq = dx * dx + dy * dy;
+    if (distSq < bestDistSq) {
+      bestDistSq = distSq;
+      bestIndex = i;
+    }
+  }
+
+  return bestIndex;
 }
 
 /**

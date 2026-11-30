@@ -5,7 +5,9 @@ import {
   AnswerSlot,
   AnswerStatus,
   NO_ANSWER,
+  TrayArrangement,
   evaluateAnswer,
+  findTraySlotAt,
   isOverSlot,
   shuffleLevelOptions,
 } from "./PatternRecognitionRules.js";
@@ -99,6 +101,48 @@ test("isOverSlot", () => {
   assert.ok(isOverSlot(100, 100, 100, 100, 80));
   assert.ok(isOverSlot(140, 100, 100, 100, 80)); // dentro da tolerância
   assert.ok(!isOverSlot(200, 100, 100, 100, 80));
+});
+
+test("TrayArrangement: inicialização, troca entre slots e índices inválidos", () => {
+  const tray = new TrayArrangement(4);
+  assert.equal(tray.length, 4);
+  assert.equal(tray.getSlotOf(2), 2);
+  assert.equal(tray.getOptionAt(2), 2);
+
+  // Troca opção 0 (slot 0) com opção 3 (slot 3)
+  const displaced = tray.moveOrSwap(0, 3);
+  assert.equal(displaced, 3);
+  assert.equal(tray.getSlotOf(0), 3);
+  assert.equal(tray.getSlotOf(3), 0);
+  assert.equal(tray.getOptionAt(3), 0);
+  assert.equal(tray.getOptionAt(0), 3);
+
+  // No-op no mesmo slot ou fora dos limites
+  assert.equal(tray.moveOrSwap(1, 1), NO_ANSWER);
+  assert.equal(tray.moveOrSwap(-1, 2), NO_ANSWER);
+  assert.equal(tray.moveOrSwap(1, 99), NO_ANSWER);
+
+  // Reset restaura ordem original
+  tray.reset(3);
+  assert.equal(tray.length, 3);
+  assert.equal(tray.getOptionAt(0), 0);
+  assert.equal(tray.getOptionAt(3), NO_ANSWER);
+});
+
+test("findTraySlotAt: identifica slot sob o ponteiro e escolhe o mais próximo", () => {
+  const slots = [
+    { x: 100, y: 400, size: 80 },
+    { x: 200, y: 400, size: 80 },
+    { x: 300, y: 400, size: 80 },
+  ];
+
+  assert.equal(findTraySlotAt(105, 405, slots), 0);
+  assert.equal(findTraySlotAt(195, 395, slots), 1);
+  // Próximo à fronteira entre 0 e 1, mas mais perto de 1
+  assert.equal(findTraySlotAt(155, 400, slots), 1);
+  // Fora de qualquer slot
+  assert.equal(findTraySlotAt(500, 400, slots), NO_ANSWER);
+  assert.equal(findTraySlotAt(100, 400, []), NO_ANSWER);
 });
 
 test("shuffleLevelOptions: preserva todas as opções e atualiza correctOptionIndex", () => {

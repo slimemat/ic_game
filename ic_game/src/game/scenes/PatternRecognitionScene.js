@@ -4,7 +4,9 @@ import {
   AnswerSlot,
   AnswerStatus,
   NO_ANSWER,
+  TrayArrangement,
   evaluateAnswer,
+  findTraySlotAt,
   isOverSlot,
   shuffleLevelOptions,
 } from "../logic/PatternRecognitionRules";
@@ -83,13 +85,16 @@ export default class PatternRecognitionScene extends Phaser.Scene {
     this.onStepChangeCallback = onStepChangeCallback;
 
     this.slot = new AnswerSlot();
+    this.tray = new TrayArrangement();
     this.currentStepIndex = 0;
     this.levelObjects = [];
     this.taskObjects = [];
     this.options = [];
+    this.traySlots = [];
     this.clouds = [];
     this.slotInfo = null;
     this.slotHot = false;
+    this.hoveredTrayIndex = NO_ANSWER;
     this.isDragging = false;
     this.isSolved = false;
     this.isTransitioning = false;
@@ -222,6 +227,7 @@ export default class PatternRecognitionScene extends Phaser.Scene {
     this.levelData = shuffleLevelOptions(rawConfig);
     this.currentStepIndex = 0;
     this.slot.clear();
+    this.tray.reset(this.levelData.answerOptions.length);
     this.isDragging = false;
     this.isSolved = false;
     this.onSlotChangeCallback?.({ isSlotFilled: false, isInteracting: false });
@@ -427,8 +433,10 @@ export default class PatternRecognitionScene extends Phaser.Scene {
     this.levelObjects = [];
     this.taskObjects = [];
     this.options = [];
+    this.traySlots = [];
     this.slotInfo = null;
     this.slotHot = false;
+    this.hoveredTrayIndex = NO_ANSWER;
   }
 
   /**
@@ -816,9 +824,20 @@ export default class PatternRecognitionScene extends Phaser.Scene {
       rowGap: boxSize * 1.25,
     });
 
-    this.options = values.map((value, index) =>
-      this.createOption(value, index, positions[index], boxSize, baseSize),
-    );
+    this.traySlots = positions.map((pos) => {
+      const box = this.trackTask(
+        this.add
+          .rectangle(pos.x, pos.y, boxSize, boxSize, 0x000000, 0.18)
+          .setStrokeStyle(1.5, 0xffffff, 0.25),
+      );
+      return { x: pos.x, y: pos.y, size: boxSize, box };
+    });
+
+    this.options = values.map((value, index) => {
+      const traySlotIndex = this.tray.getSlotOf(index);
+      const home = positions[traySlotIndex >= 0 ? traySlotIndex : index];
+      return this.createOption(value, index, home, boxSize, baseSize);
+    });
 
     if (!this.slot.isEmpty) {
       const piece = this.options[this.slot.occupant];
@@ -838,12 +857,6 @@ export default class PatternRecognitionScene extends Phaser.Scene {
    * @returns {Phaser.GameObjects.Container}
    */
   createOption(value, index, home, boxSize, baseSize) {
-    this.trackTask(
-      this.add
-        .rectangle(home.x, home.y, boxSize, boxSize, 0x000000, 0.18)
-        .setStrokeStyle(1.5, 0xffffff, 0.25),
-    );
-
     const stripH = boxSize * 0.18;
     const tileShadow = this.add.rectangle(
       2,
@@ -1186,6 +1199,7 @@ export default class PatternRecognitionScene extends Phaser.Scene {
     if (this.isInputLocked && this.isDragging) {
       this.isDragging = false;
       this.setSlotHighlight(false);
+      this.setTraySlotHighlight(NO_ANSWER);
       this.options.forEach((piece, index) => {
         piece.setDepth(0);
         const shadow = piece.getData("tileShadow");
@@ -1298,7 +1312,18 @@ export default class PatternRecognitionScene extends Phaser.Scene {
     if (this.isInputLocked || !this.isOption(piece)) return;
 
     piece.setPosition(dragX, dragY);
-    this.setSlotHighlight(this.isPieceOverSlot(piece));
+    if (this.isPieceOverSlot(piece)) {
+      this.setSlotHighlight(true);
+      this.setTraySlotHighlight(NO_ANSWER);
+      return;
+    }
+
+    this.setSlotHighlight(false);
+    const currentTrayIndex = this.tray.getSlotOf(piece.getData("optionIndex"));
+    const hoveredIndex = findTraySlotAt(piece.x, piece.y, this.traySlots);
+    this.setTraySlotHighlight(
+      hoveredIndex !== currentTrayIndex ? hoveredIndex : NO_ANSWER,
+    );
   }
 
   onDragEnd(pointer, piece) {
@@ -1306,6 +1331,7 @@ export default class PatternRecognitionScene extends Phaser.Scene {
 
     this.isDragging = false;
     this.setSlotHighlight(false);
+    this.setTraySlotHighlight(NO_ANSWER);
     piece.setDepth(0);
 
     const shadow = piece.getData("tileShadow");
@@ -1314,13 +1340,59 @@ export default class PatternRecognitionScene extends Phaser.Scene {
     if (this.isPieceOverSlot(piece)) {
       this.dropIntoSlot(piece);
     } else {
-      this.sendHome(piece);
+      const currentTrayIndex = this.tray.getSlotOf(
+        piece.getData("optionIndex"),
+      );
+      const targetTrayIndex = findTraySlotAt(piece.x, piece.y, this.traySlots);
+
+      if (
+        targetTrayIndex !== NO_ANSWER &&
+        currentTrayIndex !== NO_ANSWER &&
+        targetTrayIndex !== currentTrayIndex
+      ) {
+        this.swapTrayPositions(piece, currentTrayIndex, targetTrayIndex);
+      } else {
+        this.sendHome(piece);
+      }
     }
 
     this.onSlotChangeCallback?.({
       isSlotFilled: !this.slot.isEmpty,
       isInteracting: false,
     });
+  }
+
+  /**
+   * Reorganiza a posição de uma nota branca na bandeja, trocando-a com a
+   * nota (ou espaço vazio) do slot de destino.
+   */
+  swapTrayPositions(piece, fromSlotIndex, toSlotIndex) {
+    const originSlot = this.traySlots[fromSlotIndex];
+    const targetSlot = this.traySlots[toSlotIndex];
+    if (!originSlot || !targetSlot) {
+      this.sendHome(piece);
+      return;
+    }
+
+    const displacedOptionIndex = this.tray.moveOrSwap(
+      fromSlotIndex,
+      toSlotIndex,
+    );
+
+    piece.setData("home", { x: targetSlot.x, y: targetSlot.y });
+    this.sendHome(piece);
+
+    if (displacedOptionIndex !== NO_ANSWER) {
+      const displacedPiece = this.options[displacedOptionIndex];
+      if (displacedPiece) {
+        displacedPiece.setData("home", { x: originSlot.x, y: originSlot.y });
+        if (this.slot.occupant !== displacedOptionIndex) {
+          this.sendHome(displacedPiece);
+        }
+      }
+    }
+
+    AudioManager.play("swipe", { volume: 0.4 });
   }
 
   dropIntoSlot(piece, { duration = MOVE_MS } = {}) {
@@ -1371,6 +1443,24 @@ export default class PatternRecognitionScene extends Phaser.Scene {
       isHot ? 3.5 : 2.5,
       isHot ? this.theme.ui.optionBorderActive : this.theme.ui.slotBorder,
     );
+  }
+
+  setTraySlotHighlight(trayIndex) {
+    if (this.hoveredTrayIndex === trayIndex) return;
+
+    const prevBox = this.traySlots[this.hoveredTrayIndex]?.box;
+    if (prevBox) {
+      prevBox.setFillStyle(0x000000, 0.18);
+      prevBox.setStrokeStyle(1.5, 0xffffff, 0.25);
+    }
+
+    this.hoveredTrayIndex = trayIndex;
+
+    const nextBox = this.traySlots[trayIndex]?.box;
+    if (nextBox) {
+      nextBox.setFillStyle(0x38bdf8, 0.18);
+      nextBox.setStrokeStyle(2.5, this.theme.ui.optionBorderActive, 0.9);
+    }
   }
 
   updateSlotVisuals() {

@@ -749,6 +749,7 @@ onUnmounted(() => {
 }
 
 .story-mode-container {
+  --chat-font-size: 1.2rem;
   display: flex;
   flex-direction: column;
   height: 100vh;
@@ -857,7 +858,7 @@ onUnmounted(() => {
   max-width: 90%;
   padding: 10px 15px;
   line-height: 28px;
-  font-size: 1.1rem;
+  font-size: var(--chat-font-size);
   text-align: left;
 }
 
@@ -984,7 +985,7 @@ onUnmounted(() => {
   border-top: none;
   border-right: none;
   border-bottom: none;
-  font-size: 1.1rem;
+  font-size: var(--chat-font-size);
   font-family: inherit;
   transition: transform 0.2s;
 }
@@ -1077,7 +1078,6 @@ onUnmounted(() => {
 @media (max-width: 600px) {
   .message-bubble {
     max-width: 95%;
-    font-size: 1rem;
   }
   .avatar-container {
     width: 55px;
