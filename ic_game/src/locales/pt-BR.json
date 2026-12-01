@@ -193,6 +193,10 @@
     "charade-game": {
       "title": "Detetive de Charadas",
       "description": "Resolva charadas de lógica montando esquemas no canvas."
+    },
+    "python-blocks": {
+      "title": "Python em Blocos",
+      "description": "Monte códigos Python com blocos, cace bugs e cumpra pedidos de clientes."
     }
   },
   "matrix": {

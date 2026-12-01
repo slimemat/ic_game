@@ -8,6 +8,7 @@ import TestGame from "./components/TestGame.vue";
 import PatternRecognitionGame from "./components/PatternRecognitionGame.vue";
 import MatrixMirrorGame from "./components/MatrixMirrorGame.vue";
 import CharadeGame from "./components/CharadeGame.vue";
+import PythonBlocksGame from "./components/PythonBlocksGame.vue";
 import StoryMode from "./components/StoryMode.vue";
 import StoryDashboard from "./components/StoryDashboard.vue";
 import PromotionModal from "./components/ui/PromotionModal.vue";
@@ -187,6 +188,12 @@ function playGame(gameId) {
   />
   <CharadeGame
     v-else-if="activeScreen === 'charade-game'"
+    @back="goToMenu()"
+    @quit="goToMenu()"
+  />
+  <PythonBlocksGame
+    v-else-if="activeScreen === 'python-blocks'"
+    :story-mode="session.activeMode === 'story'"
     @back="goToMenu()"
     @quit="goToMenu()"
   />
