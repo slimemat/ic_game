@@ -304,44 +304,48 @@ function handleConfirmSkip() {
             <span class="step-dot-indicator" aria-hidden="true">
               {{ isNoteCompleted(idx) ? "✓" : idx + 1 }}
             </span>
-            <span class="step-dot-label">{{ $t(note.shortTagKey) }}</span>
+            <span v-if="idx === activeStepIndex" class="step-dot-label">
+              {{ $t(note.shortTagKey) }}
+            </span>
           </button>
         </div>
 
-        <!-- 3. FASE DE LEITURA (Demonstração animada sem arena concorrente) -->
-        <TutorialDemoStage
-          v-if="currentActiveNote && isReadStep"
-          :note="currentActiveNote"
-        />
+        <div class="tutorial-stage-area">
+          <!-- 3. FASE DE LEITURA (Demonstração animada sem arena concorrente) -->
+          <TutorialDemoStage
+            v-if="currentActiveNote && isReadStep"
+            :note="currentActiveNote"
+          />
 
-        <!-- 4. FASE DE PRÁTICA (Arena limpa sem post-it no meio) -->
-        <TouchRotationArena
-          v-else-if="
-            currentActiveNote && currentActiveNote.arenaMode === 'touch_dial'
-          "
-          :targetAngle="currentActiveNote.targetAngle ?? 180"
-          :isSolved="Boolean(currentStepSolvedOptionId)"
-          @step-solved="markStepSolved"
-          @step-error="handleStepError"
-        />
-        <MatrixTutorialArena
-          v-else-if="
-            currentActiveNote && tutorial?.interactionType === 'matrix'
-          "
-          :note="currentActiveNote"
-          :isSolved="Boolean(currentStepSolvedOptionId)"
-          @step-solved="markStepSolved"
-          @step-error="handleStepError"
-        />
-        <SpatialProjectionArena
-          v-else-if="currentActiveNote"
-          :options="currentStepOptions"
-          :actionKey="currentActiveNote.actionKey"
-          :initialPlacedOptionId="currentStepSolvedOptionId"
-          :sandboxMode="true"
-          @option-placed="handleOptionPlaced"
-          @option-removed="handleOptionRemoved"
-        />
+          <!-- 4. FASE DE PRÁTICA (Arena limpa sem post-it no meio) -->
+          <TouchRotationArena
+            v-else-if="
+              currentActiveNote && currentActiveNote.arenaMode === 'touch_dial'
+            "
+            :targetAngle="currentActiveNote.targetAngle ?? 180"
+            :isSolved="Boolean(currentStepSolvedOptionId)"
+            @step-solved="markStepSolved"
+            @step-error="handleStepError"
+          />
+          <MatrixTutorialArena
+            v-else-if="
+              currentActiveNote && tutorial?.interactionType === 'matrix'
+            "
+            :note="currentActiveNote"
+            :isSolved="Boolean(currentStepSolvedOptionId)"
+            @step-solved="markStepSolved"
+            @step-error="handleStepError"
+          />
+          <SpatialProjectionArena
+            v-else-if="currentActiveNote"
+            :options="currentStepOptions"
+            :actionKey="currentActiveNote.actionKey"
+            :initialPlacedOptionId="currentStepSolvedOptionId"
+            :sandboxMode="true"
+            @option-placed="handleOptionPlaced"
+            @option-removed="handleOptionRemoved"
+          />
+        </div>
 
         <!-- 5. RODAPÉ DA JANELA -->
         <footer class="tutorial-window-footer">
@@ -469,11 +473,21 @@ function handleConfirmSkip() {
 
 .tutorial-window-body {
   padding: 10px 12px 12px;
+  min-height: min(440px, 68svh);
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
   gap: 10px;
   overflow-y: auto;
   overscroll-behavior: contain;
+}
+
+.tutorial-stage-area {
+  flex: 1;
+  min-height: 270px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 /* ── PASTA MANILA + POST-IT DE EXPLICAÇÃO ── */
@@ -496,22 +510,24 @@ function handleConfirmSkip() {
 }
 
 .step-dot-pill {
-  flex: 1;
-  min-width: 0;
+  flex: 0 0 auto;
+  min-width: 34px;
+  height: 34px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  padding: 5px 10px;
+  gap: 7px;
+  padding: 4px 8px;
   border-radius: 999px;
   border: 1px solid #cbd5e1;
   background: #f8fafc;
   color: #64748b;
   font-family: var(--font-main);
-  font-size: 0.74rem;
+  font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
   transition:
+    flex-grow 0.16s ease,
     background-color 0.16s ease,
     border-color 0.16s ease,
     color 0.16s ease;
@@ -523,9 +539,12 @@ function handleConfirmSkip() {
 }
 
 .step-dot-pill.is-active {
+  flex: 1;
+  padding: 5px 12px;
   background: #e0f2fe;
   border-color: #0284c7;
   color: #0369a1;
+  font-size: 0.86rem;
   font-weight: 700;
 }
 
@@ -536,17 +555,20 @@ function handleConfirmSkip() {
 }
 
 .step-dot-indicator {
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   border-radius: 50%;
   display: inline-grid;
   place-items: center;
-  font-size: 0.7rem;
+  font-size: 0.74rem;
   font-weight: 700;
   background: rgba(148, 163, 184, 0.25);
 }
 
 .step-dot-pill.is-active .step-dot-indicator {
+  width: 22px;
+  height: 22px;
+  font-size: 0.82rem;
   background: #0284c7;
   color: #ffffff;
 }

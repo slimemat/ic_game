@@ -588,7 +588,6 @@ export default class MatrixMirrorScene extends Phaser.Scene {
   /** O espelho some, os painéis deslizam até o centro e se sobrepõem; depois, o carimbo. */
   playWinAnimation() {
     this.isAnimating = true;
-    AudioManager.play("win");
 
     this.interactives.forEach((obj) => obj.disableInteractive());
 
