@@ -169,11 +169,11 @@ export const STORY_STAGES = Object.freeze([
     titleKey: "story.stages.stage4.title",
     descriptionKey: "story.stages.stage4.description",
     gameId: "matrix-mirror",
-    targetChallengesCount: 3,
+    targetChallengesCount: 10,
     tags: ["hard", "special"],
-    xpRewardPerChallenge: 50,
-    completionBonusXp: 150,
-    perfectBonusXp: 50,
+    xpRewardPerChallenge: 35, // 10 * 35 = 350 XP
+    completionBonusXp: 100, // 350 + 100 = 450 XP
+    perfectBonusXp: 50, // Bônus extra ao concluir com 3 estrelas (0 erros) -> Total 500 XP
     patternConfig: {
       difficultyTier: 3,
       minSequenceLength: 1,

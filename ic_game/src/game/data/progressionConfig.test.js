@@ -83,28 +83,28 @@ test("STORY_STAGES: Stage 3 focuses exclusively on 5 pure color challenges and p
   assert.equal(stage3.nextStageId, "stage-4-matrix-manipulation");
 });
 
-test("STORY_STAGES: Stage 4 integrates Matrix Mirror with 3 levels and keeps player as intern", () => {
+test("STORY_STAGES: Stage 4 integrates Matrix Mirror with 10 levels and keeps player as intern", () => {
   const stage4 = STORY_STAGES.find(
     (s) => s.id === "stage-4-matrix-manipulation",
   );
   assert.ok(stage4);
   assert.equal(stage4.gameId, "matrix-mirror");
-  assert.equal(stage4.targetChallengesCount, 3);
+  assert.equal(stage4.targetChallengesCount, 10);
 
   // Cumulative payout across all 4 stages
   const totalBaseAndCompletion = STORY_STAGES.reduce(
     (acc, s) => acc + calculateStageTotalPayout(s),
     0,
   );
-  // Stage 1 (200) + Stage 2 (200) + Stage 3 (275) + Stage 4 (300) = 975 XP
-  assert.equal(totalBaseAndCompletion, 975);
+  // Stage 1 (200) + Stage 2 (200) + Stage 3 (275) + Stage 4 (450) = 1125 XP
+  assert.equal(totalBaseAndCompletion, 1125);
 
   const totalWithPerfectStars = STORY_STAGES.reduce(
     (acc, s) => acc + calculateStageTotalPayout(s) + (s.perfectBonusXp || 0),
     0,
   );
-  // 975 + 25 + 30 + 40 + 50 = 1120 XP
-  assert.equal(totalWithPerfectStars, 1120);
+  // 1125 + 25 + 30 + 40 + 50 = 1270 XP
+  assert.equal(totalWithPerfectStars, 1270);
 
   // Player remains as intern through the entire current storyline!
   assert.equal(getRankForXp(totalWithPerfectStars).id, "intern");

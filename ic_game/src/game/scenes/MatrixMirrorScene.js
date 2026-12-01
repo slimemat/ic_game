@@ -129,7 +129,9 @@ export default class MatrixMirrorScene extends Phaser.Scene {
     this.levelData = LEVELS[(level - 1) % LEVELS.length];
 
     const { rows, cols } = this.levelData.dimensions;
-    this.inputGrid = toGrid(this.levelData.input);
+    const isSelectMode = this.isSelectMode();
+    this.inputGrid =
+      !isSelectMode && this.levelData.input ? toGrid(this.levelData.input) : [];
     this.expectedGrid = toGrid(this.levelData.expected);
     this.playerGrid = Array.from({ length: rows }, () =>
       new Array(cols).fill(0),
@@ -138,6 +140,10 @@ export default class MatrixMirrorScene extends Phaser.Scene {
     this.isAnimating = false;
     this.cameras.main.setBackgroundColor(SKY_COLOR);
     this.renderLevel({ animateIn });
+  }
+
+  isSelectMode() {
+    return this.levelData?.mode === "select";
   }
 
   resetLevel({ animateIn = true } = {}) {
@@ -206,6 +212,39 @@ export default class MatrixMirrorScene extends Phaser.Scene {
     const topSafe = Math.max(148, height * 0.22);
     const bottomSafe = Math.min(height - 84, height * 0.865);
     const availTotalH = Math.max(220, bottomSafe - topSafe);
+
+    if (this.isSelectMode()) {
+      const availSingleH = Math.max(140, availTotalH - labelH);
+      const spacing = Math.max(
+        42,
+        Math.min(
+          (maxPanelW - 2 * pad) / cols,
+          (availSingleH - 2 * pad) / rows,
+          104,
+        ),
+      );
+      const size = spacing * 0.86;
+      const panelW = cols * spacing + 2 * pad;
+      const panelH = rows * spacing + 2 * pad;
+      const totalBlockH = labelH + panelH;
+      const blockTop = topSafe + Math.max(0, (availTotalH - totalBlockH) / 2);
+      const bottomLabelY = blockTop + labelH - 4;
+      const bottomPanelY = bottomLabelY + 4 + panelH / 2;
+
+      return {
+        rows,
+        cols,
+        spacing,
+        size,
+        pad,
+        labelSize,
+        centerX: width / 2,
+        panelW,
+        panelH,
+        bottomLabelY,
+        bottomPanelY,
+      };
+    }
 
     const mirrorH = Math.max(20, Math.min(28, height * 0.036));
     const mirrorGap = Math.max(8, height * 0.012);
@@ -304,6 +343,32 @@ export default class MatrixMirrorScene extends Phaser.Scene {
       fontStyle: "bold",
       align: "center",
     };
+
+    if (this.isSelectMode()) {
+      this.trackUi(
+        this.add
+          .text(
+            layout.centerX,
+            layout.bottomLabelY,
+            t("canvas.matrix.select"),
+            labelStyle,
+          )
+          .setOrigin(0.5, 1),
+      );
+
+      this.playerContainer = this.track(
+        this.add.container(layout.centerX, layout.bottomPanelY),
+      );
+      this.drawMatrix(
+        this.playerContainer,
+        this.playerGrid,
+        layout,
+        COLORS.PLAYER,
+        true,
+        animateIn,
+      );
+      return;
+    }
 
     this.trackUi(
       this.add
@@ -597,7 +662,26 @@ export default class MatrixMirrorScene extends Phaser.Scene {
       duration: 250,
     });
 
-    const { centerX, mirrorY } = this.layout;
+    const { centerX, mirrorY, bottomPanelY } = this.layout;
+
+    if (this.isSelectMode()) {
+      this.playerContainer.setDepth(DEPTH_WIN);
+      this.pulse(this.playerContainer, 1.06, 1.06);
+      this.time.delayedCall(280, () => {
+        AudioManager.play("stamp", { volume: 0.5 });
+        this.track(
+          showApprovedStamp(
+            this,
+            centerX,
+            bottomPanelY,
+            `★ ${t("global.modals.victory_tag").toUpperCase()} ★`,
+          ),
+        );
+        this.time.delayedCall(700, () => this.onWinCallback?.());
+      });
+      return;
+    }
+
     const axis = this.levelData?.axis || "vertical";
     const isVerticalFlip = axis === "vertical";
 

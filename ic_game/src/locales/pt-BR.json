@@ -232,11 +232,18 @@
     "level_title": "Fase {num}: {title}",
     "stats_level": "Fase Concluída: {num}",
     "stats_blocks": "Blocos Sincronizados: {total}",
-    "err_incomplete": "Ainda há blocos fora do lugar. Compare com o original!",
+    "err_incomplete": "Ainda há blocos fora do lugar. Confira o padrão pedido!",
     "hints": {
       "line": "Espelhe na vertical (⇅): o bloco do topo (1,1) reflete lá embaixo (3,1).",
       "block2": "Reflexo de lago (⇅): a linha de cima vira a linha de baixo, na mesma coluna.",
-      "lock3": "Troque a Linha 1 pela Linha 3; a Linha 2 do meio continua igual!"
+      "lock3": "Troque a Linha 1 pela Linha 3; a Linha 2 do meio continua igual!",
+      "cross3": "Inverta a matriz de cima para baixo (⇅): a Linha 1 vai para a Linha 3 e a Linha 2 permanece no meio.",
+      "coord_single": "Lembre-se da ordem (Linha, Coluna): o 1º número é a Linha (de cima para baixo) e o 2º é a Coluna (da esquerda para a direita).",
+      "coord_sequence": "Conte cada posição como (Linha, Coluna): por exemplo, a 3ª célula da 1ª linha fica na Linha 1, Coluna 3.",
+      "even_rows": "O 1º número de cada bloco indica a Linha. Quais linhas têm número par?",
+      "odd_cols": "O 2º número de cada bloco indica a Coluna. Quais colunas têm número ímpar?",
+      "main_diagonal": "Na diagonal principal (L = C), o número da linha é igual ao da coluna: (1,1), (2,2) e (3,3).",
+      "col_gt_row": "Compare (L, C) em cada célula: marque apenas quando o 2º número (Coluna) for maior que o 1º (Linha), como em (1,2)."
     },
     "levels": {
       "line": {
@@ -250,6 +257,34 @@
       "lock3": {
         "title": "A Fechadura 3x3",
         "description": "A matriz completa será dobrada como uma página de livro."
+      },
+      "cross3": {
+        "title": "Padrão Cruzado 3x3",
+        "description": "Espelhe verticalmente (⇅) todos os blocos da matriz original."
+      },
+      "coord_single": {
+        "title": "Alvo Exato",
+        "description": "Selecione apenas a célula da Linha 2, Coluna 3."
+      },
+      "coord_sequence": {
+        "title": "Leitura em Ordem",
+        "description": "Selecione a 3ª célula da 1ª linha, a 2ª da 2ª linha e a 1ª da 3ª linha."
+      },
+      "even_rows": {
+        "title": "Linhas Pares",
+        "description": "Selecione todas as células das linhas pares."
+      },
+      "odd_cols": {
+        "title": "Colunas Ímpares",
+        "description": "Selecione todas as células das colunas ímpares."
+      },
+      "main_diagonal": {
+        "title": "Diagonal Principal",
+        "description": "Selecione apenas as células onde a Linha é igual à Coluna (L = C)."
+      },
+      "col_gt_row": {
+        "title": "Coluna Maior que Linha",
+        "description": "Selecione apenas as células onde a Coluna é maior que a Linha (C > L)."
       }
     }
   },
@@ -507,7 +542,8 @@
   "canvas": {
     "matrix": {
       "original": "Matriz Original",
-      "mirror": "Sua Matriz (Espelho)"
+      "mirror": "Sua Matriz (Espelho)",
+      "select": "Matriz de Análise (Linha, Coluna)"
     },
     "charade": {
       "library": "Biblioteca",
