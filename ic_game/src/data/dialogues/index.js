@@ -384,6 +384,12 @@ export const scenes = {
           titleKey: "story.stages.stage3.title",
           participants: ["assistant"],
         },
+        next: "intro_chromatic_attachment",
+      },
+      intro_chromatic_attachment: {
+        speaker: "assistant",
+        emotion: "neutral",
+        widget: "color_symbols_preview",
         choices: [
           {
             id: "choiceEnableColorSymbols",

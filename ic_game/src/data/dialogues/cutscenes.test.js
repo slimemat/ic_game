@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { scenes } from "./index.js";
+import { getColorSwatches } from "../../game/data/PatternRecognitionLevels.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ptBr = JSON.parse(
@@ -14,7 +15,26 @@ test("pre-pattern-recognition-3: possui escolhas de acessibilidade e chaves i18n
   const scene = scenes["pre-pattern-recognition-3"];
   assert.ok(scene);
   const intro = scene.nodes[scene.start];
-  assert.equal(intro.choices.length, 2);
+  assert.equal(intro.next, "intro_chromatic_attachment");
+
+  const attachmentNode = scene.nodes.intro_chromatic_attachment;
+  assert.ok(attachmentNode);
+  assert.equal(attachmentNode.choices.length, 2);
+  assert.equal(attachmentNode.widget, "color_symbols_preview");
+
+  const swatches = getColorSwatches();
+  assert.equal(swatches.length, 3);
+  for (const swatch of swatches) {
+    assert.match(swatch.colorHex, /^#[0-9a-f]{6}$/i);
+    assert.match(swatch.symbolHex, /^#[0-9a-f]{6}$/i);
+    assert.ok(swatch.symbolId);
+  }
+  for (const colorName of Object.values(ptBr.pattern?.colors || {})) {
+    assert.ok(!colorName.includes("("), `Legenda redundante: ${colorName}`);
+  }
+  assert.ok(ptBr.story?.chat?.color_preview?.attachment_title);
+  assert.ok(ptBr.story?.chat?.color_preview?.colors_only);
+  assert.ok(ptBr.story?.chat?.color_preview?.with_symbols);
 
   let savedFlag = null;
   const mockSettings = {
@@ -23,15 +43,16 @@ test("pre-pattern-recognition-3: possui escolhas de acessibilidade e chaves i18n
     },
   };
 
-  intro.choices[0].onSelect({ settings: mockSettings });
+  attachmentNode.choices[0].onSelect({ settings: mockSettings });
   assert.equal(savedFlag, true);
 
-  intro.choices[1].onSelect({ settings: mockSettings });
+  attachmentNode.choices[1].onSelect({ settings: mockSettings });
   assert.equal(savedFlag, false);
 
   const localeScene = ptBr.story?.scenes?.["pre-pattern-recognition-3"];
   assert.ok(localeScene?.intro_chromatic);
-  for (const choice of intro.choices) {
+  assert.ok(localeScene?.intro_chromatic_attachment);
+  for (const choice of attachmentNode.choices) {
     assert.ok(localeScene?.[choice.id]);
     assert.ok(localeScene?.[choice.replyId]);
     assert.ok(localeScene?.[choice.next]);

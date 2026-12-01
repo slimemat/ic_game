@@ -367,11 +367,11 @@
       "color_intercalated": "Uma cor fixa alterna com uma nova cor a cada passo."
     },
     "colors": {
-      "red": "Vermelho (▲)",
-      "blue": "Azul (+)",
-      "green": "Verde (■)",
-      "yellow": "Amarelo (▼)",
-      "purple": "Roxo (◆)"
+      "red": "Vermelho",
+      "blue": "Azul",
+      "green": "Verde",
+      "yellow": "Amarelo",
+      "purple": "Roxo"
     }
   },
   "charade": {
@@ -403,6 +403,15 @@
       "select_choice_hint": "Selecione a resposta acima",
       "badge_challenge": "Desafio",
       "badge_bonus_xp": "XP+",
+      "color_preview": {
+        "aria_label": "Prévia dos símbolos de acessibilidade",
+        "attachment_title": "Amostra: Padrões Cromáticos",
+        "attachment_subtitle": "Toque para ampliar e testar os símbolos",
+        "modal_title": "Visualização de Acessibilidade",
+        "close": "Fechar visualização",
+        "colors_only": "Só cores",
+        "with_symbols": "Com símbolos"
+      },
       "notes_title": "Anotações do {formerITguyName}",
       "notes_counter": "{current} / {total}",
       "notes_prev": "Anotação anterior",
@@ -545,13 +554,14 @@
         "assistant_intro_matrix": "Acabamos de receber um chamado crítico nos servidores centrais: anomalias em matrizes bidimensionais. Abra o Chamado #04 para calibrarmos o espelhamento de matrizes!"
       },
       "pre-pattern-recognition-3": {
-        "intro_chromatic": "Agora vamos lidar com o reconhecimento de padrões cromáticos! Não se preocupe: caso tenha dificuldade para diferenciar alguma cor, você pode ativar os símbolos de acessibilidade — ou ajustar isso depois na engrenagem lá no Lobby. Quer que eu ative agora?",
+        "intro_chromatic": "Agora vamos lidar com o reconhecimento de padrões cromáticos! Não se preocupe: caso tenha dificuldade para diferenciar alguma cor, você pode ativar os símbolos de acessibilidade agora ou depois nas configurações.",
+        "intro_chromatic_attachment": "Dá uma olhada nessa amostra antes de escolher:",
         "choiceEnableColorSymbols": "Sim, ativar símbolos",
         "choiceEnableColorSymbolsMessage": "Sim! Prefiro ativar os símbolos nas cores para facilitar.",
         "choiceKeepColorsOnly": "Não precisa, só cores",
         "choiceKeepColorsOnlyMessage": "Não precisa, quero tentar resolver usando apenas as cores.",
-        "replyEnableColorSymbols": "Combinado! Já deixei os símbolos ativados para você. Se quiser mudar depois, é só tocar na engrenagem no topo do Lobby!",
-        "replyKeepColorsOnly": "Beleza! Vamos seguir só com as cores então — e se mudar de ideia depois, dá para ativar na engrenagem do Lobby!"
+        "replyEnableColorSymbols": "Combinado! Já deixei os símbolos ativados para você. Se quiser mudar depois, é só voltar ao menu e ajustar!",
+        "replyKeepColorsOnly": "Beleza! Vamos seguir só com as cores então. Lembra que dá pra ajustar no menu caso mude de ideia!"
       },
       "post-matrix-mirror-1": {
         "matrix_batch_done": "Mandou muito bem! Você concluiu todo o lote de 10 desafios de matrizes. [Placeholder] Chegaram algumas matrizes ainda mais complexas para quem quiser ir além — topa encarar esse próximo desafio?",

@@ -17,6 +17,7 @@ import LobbyBackdrop from "./ui/lobby/LobbyBackdrop.vue";
 import ChatHeader from "./story/ChatHeader.vue";
 import ChatSystemNotice from "./story/ChatSystemNotice.vue";
 import StickyNotesCarousel from "./story/StickyNotesCarousel.vue";
+import ColorSymbolsPreview from "./story/ColorSymbolsPreview.vue";
 import { resolveChatBackdropTheme } from "../game/data/lobbyThemes";
 import spritepaintImg from "../assets/images/spritepaint.png";
 
@@ -46,6 +47,10 @@ const emit = defineEmits(["finished", "quit"]);
 const PRESENCE_DELAY_MS = 900;
 const TYPING_DELAY_MS = 1500;
 const CHOICE_DELAY_MS = 500;
+
+const DIALOGUE_WIDGETS = Object.freeze({
+  color_symbols_preview: ColorSymbolsPreview,
+});
 
 const { t, tm, locale } = useI18n();
 const session = useGameSessionStore();
@@ -353,6 +358,7 @@ function commitMessage(nodeId) {
     emotion: node.emotion,
     name: typingName.value,
     forwarded: Boolean(node.forwarded),
+    widget: node.widget || null,
     text: t(i18nKey(nodeId), storyVariables.value),
   });
 
@@ -574,6 +580,10 @@ onUnmounted(() => {
                 ↪ {{ $t("story.chat.forwarded") }}
               </span>
               <div class="text-content">{{ msg.text }}</div>
+              <component
+                :is="DIALOGUE_WIDGETS[msg.widget]"
+                v-if="msg.widget && DIALOGUE_WIDGETS[msg.widget]"
+              />
             </div>
           </template>
 
