@@ -203,6 +203,11 @@
     "stats_level": "Fase Concluída: {num}",
     "stats_blocks": "Blocos Sincronizados: {total}",
     "err_incomplete": "Ainda há blocos fora do lugar. Compare com o original!",
+    "hints": {
+      "line": "Espelhe na vertical (⇅): o bloco do topo (1,1) reflete lá embaixo (3,1).",
+      "block2": "Reflexo de lago (⇅): a linha de cima vira a linha de baixo, na mesma coluna.",
+      "lock3": "Troque a Linha 1 pela Linha 3; a Linha 2 do meio continua igual!"
+    },
     "levels": {
       "line": {
         "title": "O Básico (1 Linha)",
@@ -531,6 +536,10 @@
       "btn_replay_micro": "Rever",
       "btn_replay_tutorial": "Rever tutorial",
       "btn_next_step": "Próximo Passo",
+      "read_prompt_frames": "Veja como o bonequinho gira passo a passo:",
+      "read_prompt_sequence": "Entenda como funciona o desafio das fases:",
+      "read_prompt_flip_h": "Veja como funciona o Espelho Horizontal (⇄):",
+      "read_prompt_flip_v": "Veja como funciona o Espelho Vertical (⇅):",
       "step_1_solved_prompt": "Isso aí! Observe como a peça encaixou em verde. Quando quiser, toque na Nota 2 ou em 'Próximo Passo'!",
       "close_note": "Fechar anotação",
       "swipe_tip": "Deslize para cima ⬆ para praticar na mesa",
@@ -595,7 +604,51 @@
       "note_4_text": "Como reflexo na água: vira de ponta-cabeça mantendo os lados!",
       "note_180_title": "Meia-Volta (180°)",
       "note_45_title": "Passo Diagonal (+45° ↷)",
-      "note_ccw_45_title": "Diagonal Anti-Horária (-45° ↶)"
+      "note_ccw_45_title": "Diagonal Anti-Horária (-45° ↶)",
+      "note_matrix_mirror_title": "Espelho Vertical (⇅)",
+      "note_matrix_mirror_tag": "1. Espelhar",
+      "note_matrix_mirror_rule": "Topo ⇅ Base • Mesma coluna",
+      "note_matrix_mirror_text": "Como reflexo em um lago: o que está em cima aparece embaixo!",
+      "note_matrix_coords_title": "Posições (Linha, Coluna)",
+      "note_matrix_coords_tag": "2. Coordenadas",
+      "note_matrix_coords_rule": "1º número = Linha • 2º número = Coluna",
+      "note_matrix_coords_text": "1º número = Linha (cima → baixo). 2º número = Coluna (esquerda → direita).",
+      "tag_read_1": "Ler 1",
+      "tag_practice_1": "Praticar 1",
+      "tag_read_2": "Ler 2",
+      "tag_practice_2": "Praticar 2",
+      "note_1_frames_text": "Observe o bonequinho dando um quarto de volta (90°) a cada passo no sentido horário!",
+      "note_seq_title": "Sequência de Giros",
+      "note_seq_text": "Nos desafios reais, descubra o próximo giro da sequência e arraste a peça certa até o \"?\"."
+    },
+    "demo": {
+      "original_label": "Original",
+      "rotating_label": "Girando",
+      "pause": "Pausar animação",
+      "play": "Reproduzir animação",
+      "btn_practice": "Entendi, praticar"
+    },
+    "rotation_dial": {
+      "prompt_180": "Arraste o bonequinho no disco até 180° (meia-volta, de cabeça para baixo)!",
+      "btn_check": "Confirmar {angle}°",
+      "wrong_angle": "Ainda não está em 180°! Continue girando o bonequinho até ficar de ponta-cabeça."
+    },
+    "matrix": {
+      "window_title": "Memorando: Matriz & Espelho",
+      "title": "Laboratório de Matrizes",
+      "badge": "Tutorial Prático",
+      "instruction": "Complete as duas etapas práticas:",
+      "feedback_ok": "Perfeito!",
+      "tip_mental": "Use as coordenadas (Linha, Coluna) para conferir cada bloco!",
+      "step_prompt_mirror": "O bloco ciano está no topo (1,1). Toque onde fica o reflexo dele embaixo!",
+      "step_prompt_coords": "Toque na posição 2,1 (Linha 2, Coluna 1).",
+      "read_prompt_mirror": "Veja como funciona o espelho vertical (como um lago):",
+      "read_prompt_coords": "Veja como ler a posição de cada bloco na matriz:",
+      "wrong_mirror_cell": "Ops! No reflexo vertical (⇅), o bloco do topo (1,1) reflete na parte de baixo (2,1).",
+      "wrong_coord_cell": "Quase! O 1º número é a Linha (2 = baixo) e o 2º é a Coluna (1 = esquerda).",
+      "wrong_coord_swapped": "Você trocou Linha por Coluna! 1,2 é Linha 1, Coluna 2. Queremos 2,1.",
+      "row_short": "L{num}",
+      "col_short": "C{num}"
     }
   },
   "customization": {

@@ -1,10 +1,16 @@
 <script setup>
-import { ref, computed, watch } from "vue";
+import { ref, computed, watch, onBeforeUnmount } from "vue";
 import { useI18n } from "vue-i18n";
 import AudioManager from "../../game/managers/AudioManager";
+import { VISUAL_CONCEPT_CARDS } from "../../game/data/tutorialsConfig";
 import AssistantPushBanner from "./AssistantPushBanner.vue";
-import PostItSketchDiagram from "./PostItSketchDiagram.vue";
+import TutorialDemoStage from "./TutorialDemoStage.vue";
+import TouchRotationArena from "./TouchRotationArena.vue";
 import SpatialProjectionArena from "./SpatialProjectionArena.vue";
+import MatrixTutorialArena from "./MatrixTutorialArena.vue";
+import RardiHintPostIt from "./RardiHintPostIt.vue";
+
+const HINT_INACTIVITY_MS = 6000;
 
 const props = defineProps({
   tutorial: {
@@ -19,24 +25,34 @@ const { t } = useI18n();
 
 const rardiNotes = computed(() => props.tutorial?.rardiNotes || []);
 
-// Índice do passo atualmente ativo em tela (0 ou 1)
 const activeStepIndex = ref(0);
-// Maior índice desbloqueado até o momento (inicia em 0; quando conclui todos = rardiNotes.length)
 const unlockedMaxStepIndex = ref(0);
-// Mapa de opções corretas já marcadas por índice de passo: { [stepIdx]: optionId }
 const solvedOptionByStep = ref({});
-// Passo recém-concluído para animação de carimbo ✓ na aba
-const lastCompletedNoteIndex = ref(-1);
-
-// Estado de bloqueio (shake em aba trancada) e dica de erro da peça atual
-const shakingNoteIndex = ref(-1);
 const activeErrorTipKey = ref(null);
 
-// Modal opcional de zoom da nota e confirmação de pular
-const activeZoomedNoteId = ref(null);
-const zoomOriginStyle = ref({});
+const isHintOpen = ref(false);
+const shouldPulseHint = ref(false);
 const showSkipDialog = ref(false);
 const isSubmitting = ref(false);
+let hintTimer = null;
+
+function clearHintTimer() {
+  if (hintTimer) {
+    clearTimeout(hintTimer);
+    hintTimer = null;
+  }
+}
+
+function scheduleHintPulse() {
+  clearHintTimer();
+  const note = currentActiveNote.value;
+  if (!note || note.phase === "read" || currentStepSolvedOptionId.value) return;
+  hintTimer = setTimeout(() => {
+    if (!currentStepSolvedOptionId.value && !isHintOpen.value) {
+      shouldPulseHint.value = true;
+    }
+  }, HINT_INACTIVITY_MS);
+}
 
 watch(
   () => props.tutorial?.id,
@@ -44,20 +60,25 @@ watch(
     activeStepIndex.value = 0;
     unlockedMaxStepIndex.value = 0;
     solvedOptionByStep.value = {};
-    lastCompletedNoteIndex.value = -1;
-    shakingNoteIndex.value = -1;
     activeErrorTipKey.value = null;
-    activeZoomedNoteId.value = null;
+    isHintOpen.value = false;
+    shouldPulseHint.value = false;
     showSkipDialog.value = false;
     isSubmitting.value = false;
+    scheduleHintPulse();
   },
 );
 
-const windowTitle = computed(() =>
-  props.tutorial?.id === "spatial_reflection"
+onBeforeUnmount(() => clearHintTimer());
+
+const windowTitle = computed(() => {
+  if (props.tutorial?.windowTitleKey) {
+    return t(props.tutorial.windowTitleKey);
+  }
+  return props.tutorial?.id === "spatial_reflection"
     ? t("tutorials.desk.window_title_reflection")
-    : t("tutorials.desk.window_title_rotation"),
-);
+    : t("tutorials.desk.window_title_rotation");
+});
 
 const totalSteps = computed(() => rardiNotes.value.length || 1);
 
@@ -91,11 +112,24 @@ function isNoteCompleted(idx) {
   return Boolean(solvedOptionByStep.value[idx]);
 }
 
-const activeZoomedNote = computed(() => {
-  if (!activeZoomedNoteId.value) return null;
-  return (
-    rardiNotes.value.find((n) => n.id === activeZoomedNoteId.value) || null
-  );
+const isReadStep = computed(() => currentActiveNote.value?.phase === "read");
+
+const currentStepHintText = computed(() => {
+  const key = currentActiveNote.value?.textKey;
+  return key ? t(key) : "";
+});
+
+const currentStepVisualHint = computed(() => {
+  const concept = currentActiveNote.value?.actionKey;
+  if (!concept) return null;
+  const card = VISUAL_CONCEPT_CARDS[concept];
+  return card ? { ...card, tutorialId: null } : null;
+});
+
+watch(activeStepIndex, () => {
+  isHintOpen.value = false;
+  shouldPulseHint.value = false;
+  scheduleHintPulse();
 });
 
 const counterLabel = computed(() =>
@@ -134,29 +168,6 @@ function playSfx(key, volume = 0.5) {
   } catch (e) {}
 }
 
-function handleNoteTabClick(note, idx, event) {
-  if (!isNoteUnlocked(idx)) {
-    shakingNoteIndex.value = idx;
-    playSfx("error", 0.4);
-    setTimeout(() => {
-      if (shakingNoteIndex.value === idx) {
-        shakingNoteIndex.value = -1;
-      }
-    }, 450);
-    return;
-  }
-
-  activeErrorTipKey.value = null;
-
-  if (activeStepIndex.value === idx) {
-    openNoteZoom(note, event);
-    return;
-  }
-
-  activeStepIndex.value = idx;
-  playSfx("swipe", 0.45);
-}
-
 function goToNextStep() {
   if (activeStepIndex.value < rardiNotes.value.length - 1) {
     activeErrorTipKey.value = null;
@@ -165,44 +176,48 @@ function goToNextStep() {
   }
 }
 
-function openNoteZoom(note, event) {
-  if (event && event.currentTarget) {
-    const rect = event.currentTarget.getBoundingClientRect();
-    const dx = rect.left + rect.width / 2 - window.innerWidth / 2;
-    const dy = rect.top + rect.height / 2 - window.innerHeight / 2;
-    zoomOriginStyle.value = {
-      "--dx": `${dx.toFixed(1)}px`,
-      "--dy": `${dy.toFixed(1)}px`,
-    };
+function handleContinueFromRead() {
+  markStepSolved(`read_${activeStepIndex.value}`);
+  if (activeStepIndex.value < rardiNotes.value.length - 1) {
+    goToNextStep();
   }
-  activeZoomedNoteId.value = note.id;
-  playSfx("swipe", 0.45);
 }
 
-function minimizeZoomedNote() {
-  if (activeZoomedNoteId.value) {
-    activeZoomedNoteId.value = null;
-    playSfx("swipe", 0.45);
+function toggleStepHint() {
+  isHintOpen.value = !isHintOpen.value;
+  if (isHintOpen.value) {
+    shouldPulseHint.value = false;
   }
+  playSfx("reply_sfx", 0.45);
+}
+
+function markStepSolved(solvedId) {
+  clearHintTimer();
+  activeErrorTipKey.value = null;
+  shouldPulseHint.value = false;
+  const stepIdx = activeStepIndex.value;
+  solvedOptionByStep.value = {
+    ...solvedOptionByStep.value,
+    [stepIdx]: solvedId,
+  };
+  playSfx("connect", 0.7);
+
+  if (stepIdx >= unlockedMaxStepIndex.value) {
+    unlockedMaxStepIndex.value = stepIdx + 1;
+  }
+}
+
+function handleStepError(errorTipKey) {
+  activeErrorTipKey.value = errorTipKey || null;
+  shouldPulseHint.value = true;
+  playSfx("error", 0.45);
 }
 
 function handleOptionPlaced(option) {
   if (option.isCorrect) {
-    activeErrorTipKey.value = null;
-    const stepIdx = activeStepIndex.value;
-    solvedOptionByStep.value = {
-      ...solvedOptionByStep.value,
-      [stepIdx]: option.id,
-    };
-    lastCompletedNoteIndex.value = stepIdx;
-    playSfx("connect", 0.7);
-
-    if (stepIdx >= unlockedMaxStepIndex.value) {
-      unlockedMaxStepIndex.value = stepIdx + 1;
-    }
+    markStepSolved(option.id);
   } else {
-    activeErrorTipKey.value = option.errorTipKey || null;
-    playSfx("error", 0.45);
+    handleStepError(option.errorTipKey);
   }
 }
 
@@ -262,98 +277,64 @@ function handleConfirmSkip() {
           :isDone="isAllStepsCompleted || Boolean(currentStepSolvedOptionId)"
         />
 
-        <!-- 2. PASTA SANFONADA: ABAS MANILA + POST-IT DE EXPLICAÇÃO -->
-        <div class="notes-folder-block">
-          <div
-            class="manila-tabs-row"
-            role="tablist"
-            :aria-label="$t('tutorials.desk.notes_tray_title')"
+        <!-- 2. INDICADOR DE ETAPAS LIMPO -->
+        <div
+          v-if="rardiNotes.length > 1"
+          class="step-dots-bar"
+          role="tablist"
+          :aria-label="$t('tutorials.desk.notes_tray_title')"
+        >
+          <button
+            v-for="(note, idx) in rardiNotes"
+            :key="note.id"
+            type="button"
+            role="tab"
+            :aria-selected="idx === activeStepIndex"
+            :disabled="!isNoteUnlocked(idx)"
+            class="step-dot-pill"
+            :class="{
+              'is-active': idx === activeStepIndex,
+              'is-done': isNoteCompleted(idx),
+            }"
+            @click="
+              isNoteUnlocked(idx) &&
+              ((activeStepIndex = idx), (activeErrorTipKey = null))
+            "
           >
-            <button
-              v-for="(note, idx) in rardiNotes"
-              :key="note.id"
-              type="button"
-              role="tab"
-              :aria-selected="idx === activeStepIndex"
-              class="manila-folder-tab"
-              :class="{
-                'is-locked': !isNoteUnlocked(idx),
-                'is-shaking': shakingNoteIndex === idx,
-                'is-active': idx === activeStepIndex,
-                'is-done': isNoteCompleted(idx),
-                'is-next-invited':
-                  canGoToNextStep && idx === activeStepIndex + 1,
-                'just-completed': idx === lastCompletedNoteIndex,
-              }"
-              :style="{ '--note-color': note.color }"
-              :title="
-                !isNoteUnlocked(idx) ? $t('tutorials.desk.note_locked_tip') : ''
-              "
-              @click="handleNoteTabClick(note, idx, $event)"
-            >
-              <span class="manila-tab-label">{{ $t(note.shortTagKey) }}</span>
-              <span
-                v-if="isNoteCompleted(idx)"
-                class="tab-status-done"
-                aria-hidden="true"
-              >
-                ✓
-              </span>
-              <svg
-                v-else-if="!isNoteUnlocked(idx)"
-                class="tab-lock-pixel-svg"
-                viewBox="0 0 12 14"
-                width="11"
-                height="13"
-                shape-rendering="crispEdges"
-                aria-hidden="true"
-              >
-                <path
-                  fill="currentColor"
-                  d="M4 1h4v1H4zM3 2h1v3H3zM8 2h1v3H8zM1 5h10v8H1z"
-                />
-                <path fill="#e2e8f0" d="M5 8h2v2H5zM5 10h2v1H5z" />
-              </svg>
-              <span v-else class="tab-status-active" aria-hidden="true">●</span>
-            </button>
-          </div>
-
-          <!-- 3. POST-IT DE EXPLICAÇÃO (Alinhado ao RardiHintPostIt) -->
-          <section
-            v-if="currentActiveNote"
-            class="rardi-postit-card"
-            :style="{ '--note-color': currentActiveNote.color }"
-            @click="openNoteZoom(currentActiveNote, $event)"
-          >
-            <div class="postit-card-layout">
-              <div class="postit-diagram-col">
-                <PostItSketchDiagram :concept="currentActiveNote.actionKey" />
-              </div>
-
-              <div class="postit-copy-col">
-                <h4 class="note-card-title">
-                  {{ $t(currentActiveNote.titleKey) }}
-                </h4>
-                <p
-                  v-if="
-                    currentActiveNote.goldenRuleKey &&
-                    $t(currentActiveNote.goldenRuleKey)
-                  "
-                  class="note-golden-rule-tag"
-                >
-                  {{ $t(currentActiveNote.goldenRuleKey) }}
-                </p>
-                <p class="note-short-explanation">
-                  {{ $t(currentActiveNote.textKey) }}
-                </p>
-              </div>
-            </div>
-          </section>
+            <span class="step-dot-indicator" aria-hidden="true">
+              {{ isNoteCompleted(idx) ? "✓" : idx + 1 }}
+            </span>
+            <span class="step-dot-label">{{ $t(note.shortTagKey) }}</span>
+          </button>
         </div>
 
-        <!-- 4. PALCO DE PROJEÇÃO E DRAG-AND-DROP (Sandbox isolado) -->
+        <!-- 3. FASE DE LEITURA (Demonstração animada sem arena concorrente) -->
+        <TutorialDemoStage
+          v-if="currentActiveNote && isReadStep"
+          :note="currentActiveNote"
+        />
+
+        <!-- 4. FASE DE PRÁTICA (Arena limpa sem post-it no meio) -->
+        <TouchRotationArena
+          v-else-if="
+            currentActiveNote && currentActiveNote.arenaMode === 'touch_dial'
+          "
+          :targetAngle="currentActiveNote.targetAngle ?? 180"
+          :isSolved="Boolean(currentStepSolvedOptionId)"
+          @step-solved="markStepSolved"
+          @step-error="handleStepError"
+        />
+        <MatrixTutorialArena
+          v-else-if="
+            currentActiveNote && tutorial?.interactionType === 'matrix'
+          "
+          :note="currentActiveNote"
+          :isSolved="Boolean(currentStepSolvedOptionId)"
+          @step-solved="markStepSolved"
+          @step-error="handleStepError"
+        />
         <SpatialProjectionArena
-          v-if="currentActiveNote"
+          v-else-if="currentActiveNote"
           :options="currentStepOptions"
           :actionKey="currentActiveNote.actionKey"
           :initialPlacedOptionId="currentStepSolvedOptionId"
@@ -364,17 +345,41 @@ function handleConfirmSkip() {
 
         <!-- 5. RODAPÉ DA JANELA -->
         <footer class="tutorial-window-footer">
-          <button
-            type="button"
-            class="btn-text-skip"
-            @click.stop="showSkipDialog = true"
-          >
-            {{ $t("tutorials.unified.btn_skip") }}
-          </button>
+          <div class="footer-left-actions">
+            <button
+              type="button"
+              class="btn-text-skip"
+              @click.stop="showSkipDialog = true"
+            >
+              {{ $t("tutorials.unified.btn_skip") }}
+            </button>
+
+            <button
+              v-if="!isReadStep && currentStepHintText"
+              type="button"
+              class="btn-hint-inline"
+              :class="{ 'is-pulsing': shouldPulseHint && !isHintOpen }"
+              @click.stop="toggleStepHint"
+            >
+              <span class="hint-q" aria-hidden="true">?</span>
+              <span>{{ $t("pattern.hint_button_label") }}</span>
+            </button>
+          </div>
 
           <transition name="fade" mode="out-in">
             <button
-              v-if="canGoToNextStep"
+              v-if="isReadStep && activeStepIndex < rardiNotes.length - 1"
+              key="btn-read-next"
+              type="button"
+              class="btn-tactile btn-tactile--primary btn-footer-cta"
+              @click.stop="handleContinueFromRead"
+            >
+              <span>{{ $t("tutorials.demo.btn_practice") }}</span>
+              <span class="arrow-sym" aria-hidden="true">→</span>
+            </button>
+
+            <button
+              v-else-if="canGoToNextStep"
               key="btn-next-step"
               type="button"
               class="btn-tactile btn-tactile--primary btn-footer-cta"
@@ -400,51 +405,13 @@ function handleConfirmSkip() {
       </div>
     </div>
 
-    <!-- OVERLAY DE ZOOM OPCIONAL DA NOTA DO RARDI (Reutilizando PostItSketchDiagram) -->
-    <transition name="note-zoom">
-      <div
-        v-if="activeZoomedNote"
-        class="zoomed-note-backdrop modal-backdrop-blur"
-        @click.self="minimizeZoomedNote"
-      >
-        <div
-          class="zoomed-note-card"
-          :style="[{ '--note-color': activeZoomedNote.color }, zoomOriginStyle]"
-        >
-          <button
-            type="button"
-            class="btn-floating-close-note"
-            :title="$t('tutorials.desk.close_note')"
-            @click.stop="minimizeZoomedNote"
-          >
-            ✕
-          </button>
-
-          <header class="zoomed-header">
-            <h4 class="zoomed-title">{{ $t(activeZoomedNote.titleKey) }}</h4>
-          </header>
-
-          <PostItSketchDiagram
-            class="zoomed-diagram"
-            :concept="activeZoomedNote.actionKey"
-          />
-
-          <p
-            v-if="
-              activeZoomedNote.goldenRuleKey &&
-              $t(activeZoomedNote.goldenRuleKey)
-            "
-            class="note-golden-rule-tag"
-          >
-            {{ $t(activeZoomedNote.goldenRuleKey) }}
-          </p>
-
-          <div class="zoomed-body">
-            <p class="zoomed-text">{{ $t(activeZoomedNote.textKey) }}</p>
-          </div>
-        </div>
-      </div>
-    </transition>
+    <!-- DICA SOB DEMANDA (oculta por padrão durante a prática) -->
+    <RardiHintPostIt
+      v-if="isHintOpen && currentStepHintText"
+      :hintText="currentStepHintText"
+      :visualHint="currentStepVisualHint"
+      @close="isHintOpen = false"
+    />
 
     <!-- MODAL INTERNO DE CONFIRMAÇÃO PARA PULAR -->
     <transition name="fade">
@@ -515,122 +482,99 @@ function handleConfirmSkip() {
   flex-direction: column;
 }
 
-.manila-tabs-row {
+.tutorial-concept-block {
   display: flex;
-  align-items: flex-end;
-  gap: 6px;
-  padding: 0 6px;
-  margin-bottom: -1.5px;
-  position: relative;
-  z-index: 2;
+  flex-direction: column;
+  gap: 8px;
 }
 
-.manila-folder-tab {
+.step-dots-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.step-dot-pill {
   flex: 1;
   min-width: 0;
   display: inline-flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: center;
   gap: 6px;
-  padding: 6px 10px 7px;
-  background-color: #e2e8f0;
-  color: #475569;
-  border: 1.5px solid #94a3b8;
-  border-bottom: none;
-  border-radius: 8px 8px 0 0;
-  font-family: var(--font-mono);
-  font-size: clamp(0.65rem, 2.7vw, 0.75rem);
-  font-weight: 700;
-  letter-spacing: 0.01em;
-  line-height: 1.1;
-  white-space: nowrap;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #64748b;
+  font-family: var(--font-main);
+  font-size: 0.74rem;
+  font-weight: 600;
   cursor: pointer;
   transition:
     background-color 0.16s ease,
     border-color 0.16s ease,
-    transform 0.16s ease;
+    color 0.16s ease;
 }
 
-.manila-tab-label {
+.step-dot-pill:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.step-dot-pill.is-active {
+  background: #e0f2fe;
+  border-color: #0284c7;
+  color: #0369a1;
+  font-weight: 700;
+}
+
+.step-dot-pill.is-done:not(.is-active) {
+  background: #f0fdfa;
+  border-color: #5eead4;
+  color: #0f766e;
+}
+
+.step-dot-indicator {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  display: inline-grid;
+  place-items: center;
+  font-size: 0.7rem;
+  font-weight: 700;
+  background: rgba(148, 163, 184, 0.25);
+}
+
+.step-dot-pill.is-active .step-dot-indicator {
+  background: #0284c7;
+  color: #ffffff;
+}
+
+.step-dot-pill.is-done .step-dot-indicator {
+  background: #0d9488;
+  color: #ffffff;
+}
+
+.step-dot-label {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.manila-folder-tab.is-active {
-  background-color: var(--note-color, var(--folder-bg));
-  color: #1e3a8a;
-  border-color: rgba(30, 64, 175, 0.35);
-  padding-top: 8px;
-  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.55);
-}
-
-.manila-folder-tab.is-done:not(.is-active) {
-  background-color: #f0fdfa;
-  color: #0f766e;
-  border-color: #5eead4;
-}
-
-.manila-folder-tab.is-next-invited {
-  background-color: #ecfdf5;
-  color: #047857;
-  border-color: #10b981;
-  animation: tabInvitePulse 1.6s infinite;
-}
-
-.manila-folder-tab.is-locked {
-  background-color: #e2e8f0;
-  color: #64748b;
-  border-color: #94a3b8;
-  opacity: 0.78;
-  cursor: not-allowed;
-}
-
-.manila-folder-tab.is-shaking {
-  animation: lockShake 0.45s ease-in-out !important;
-}
-
-.tab-status-done {
-  flex-shrink: 0;
-  font-size: 0.78rem;
-  font-weight: 900;
-  color: #0f766e;
-}
-
-.just-completed .tab-status-done {
-  animation: stampPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.tab-lock-pixel-svg {
-  flex-shrink: 0;
-  color: #64748b;
-  image-rendering: pixelated;
-}
-
-.tab-status-active {
-  flex-shrink: 0;
-  font-size: 0.6rem;
-  color: #1e40af;
-}
-
-/* Post-it quadrado / retangular limpo (alinhado ao RardiHintPostIt) */
+/* Post-it limpo de apoio (alinhado ao RardiHintPostIt) */
 .rardi-postit-card {
   position: relative;
-  z-index: 1;
   background-color: var(--note-color, var(--folder-bg));
   background-image: linear-gradient(
     170deg,
-    rgba(255, 255, 255, 0.44) 0%,
-    rgba(15, 23, 42, 0.04) 100%
+    rgba(255, 255, 255, 0.36) 0%,
+    rgba(15, 23, 42, 0.03) 100%
   );
   border-radius: 4px;
-  border: 1.5px solid rgba(30, 64, 175, 0.24);
-  box-shadow:
-    0 5px 12px rgba(15, 23, 42, 0.14),
-    0 2px 4px rgba(15, 23, 42, 0.08),
-    inset 0 -8px 14px rgba(0, 0, 0, 0.04);
+  border: 1px solid rgba(30, 64, 175, 0.18);
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.1);
   padding: 10px 12px;
-  cursor: pointer;
 }
 
 .postit-card-layout {
@@ -694,6 +638,64 @@ function handleConfirmSkip() {
   min-height: 44px;
   padding-top: 4px;
   border-top: 1px solid #e2e8f0;
+}
+
+.footer-left-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn-hint-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  font-family: var(--font-main);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #334155;
+  cursor: pointer;
+  transition:
+    border-color 0.16s ease,
+    background-color 0.16s ease;
+}
+
+.btn-hint-inline.is-pulsing {
+  border-color: #f59e0b;
+  background: #fef3c7;
+  color: #92400e;
+  animation: hintInlinePulse 1.5s infinite ease-in-out;
+}
+
+.hint-q {
+  display: inline-grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #e0f2fe;
+  color: #0284c7;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.btn-hint-inline.is-pulsing .hint-q {
+  background: #f59e0b;
+  color: #ffffff;
+}
+
+@keyframes hintInlinePulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(245, 158, 11, 0);
+  }
 }
 
 .btn-text-skip {
