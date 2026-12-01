@@ -258,17 +258,18 @@ function closeHint() {
   });
 }
 
+const resolvedTimeOfDay = computed(() => {
+  if (!props.storyMode) return "night";
+  if (story.currentStage?.stageNumber !== 2) return "day";
+  return story.storyDecisions?.stage2TimeOfDay || "night";
+});
+
 /** Passa para a cena Phaser os dados que ela precisa (via registry). */
 function syncRegistry() {
   game.value?.registry.set("level", currentLevel.value);
   game.value?.registry.set("stageLevel", stageLevel.value);
   game.value?.registry.set("totalLevels", totalLevels.value);
-  game.value?.registry.set(
-    "stage2TimeOfDay",
-    props.storyMode
-      ? story.storyDecisions?.stage2TimeOfDay || "night"
-      : "night",
-  );
+  game.value?.registry.set("stage2TimeOfDay", resolvedTimeOfDay.value);
 }
 
 watch(currentLevel, () => {
@@ -393,12 +394,7 @@ onMounted(() => {
         gameInstance.registry.set("level", currentLevel.value);
         gameInstance.registry.set("stageLevel", stageLevel.value);
         gameInstance.registry.set("totalLevels", totalLevels.value);
-        gameInstance.registry.set(
-          "stage2TimeOfDay",
-          props.storyMode
-            ? story.storyDecisions?.stage2TimeOfDay || "night"
-            : "night",
-        );
+        gameInstance.registry.set("stage2TimeOfDay", resolvedTimeOfDay.value);
       },
     },
     scene,

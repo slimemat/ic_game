@@ -213,12 +213,12 @@ export default class PatternRecognitionScene extends Phaser.Scene {
 
   /**
    * Determina se o cenário deve ser renderizado no modo noturno.
-   * Fases 1 a 10 são sempre diurnas. Fases posteriores dependem da escolha do jogador.
+   * Apenas a Etapa 2 (fases 11 a 20) pode ser noturna conforme a escolha do jogador.
    * @returns {boolean}
    */
   isNightMode() {
     const level = this.registry.get("level") ?? 1;
-    if (level <= 10) return false;
+    if (level <= 10 || level > 20) return false;
     const stage2TimeOfDay = this.registry.get("stage2TimeOfDay") ?? "night";
     return stage2TimeOfDay !== "day";
   }
