@@ -11,6 +11,8 @@
  *      vs. Rotação, exatamente quando as fases de transformação estreiam.
  */
 
+import { resolveStageStartIndex } from "./PatternRecognitionLevels.js";
+
 const baseClockImg = new URL(
   "../../assets/images/base_clock.png",
   import.meta.url,
@@ -229,8 +231,8 @@ export const TUTORIALS_CONFIG = Object.freeze({
     id: "spatial_reflection",
     concept: "flip",
     gameId: "pattern-recognition",
-    triggerLevel: 11,
-    alternateTriggerLevels: [16],
+    triggerLevel: resolveStageStartIndex("stage2_day", 11),
+    alternateTriggerLevels: [resolveStageStartIndex("stage2_night", 16)],
     interactionType: "choice",
     bundledTutorialIds: ["flip_h", "flip_v"],
     shape: "spritepaint",

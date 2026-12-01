@@ -59,77 +59,100 @@ export const COLOR_SYMBOLS = Object.freeze({
  */
 export const LEVEL_CONFIGS = [
   // ── ETAPA 1: ROTAÇÃO GEOMÉTRICA (Fases 1 a 10) ───────────────────────────
+  // Degrau 1 (Fases 1-4): 4 quadros em cima (3 amarelos + '?'), 4 opções consistentes
+  // Começa com 2 fases seguidas no sentido horário (+90°) e depois 2 anti-horárias (-90°)
   {
+    stageGroup: "stage1",
     difficulty: 1,
     type: "rotation",
     shape: "triangle",
     promptKey: "pattern.prompts.rotation_sequence",
     hintKey: "pattern.hints.rotate_cw_90",
-    sequence: [0, 90, 180],
+    sequence: [0, 90, 180], // Sentido horário -> 270°
     answerOptions: [0, 90, 180, 270],
     correctOptionIndex: 3, // 270°
   },
   {
+    stageGroup: "stage1",
     difficulty: 1,
     type: "rotation",
     shape: "arrow",
     promptKey: "pattern.prompts.rotation_sequence",
-    hintKey: "pattern.hints.rotate_ccw_90",
-    sequence: [0, 270, 180], // Sentido anti-horário (Cima, Esquerda, Baixo) -> Direita (90°)
+    hintKey: "pattern.hints.rotate_cw_90",
+    sequence: [180, 270, 0], // Sentido horário -> 90°
     answerOptions: [0, 90, 180, 270],
     correctOptionIndex: 1, // 90°
   },
   {
+    stageGroup: "stage1",
+    difficulty: 1,
+    type: "rotation",
+    shape: "l_shape",
+    promptKey: "pattern.prompts.rotation_sequence",
+    hintKey: "pattern.hints.rotate_ccw_90",
+    sequence: [0, 270, 180], // Sentido anti-horário -> 90°
+    answerOptions: [0, 90, 180, 270],
+    correctOptionIndex: 1, // 90°
+  },
+  {
+    stageGroup: "stage1",
+    difficulty: 1,
+    type: "rotation",
+    shape: "semicircle",
+    promptKey: "pattern.prompts.rotation_sequence",
+    hintKey: "pattern.hints.rotate_ccw_90",
+    sequence: [180, 90, 0], // Sentido anti-horário -> 270°
+    answerOptions: [0, 90, 180, 270],
+    correctOptionIndex: 3, // 270°
+  },
+  // Degrau 2 (Fases 5-7): Alternâncias e variações sem voltar ao ponto inicial
+  {
+    stageGroup: "stage1",
     difficulty: 1,
     type: "rotation",
     shape: "t_shape",
     promptKey: "pattern.prompts.rotation_cycle",
     hintKey: "pattern.hints.alternate_180",
-    sequence: [0, 180, 0, 180], // Alternando 180° (Cima, Baixo, Cima, Baixo) -> Cima (0°)
+    sequence: [0, 180, 0], // Alternância 180° -> 180°
     answerOptions: [0, 90, 180, 270],
-    correctOptionIndex: 0, // 0°
+    correctOptionIndex: 2, // 180°
   },
   {
+    stageGroup: "stage1",
+    difficulty: 1,
+    type: "rotation",
+    shape: "wedge",
+    promptKey: "pattern.prompts.rotation_sequence",
+    hintKey: "pattern.hints.rotate_cw_90",
+    sequence: [270, 0, 90], // Sentido horário -> 180° (sem voltar ao inicial)
+    answerOptions: [0, 90, 180, 270],
+    correctOptionIndex: 2, // 180°
+  },
+  {
+    stageGroup: "stage1",
     difficulty: 1,
     type: "rotation",
     shape: "l_shape",
-    promptKey: "pattern.prompts.rotation_sequence",
-    hintKey: "pattern.hints.rotate_cw_90",
-    sequence: [90, 180, 270], // Sentido horário -> 0°
-    answerOptions: [0, 90, 180, 270],
-    correctOptionIndex: 0, // 0°
+    promptKey: "pattern.prompts.rotation_cycle",
+    hintKey: "pattern.hints.alternate_pingpong",
+    sequence: [0, 90, 0], // Alternância ping-pong -> 90° (sem voltar ao inicial)
+    answerOptions: [0, 45, 90, 180],
+    correctOptionIndex: 2, // 90°
   },
+  // Degrau 3 (Fases 8-10): Passos de 45° com 5 quadros e 4 opções consistentes
   {
+    stageGroup: "stage1",
     difficulty: 1,
     type: "rotation",
     shape: "chevron",
     promptKey: "pattern.prompts.rotation_sequence",
     hintKey: "pattern.hints.rotate_cw_45",
     sequence: [0, 45, 90, 135], // Rotação de 45° -> 180°
-    answerOptions: [0, 45, 90, 135, 180, 225, 270, 315],
-    correctOptionIndex: 4, // 180°
+    answerOptions: [90, 135, 180, 225],
+    correctOptionIndex: 2, // 180°
   },
   {
-    difficulty: 1,
-    type: "rotation",
-    shape: "semicircle",
-    promptKey: "pattern.prompts.rotation_sequence",
-    hintKey: "pattern.hints.rotate_cw_90",
-    sequence: [180, 270, 0], // Baixo, Esquerda, Cima -> Direita (90°)
-    answerOptions: [0, 90, 180, 270],
-    correctOptionIndex: 1, // 90°
-  },
-  {
-    difficulty: 1,
-    type: "rotation",
-    shape: "wedge",
-    promptKey: "pattern.prompts.rotation_cycle",
-    hintKey: "pattern.hints.cycle_cw_90",
-    sequence: [0, 90, 180, 270], // Ciclo completo de 90° -> 0°
-    answerOptions: [0, 90, 180, 270],
-    correctOptionIndex: 0, // 0°
-  },
-  {
+    stageGroup: "stage1",
     difficulty: 1,
     type: "rotation",
     shape: "pointer",
@@ -137,31 +160,23 @@ export const LEVEL_CONFIGS = [
     promptKey: "pattern.prompts.rotation_sequence",
     hintKey: "pattern.hints.rotate_cw_45",
     sequence: [45, 90, 135, 180], // Passos diagonais de 45° -> 225°
-    answerOptions: [45, 90, 135, 180, 225, 270, 315],
-    correctOptionIndex: 4, // 225°
+    answerOptions: [135, 180, 225, 270],
+    correctOptionIndex: 2, // 225°
   },
   {
-    difficulty: 1,
-    type: "rotation",
-    shape: "l_shape",
-    promptKey: "pattern.prompts.rotation_cycle",
-    hintKey: "pattern.hints.alternate_pingpong",
-    sequence: [0, 90, 0, 90, 0], // Alternância ping-pong -> 90°
-    answerOptions: [0, 45, 90, 180, 270],
-    correctOptionIndex: 2, // 90°
-  },
-  {
+    stageGroup: "stage1",
     difficulty: 1,
     type: "rotation",
     shape: "arrow",
     promptKey: "pattern.prompts.rotation_sequence",
     hintKey: "pattern.hints.rotate_ccw_45",
     sequence: [0, 315, 270, 225], // Passos de -45° anti-horário -> 180°
-    answerOptions: [45, 90, 135, 180, 225, 270, 315],
-    correctOptionIndex: 3, // 180°
+    answerOptions: [135, 180, 225, 270],
+    correctOptionIndex: 1, // 180°
   },
   // ── ETAPA 2 (DIURNO): TRANSFORMAÇÃO ESPACIAL E DIRETIVAS (Fases 11 a 15) ─
   {
+    stageGroup: "stage2_day",
     difficulty: 2,
     type: "transformation",
     shape: "split_square",
@@ -252,6 +267,7 @@ export const LEVEL_CONFIGS = [
   },
   // ── ETAPA 2 (TURNO NOTURNO): TRANSFORMAÇÕES AVANÇADAS (Fases 16 a 20) ────
   {
+    stageGroup: "stage2_night",
     difficulty: 3,
     type: "transformation",
     shape: "split_triangle",
@@ -390,6 +406,7 @@ export const LEVEL_CONFIGS = [
   },
   // ── ETAPA 3+: CORES E COMPLEXIDADE ESTENDIDA (Fases 21+) ─────────────────
   {
+    stageGroup: "stage3",
     difficulty: 2,
     type: "color",
     shape: "circle",
@@ -475,4 +492,16 @@ export function getLevelsForConfig(filters = {}) {
     }
     return true;
   });
+}
+
+/**
+ * Resolve o número da fase (base 1) onde inicia um grupo de etapa (`stageGroup`),
+ * evitando acoplamento por índices numéricos fixos entre etapas e tutoriais.
+ * @param {string} stageGroup
+ * @param {number} [fallback=1]
+ * @returns {number}
+ */
+export function resolveStageStartIndex(stageGroup, fallback = 1) {
+  const idx = LEVEL_CONFIGS.findIndex((lvl) => lvl.stageGroup === stageGroup);
+  return idx >= 0 ? idx + 1 : fallback;
 }

@@ -9,9 +9,14 @@ import {
   evaluateAnswer,
   findTraySlotAt,
   isOverSlot,
+  prepareLevelConfig,
+  resolveMissingSlot,
   shuffleLevelOptions,
 } from "./PatternRecognitionRules.js";
-import { LEVEL_CONFIGS } from "../data/PatternRecognitionLevels.js";
+import {
+  LEVEL_CONFIGS,
+  resolveStageStartIndex,
+} from "../data/PatternRecognitionLevels.js";
 import { STORY_STAGES } from "../data/progressionConfig.js";
 import { scenes } from "../../data/dialogues/index.js";
 import { characters } from "../../data/characters.js";
@@ -19,6 +24,7 @@ import {
   computeColumns,
   computeGridPositions,
   getCellWidth,
+  getCompactCellWidth,
 } from "../utils/gridLayout.js";
 
 const ptBR = JSON.parse(
@@ -73,6 +79,47 @@ test("computeGridPositions: última linha incompleta é centralizada", () => {
     rowGap: 10,
   });
   assert.equal((pos[3].x + pos[4].x) / 2, 200);
+});
+
+test("getCompactCellWidth e computeGridPositions com horizontalPadding: aproveitam largura mobile mantendo simetria", () => {
+  const width = 360;
+  const pad = 15;
+  const cellW = getCompactCellWidth(width, 3, pad);
+  assert.equal(cellW, 110); // (360 - 30) / 3
+
+  const pos = computeGridPositions({
+    count: 5,
+    columns: 3,
+    width,
+    startY: 100,
+    rowGap: 90,
+    horizontalPadding: pad,
+  });
+  assert.equal(pos.length, 5);
+  assert.equal(pos[0].x + pos[2].x, width); // simetria na linha 1
+  assert.equal((pos[3].x + pos[4].x) / 2, width / 2); // linha 2 centralizada
+  assert.equal(pos[1].x - pos[0].x, 110);
+});
+
+test("computeGridPositions com cellStep: mantém espaçamento horizontal uniforme e bloco centralizado", () => {
+  const width = 360;
+  const step = 100;
+  const pos = computeGridPositions({
+    count: 4,
+    columns: 2,
+    width,
+    startY: 300,
+    rowGap: step,
+    horizontalPadding: 14,
+    cellStep: step,
+  });
+
+  assert.equal(pos.length, 4);
+  assert.equal(pos[1].x - pos[0].x, step); // passo horizontal exato
+  assert.equal(pos[2].y - pos[0].y, step); // passo vertical idêntico
+  assert.equal((pos[0].x + pos[1].x) / 2, width / 2); // perfeitamente centralizado
+  assert.equal(pos[0].x, 130);
+  assert.equal(pos[1].x, 230);
 });
 
 test("AnswerSlot: place, deslocamento, release e clear", () => {
@@ -319,4 +366,89 @@ test("post-pattern-recognition-2 e Etapa 2: bifurcação dia/noite, tipster_bot 
       assert.ok(text.length > 0);
     }
   });
+});
+
+test("resolveMissingSlot: mantém último quadro por padrão e aplica Backward Fading quando configurado", () => {
+  const baseLevel = {
+    type: "rotation",
+    sequence: [0, 90, 180, 270],
+    answerOptions: [0, 90, 180, 270],
+    correctOptionIndex: 0, // 0° no final
+  };
+
+  const defaultResolved = resolveMissingSlot(baseLevel);
+  assert.deepEqual(defaultResolved.fullSequence, [0, 90, 180, 270, 0]);
+  assert.equal(defaultResolved.missingIndex, 4);
+  assert.equal(
+    defaultResolved.answerOptions[defaultResolved.correctOptionIndex],
+    0,
+  );
+
+  // Backward fading explícito (índice 2 -> 180°)
+  const faded = resolveMissingSlot({ ...baseLevel, missingIndex: 2 });
+  assert.equal(faded.missingIndex, 2);
+  assert.deepEqual(faded.sequence, [0, 90, 270, 0]);
+  assert.equal(faded.answerOptions[faded.correctOptionIndex], 180);
+});
+
+test("prepareLevelConfig: sorteia entre missingIndexCandidates com RNG determinístico e mantém resposta válida", () => {
+  const level = {
+    type: "rotation",
+    sequence: [0, 45, 90, 135],
+    answerOptions: [0, 45, 90, 135, 180, 270],
+    correctOptionIndex: 4, // 180°
+    missingIndexCandidates: [1, 2, 3, 4],
+  };
+
+  // rng() = 0 -> escolhe o primeiro candidato (índice 1 -> valor 45°)
+  const prepared = prepareLevelConfig(level, () => 0);
+  assert.equal(prepared.missingIndex, 1);
+  assert.equal(prepared.answerOptions[prepared.correctOptionIndex], 45);
+});
+
+test("resolveMissingSlot: regra 50% último / 25% início / 25% meio com allowSplitMissingSlot", () => {
+  const splitLevel = {
+    type: "rotation",
+    sequence: [0, 90, 180, 270],
+    answerOptions: [0, 90, 180, 270],
+    correctOptionIndex: 0, // 0° no final (fullSequence: [0, 90, 180, 270, 0])
+    allowSplitMissingSlot: true,
+  };
+
+  // < 0.5 -> última posição (índice 4, valor 0°)
+  const lastPick = resolveMissingSlot(splitLevel, () => 0.25);
+  assert.equal(lastPick.missingIndex, 4);
+  assert.equal(lastPick.answerOptions[lastPick.correctOptionIndex], 0);
+
+  // [0.5, 0.75) -> início (índice 0, valor 0°)
+  const startPick = resolveMissingSlot(splitLevel, () => 0.6);
+  assert.equal(startPick.missingIndex, 0);
+  assert.equal(startPick.answerOptions[startPick.correctOptionIndex], 0);
+
+  // [0.75, 1.0) -> meio (índice 2, valor 180°)
+  const middlePick = resolveMissingSlot(splitLevel, () => 0.85);
+  assert.equal(middlePick.missingIndex, 2);
+  assert.equal(middlePick.answerOptions[middlePick.correctOptionIndex], 180);
+});
+
+test("LEVEL_CONFIGS: stage1 tem mínimo de 4 quadros (máx 5) e exatamente 4 opções consistentes", () => {
+  LEVEL_CONFIGS.filter((lvl) => lvl.stageGroup === "stage1").forEach(
+    (level, index) => {
+      const fullLen = level.sequence.length + 1;
+      assert.ok(
+        fullLen >= 4 && fullLen <= 5,
+        `Fase ${index + 1} (stage1) fora da faixa de 4 a 5 quadros (${fullLen})`,
+      );
+      assert.equal(
+        level.answerOptions.length,
+        4,
+        `Fase ${index + 1} (stage1) deve ter exatamente 4 opções (${level.answerOptions.length})`,
+      );
+    },
+  );
+
+  assert.equal(resolveStageStartIndex("stage1"), 1);
+  assert.equal(resolveStageStartIndex("stage2_day"), 11);
+  assert.equal(resolveStageStartIndex("stage2_night"), 16);
+  assert.equal(resolveStageStartIndex("stage3"), 21);
 });
