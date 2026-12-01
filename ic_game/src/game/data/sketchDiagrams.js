@@ -137,6 +137,28 @@ export const SPATIAL_DIAGRAMS = Object.freeze({
     ["translate(86, 36) scale(0.75)", "translate(86, 94) scale(0.75, -0.75)"],
     "translate(148, 65) rotate(90) scale(1.35, 1)",
   ),
+  matrix_mirror: Object.freeze({
+    kind: "matrix_mirror",
+    topCells: Object.freeze([
+      { x: 46, y: 16, active: true },
+      { x: 46, y: 42, active: false },
+    ]),
+    bottomCells: Object.freeze([
+      { x: 46, y: 80, active: false },
+      { x: 46, y: 106, active: true },
+    ]),
+    cellSize: 22,
+  }),
+  matrix_coords: Object.freeze({
+    kind: "matrix_coords",
+    cells: Object.freeze([
+      { x: 74, y: 24, label: "1,1", highlight: false },
+      { x: 118, y: 24, label: "1,2", highlight: false },
+      { x: 74, y: 68, label: "2,1", highlight: true },
+      { x: 118, y: 68, label: "2,2", highlight: false },
+    ]),
+    cellSize: 38,
+  }),
 });
 
 /**

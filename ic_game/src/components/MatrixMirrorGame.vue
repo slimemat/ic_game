@@ -7,23 +7,30 @@ import {
   computed,
   watch,
 } from "vue";
+import { useI18n } from "vue-i18n";
 import { storeToRefs } from "pinia";
 import Phaser from "phaser";
 import MatrixMirrorScene from "../game/scenes/MatrixMirrorScene";
 import { LEVELS } from "../game/data/MatrixMirrorLevels";
+import { VISUAL_CONCEPT_CARDS } from "../game/data/tutorialsConfig";
 import { useStoryStore } from "../stores/story";
 import { useStagePerformance } from "../composables/useStagePerformance";
+import { useTutorialTrigger } from "../composables/useTutorialTrigger";
+import AudioManager from "../game/managers/AudioManager";
+import GameHud from "./ui/GameHud.vue";
 import PauseModal from "./ui/PauseModal.vue";
-import PauseButton from "./ui/PauseButton.vue";
 import VictoryModal from "./ui/VictoryModal.vue";
 import WarningCard from "./ui/WarningCard.vue";
+import InteractiveTutorialModal from "./tutorials/InteractiveTutorialModal.vue";
+import RardiHintPostIt from "./tutorials/RardiHintPostIt.vue";
 
 const props = defineProps({
   storyMode: { type: Boolean, default: false },
 });
 
-const emit = defineEmits(["back", "quit"]);
+const emit = defineEmits(["back"]);
 
+const { t } = useI18n();
 const story = useStoryStore();
 const {
   isPaused: isStoryPaused,
@@ -41,28 +48,154 @@ const localPaused = ref(false);
 const showWarning = ref(false);
 const warningMessage = ref("");
 const warningType = ref("info");
+const isHintOpen = ref(false);
+const shouldPulseHint = ref(false);
+const isOverlayDismissCooldown = ref(false);
 let warningTimer = null;
+let dismissCooldownTimer = null;
+let dismissCooldownRaf = null;
 
 const isPaused = computed(() =>
   props.storyMode ? isStoryPaused.value : localPaused.value,
 );
 
-const currentLevel = ref(1);
+const totalLevels = computed(() =>
+  props.storyMode ? targetPatternCount.value : LEVELS.length,
+);
+
+function getStartLevel() {
+  if (props.storyMode) {
+    return Math.min(currentPatternCount.value + 1, LEVELS.length);
+  }
+  return 1;
+}
+
+const currentLevel = ref(getStartLevel());
 const correctBlocks = ref(0);
 const totalBlocks = ref(0);
 
 const performance = useStagePerformance({
   storyMode: () => props.storyMode,
-  totalChallenges: () =>
-    props.storyMode ? targetPatternCount.value : LEVELS.length,
+  totalChallenges: () => totalLevels.value,
 });
+
+const {
+  activeTutorial,
+  completeActiveTutorial,
+  skipActiveTutorial,
+  replayTutorial,
+} = useTutorialTrigger({
+  gameId: "matrix-mirror",
+  currentLevel,
+});
+
+const stageLevel = computed(() =>
+  props.storyMode
+    ? currentPatternCount.value + 1
+    : ((currentLevel.value - 1) % totalLevels.value) + 1,
+);
+
+const progressPercent = computed(() =>
+  Math.min(100, Math.round((stageLevel.value / totalLevels.value) * 100)),
+);
 
 const currentLevelData = computed(() => {
   const idx = Math.min(currentLevel.value - 1, LEVELS.length - 1);
   return LEVELS[idx];
 });
 
-// Sincroniza pause do Vue/StoryStore com a cena Phaser
+const currentPromptText = computed(() => {
+  const key = currentLevelData.value?.i18nKey;
+  return key ? t(`${key}.description`) : "";
+});
+
+const currentLevelTitle = computed(() => {
+  const key = currentLevelData.value?.i18nKey;
+  return key ? t(`${key}.title`) : "";
+});
+
+const currentHintText = computed(() => {
+  const key = currentLevelData.value?.hintKey;
+  return key ? t(key) : "";
+});
+
+const currentVisualHint = computed(() => {
+  const concept = currentLevelData.value?.visualHintConcept;
+  return concept ? VISUAL_CONCEPT_CARDS[concept] || null : null;
+});
+
+const isSynced = computed(
+  () => totalBlocks.value > 0 && correctBlocks.value === totalBlocks.value,
+);
+
+const isGameInputLocked = computed(
+  () =>
+    Boolean(activeTutorial.value) ||
+    isHintOpen.value ||
+    isPaused.value ||
+    hasWon.value ||
+    isOverlayDismissCooldown.value,
+);
+
+function dismissOverlaySafely(dismissFn) {
+  if (dismissCooldownRaf !== null) {
+    cancelAnimationFrame(dismissCooldownRaf);
+    dismissCooldownRaf = null;
+  }
+  if (dismissCooldownTimer) {
+    clearTimeout(dismissCooldownTimer);
+    dismissCooldownTimer = null;
+  }
+
+  isOverlayDismissCooldown.value = true;
+  dismissFn();
+
+  dismissCooldownRaf = requestAnimationFrame(() => {
+    dismissCooldownRaf = null;
+    dismissCooldownTimer = setTimeout(() => {
+      dismissCooldownTimer = null;
+      isOverlayDismissCooldown.value = false;
+    }, 120);
+  });
+}
+
+const handleTutorialComplete = () =>
+  dismissOverlaySafely(completeActiveTutorial);
+const handleTutorialSkip = () => dismissOverlaySafely(skipActiveTutorial);
+
+function toggleHint() {
+  isHintOpen.value = !isHintOpen.value;
+  if (isHintOpen.value) {
+    shouldPulseHint.value = false;
+  }
+  AudioManager.play("reply_sfx", { volume: 0.45 });
+}
+
+function closeHint() {
+  dismissOverlaySafely(() => {
+    isHintOpen.value = false;
+  });
+}
+
+function handleReplayTutorial(tutorialId) {
+  isHintOpen.value = false;
+  replayTutorial(tutorialId || "matrix_basics");
+}
+
+function syncRegistry() {
+  game.value?.registry.set("level", currentLevel.value);
+  game.value?.registry.set("inputLocked", isGameInputLocked.value);
+}
+
+watch(
+  isGameInputLocked,
+  (locked) => {
+    game.value?.registry.set("inputLocked", locked);
+    gameScene.value?.setInputLocked(locked);
+  },
+  { immediate: true },
+);
+
 watch(isPaused, (paused) => {
   if (paused) {
     gameScene.value?.scene.pause();
@@ -75,7 +208,7 @@ watch(isPaused, (paused) => {
 onMounted(() => {
   if (props.storyMode) {
     story.setPaused(false);
-    currentLevel.value = Math.min(currentPatternCount.value + 1, LEVELS.length);
+    currentLevel.value = getStartLevel();
   }
 
   const handleMatchUpdate = (correct, total) => {
@@ -84,14 +217,34 @@ onMounted(() => {
   };
 
   const handleWin = () => {
+    let reachedGoal = false;
     if (props.storyMode) {
-      story.registerCorrectPattern();
+      reachedGoal = story.registerCorrectPattern();
+    } else {
+      reachedGoal = currentLevel.value >= totalLevels.value;
     }
-    hasWon.value = true;
+
+    if (reachedGoal) {
+      hasWon.value = true;
+    } else {
+      currentLevel.value = props.storyMode
+        ? Math.min(currentPatternCount.value + 1, LEVELS.length)
+        : currentLevel.value + 1;
+      isHintOpen.value = false;
+      shouldPulseHint.value = false;
+      syncRegistry();
+      gameScene.value?.resetLevel({ animateIn: true });
+    }
   };
 
   const handleError = (msg, { isMistake = true } = {}) => {
-    if (isMistake) performance.recordMistake();
+    if (isGameInputLocked.value) return;
+    if (isMistake) {
+      performance.recordMistake();
+      if (!isHintOpen.value) {
+        shouldPulseHint.value = true;
+      }
+    }
     triggerWarning(msg, "error");
   };
 
@@ -105,7 +258,7 @@ onMounted(() => {
   game.value = new Phaser.Game({
     type: Phaser.AUTO,
     parent: gameRoot.value,
-    backgroundColor: "#87ceeb", // a Scene sobrescreve ao carregar a fase
+    backgroundColor: "#87ceeb",
     pixelArt: true,
     roundPixels: true,
     render: {
@@ -118,6 +271,12 @@ onMounted(() => {
       width: "100%",
       height: "100%",
     },
+    callbacks: {
+      preBoot: (gameInstance) => {
+        gameInstance.registry.set("inputLocked", isGameInputLocked.value);
+        gameInstance.registry.set("level", currentLevel.value);
+      },
+    },
     scene,
   });
 
@@ -126,41 +285,49 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   clearTimeout(warningTimer);
+  if (dismissCooldownRaf !== null) {
+    cancelAnimationFrame(dismissCooldownRaf);
+  }
+  clearTimeout(dismissCooldownTimer);
+  if (props.storyMode) {
+    story.setPaused(false);
+  }
   game.value?.destroy(true);
   game.value = null;
   gameScene.value = null;
 });
 
 // --- CONTROLS ---
-const resetLevel = () => {
+const resetGame = () => {
   performance.resetPerformance();
-  gameScene.value?.resetLevel();
+  currentLevel.value = 1;
+  isHintOpen.value = false;
+  shouldPulseHint.value = false;
   hasWon.value = false;
+  syncRegistry();
+  gameScene.value?.resetLevel({ animateIn: true });
   resumeGame();
 };
 
 const nextLevel = () => {
   hasWon.value = false;
 
-  // Se atingiu a meta no Modo História, conclui a tarefa e retorna ao fluxo de cutscene/dashboard
   if (props.storyMode && story.isGoalReached) {
     story.completeTask();
     return;
   }
 
-  performance.resetPerformance();
-  if (props.storyMode) {
-    currentLevel.value = Math.min(currentPatternCount.value + 1, LEVELS.length);
-  } else {
-    if (currentLevel.value >= LEVELS.length) {
-      emit("back");
-      return;
-    }
-    currentLevel.value++;
-  }
+  emit("back");
+};
 
-  game.value?.registry.set("level", currentLevel.value);
-  gameScene.value?.resetLevel();
+const clearMatrix = () => {
+  if (isGameInputLocked.value) return;
+  gameScene.value?.clearPlayer();
+};
+
+const confirmMatrix = () => {
+  if (isGameInputLocked.value) return;
+  gameScene.value?.checkAnswer();
 };
 
 const pauseGame = () => {
@@ -196,27 +363,95 @@ const triggerWarning = (msg, type = "info") => {
       :type="warningType"
     />
 
-    <!-- Floating UI pause button -->
-    <div class="floating-ui">
-      <PauseButton @click="pauseGame" />
-    </div>
+    <!-- HUD Superior Unificada -->
+    <GameHud
+      :stageLevel="stageLevel"
+      :totalLevels="totalLevels"
+      :levelLabel="$t('pattern.level', { num: stageLevel })"
+      :progressPercent="progressPercent"
+      :promptText="currentPromptText"
+      :promptKey="currentLevel"
+      :hasHint="Boolean(currentHintText)"
+      :isHintOpen="isHintOpen"
+      :shouldPulseHint="shouldPulseHint"
+      :hintAriaLabel="$t('pattern.hint_button_aria')"
+      :hintButtonLabel="$t('pattern.hint_button_label')"
+      @toggle-hint="toggleHint"
+      @pause="pauseGame"
+    >
+      <template #prompt-extra>
+        <div class="matrix-sync-pill" :class="{ 'is-synced': isSynced }">
+          {{
+            $t("matrix.sync", {
+              correct: correctBlocks,
+              total: totalBlocks,
+            })
+          }}
+        </div>
+      </template>
+    </GameHud>
 
     <!-- Phaser Visualizer -->
     <div
       ref="gameRoot"
       class="game-root"
+      :class="{ 'is-input-locked': isGameInputLocked }"
+      :inert="isGameInputLocked || undefined"
       aria-label="Matrix Mirror Game Visuals"
     ></div>
+
+    <!-- Barra de Ações Inferior (Botões Táteis Padrão) -->
+    <footer class="matrix-bottom-actions">
+      <button
+        type="button"
+        class="btn-tactile btn-tactile--ghost-dark btn-tactile--lg matrix-btn-clear"
+        :disabled="isGameInputLocked"
+        @click="clearMatrix"
+      >
+        {{ $t("matrix.clear_matrix") }}
+      </button>
+      <button
+        type="button"
+        class="btn-tactile btn-tactile--primary btn-tactile--gloss btn-tactile--lg matrix-btn-confirm"
+        :disabled="isGameInputLocked"
+        @click="confirmMatrix"
+      >
+        {{ $t("global.buttons.confirm") }}
+      </button>
+    </footer>
+
+    <!-- Modal Full-Focus de Dica (Post-it do Rardi) -->
+    <transition name="postit-modal-fade">
+      <RardiHintPostIt
+        v-if="isHintOpen && currentHintText"
+        :hintText="currentHintText"
+        :visualHint="currentVisualHint"
+        @close="closeHint"
+        @replay-tutorial="handleReplayTutorial"
+      />
+    </transition>
+
+    <!-- Micro-Tutorial Interativo de 2 Etapas -->
+    <InteractiveTutorialModal
+      v-if="activeTutorial"
+      :tutorial="activeTutorial"
+      @complete="handleTutorialComplete"
+      @skip="handleTutorialSkip"
+    />
 
     <!-- Modals Compartilhados -->
     <PauseModal
       :isOpen="isPaused"
-      :description="`${$t('matrix.level_title')
-        .replace('{num}', currentLevel)
-        .replace('{title}', currentLevelData?.title || '')}`"
+      :description="
+        $t('matrix.level_title', {
+          num: stageLevel,
+          title: currentLevelTitle,
+        })
+      "
+      :restartLabel="$t('pattern.restart_game')"
       @resume="resumeGame"
-      @restart="resetLevel"
-      @quit="$emit('quit')"
+      @restart="resetGame"
+      @quit="$emit('back')"
     />
 
     <VictoryModal
@@ -228,7 +463,7 @@ const triggerWarning = (msg, type = "info") => {
     >
       <template #stats>
         <div>
-          <p>{{ $t("matrix.stats_level", { num: currentLevel }) }}</p>
+          <p>{{ $t("matrix.stats_level", { num: stageLevel }) }}</p>
           <p>{{ $t("matrix.stats_blocks", { total: totalBlocks }) }}</p>
           <p>
             {{
@@ -237,8 +472,76 @@ const triggerWarning = (msg, type = "info") => {
               })
             }}
           </p>
+          <p v-if="storyMode && performance.perfectBonusXp.value > 0">
+            <strong>
+              {{
+                $t("global.modals.stats_perfect_bonus", {
+                  xp: performance.perfectBonusXp.value,
+                })
+              }}
+            </strong>
+          </p>
         </div>
       </template>
     </VictoryModal>
   </main>
 </template>
+
+<style scoped>
+.game-root.is-input-locked {
+  pointer-events: none;
+  user-select: none;
+}
+
+.matrix-sync-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: rgba(30, 41, 59, 0.72);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  font-family: var(--font-main);
+  font-size: clamp(0.78rem, 2.5vw, 0.88rem);
+  font-weight: 700;
+  color: #cbd5e1;
+  transition:
+    color 0.2s ease,
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.matrix-sync-pill.is-synced {
+  color: #4ade80;
+  border-color: rgba(74, 222, 128, 0.5);
+  background: rgba(16, 185, 129, 0.16);
+}
+
+.matrix-bottom-actions {
+  position: absolute;
+  bottom: max(14px, env(safe-area-inset-bottom, 14px));
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(92vw, 440px);
+  display: flex;
+  gap: 10px;
+  z-index: 35;
+}
+
+.matrix-btn-clear {
+  flex: 0.36;
+}
+
+.matrix-btn-confirm {
+  flex: 0.64;
+}
+
+.postit-modal-fade-enter-active,
+.postit-modal-fade-leave-active {
+  transition: opacity 0.22s ease;
+}
+
+.postit-modal-fade-enter-from,
+.postit-modal-fade-leave-to {
+  opacity: 0;
+}
+</style>

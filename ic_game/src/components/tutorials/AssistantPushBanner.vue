@@ -91,9 +91,9 @@ defineProps({
 .push-avatar-box {
   position: relative;
   flex-shrink: 0;
-  width: 34px;
-  height: 34px;
-  border-radius: 6px;
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
   background: #ffffff;
   border: 1.5px solid #38bdf8;
   overflow: hidden;
@@ -168,11 +168,11 @@ defineProps({
 }
 
 .push-message-text {
-  font-size: 0.78rem;
-  font-weight: 500;
-  color: #1e293b;
+  font-size: clamp(0.92rem, 3.3vw, 1.02rem);
+  font-weight: 600;
+  color: #0f172a;
   margin: 0;
-  line-height: 1.3;
+  line-height: 1.35;
 }
 
 .assistant-top-push.is-error-alert .push-message-text {

@@ -180,20 +180,19 @@ onUnmounted(() => {
 
 .rardi-hint-postit {
   position: relative;
-  width: min(82vw, 336px);
+  width: min(84vw, 336px);
   aspect-ratio: 1 / 1;
-  padding: 36px 22px 28px;
+  padding: 34px 26px 26px;
   background-color: var(--postit-bg, #fef08a);
   background-image: linear-gradient(
     170deg,
-    rgba(255, 255, 255, 0.42) 0%,
-    rgba(0, 0, 0, 0.04) 100%
+    rgba(255, 255, 255, 0.35) 0%,
+    rgba(0, 0, 0, 0.03) 100%
   );
   border-radius: 4px;
   box-shadow:
-    0 22px 44px rgba(0, 0, 0, 0.48),
-    0 4px 10px rgba(0, 0, 0, 0.25),
-    inset 0 -10px 18px rgba(0, 0, 0, 0.05);
+    0 20px 40px rgba(0, 0, 0, 0.42),
+    0 4px 10px rgba(0, 0, 0, 0.22);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -268,36 +267,35 @@ onUnmounted(() => {
   padding: 0 6px;
 }
 
-/* Aba adesiva / marcador de página colorido na borda inferior esquerda */
+/* Aba adesiva discreta na borda inferior esquerda */
 .postit-replay-tab {
   position: absolute;
   left: 16px;
   bottom: -36px;
   z-index: 1;
   min-height: 44px;
-  padding: 12px 16px 8px;
-  border: none;
+  padding: 12px 14px 8px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  border-top: none;
   border-radius: 0 0 10px 10px;
-  background: #f97316;
-  color: #fffbeb;
+  background: rgba(15, 23, 42, 0.92);
+  color: #e2e8f0;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   font-family: var(--font-main);
-  font-size: 0.84rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
   cursor: pointer;
-  box-shadow:
-    0 6px 14px rgba(0, 0, 0, 0.32),
-    inset 0 6px 8px rgba(0, 0, 0, 0.14);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.32);
   transition:
     transform 0.15s ease,
     background-color 0.15s ease;
 }
 
 .postit-replay-tab:hover {
-  background: #ea580c;
+  background: #1e293b;
   transform: translateY(2px);
 }
 

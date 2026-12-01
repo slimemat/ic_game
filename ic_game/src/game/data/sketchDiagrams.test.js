@@ -13,7 +13,9 @@ test("SPATIAL_DIAGRAMS: cobre todos os conceitos de VISUAL_CONCEPT_CARDS", () =>
     const diagram = getSketchDiagram(card.concept);
     assert.ok(diagram, `Diagrama ausente para o conceito: ${card.concept}`);
     assert.ok(
-      diagram.kind === "clock" || diagram.kind === "mirror",
+      ["clock", "mirror", "matrix_mirror", "matrix_coords"].includes(
+        diagram.kind,
+      ),
       `Tipo de diagrama inválido para ${card.concept}`,
     );
   }

@@ -5,6 +5,9 @@
  * para que a Scene decida como rastrear/destruir.
  */
 
+export const FONT_MAIN =
+  '"Space Grotesk", system-ui, -apple-system, sans-serif';
+
 /** Paletas de post-it reaproveitáveis. */
 export const POST_IT = {
   yellow: { bg: 0xfef9c3, tape: 0xfde047, border: 0xeab308 },
@@ -40,6 +43,7 @@ export function drawProgressBar(
 
   const text = scene.add
     .text(width / 2, y + barHeight + 6, label, {
+      fontFamily: FONT_MAIN,
       fontSize: `${Math.max(10, baseSize * 0.026)}px`,
       color: "#cbd5e1",
       stroke: "#0f172a",
@@ -106,6 +110,7 @@ export function showApprovedStamp(scene, x, y, label) {
 
   const text = scene.add
     .text(0, 0, label, {
+      fontFamily: FONT_MAIN,
       fontSize: "20px",
       fontStyle: "bold",
       color: "#10b981",

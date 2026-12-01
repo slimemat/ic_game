@@ -126,30 +126,8 @@ function getPieceTransformStyle(piece) {
         </div>
       </div>
 
-      <!-- Indicador direcional legível + mini prévia fantasma animada -->
+      <!-- Indicador direcional limpo -->
       <div class="arena-transform-bridge" aria-hidden="true">
-        <div class="bridge-anim-box blueprint-grid-surface">
-          <div class="bridge-ghost-origin">
-            <span class="bridge-hat-anchor">▲</span>
-            <img
-              :src="spritepaintImg"
-              alt=""
-              class="bridge-sprite-img"
-              draggable="false"
-            />
-          </div>
-
-          <div class="bridge-animated-actor" :class="`anim-${actionKey}`">
-            <span class="bridge-hat-anchor active-hat">▲</span>
-            <img
-              :src="spritepaintImg"
-              alt=""
-              class="bridge-sprite-img"
-              draggable="false"
-            />
-          </div>
-        </div>
-
         <span class="bridge-action-badge">{{ actionBadgeLabel }}</span>
         <svg
           class="bridge-arrow-svg"
