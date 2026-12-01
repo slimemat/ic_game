@@ -207,3 +207,87 @@ export function shuffleLevelOptions(levelConfig, rng = Math.random) {
 
   return result;
 }
+
+/**
+ * Resolve qual quadro da sequência será substituído pelo slot "?" (Backward Fading
+ * progressivo via `missingIndex` ou variação controlada via `missingIndexCandidates`).
+ * Garante que o valor do quadro escolhido exista em `answerOptions`.
+ *
+ * @param {object} levelConfig
+ * @param {() => number} [rng=Math.random]
+ * @returns {object}
+ */
+export function resolveMissingSlot(levelConfig, rng = Math.random) {
+  if (!levelConfig || !Array.isArray(levelConfig.sequence)) {
+    return levelConfig;
+  }
+
+  const { sequence, answerOptions, correctOptionIndex } = levelConfig;
+  if (
+    !Array.isArray(answerOptions) ||
+    typeof correctOptionIndex !== "number" ||
+    correctOptionIndex < 0 ||
+    correctOptionIndex >= answerOptions.length
+  ) {
+    return levelConfig;
+  }
+
+  const fullSequence = [...sequence, answerOptions[correctOptionIndex]];
+  const defaultMissingIndex = fullSequence.length - 1;
+  let missingIndex = defaultMissingIndex;
+
+  if (
+    Array.isArray(levelConfig.missingIndexCandidates) &&
+    levelConfig.missingIndexCandidates.length > 0
+  ) {
+    const validCandidates = levelConfig.missingIndexCandidates.filter(
+      (idx) =>
+        Number.isInteger(idx) &&
+        idx >= 0 &&
+        idx < fullSequence.length &&
+        answerOptions.includes(fullSequence[idx]),
+    );
+    if (validCandidates.length > 0) {
+      const pick = Math.floor(rng() * validCandidates.length);
+      missingIndex = validCandidates[pick];
+    }
+  } else if (
+    Number.isInteger(levelConfig.missingIndex) &&
+    levelConfig.missingIndex >= 0 &&
+    levelConfig.missingIndex < fullSequence.length &&
+    answerOptions.includes(fullSequence[levelConfig.missingIndex])
+  ) {
+    missingIndex = levelConfig.missingIndex;
+  }
+
+  const targetValue = fullSequence[missingIndex];
+  const resolvedCorrectIndex = answerOptions.indexOf(targetValue);
+  if (resolvedCorrectIndex === -1) {
+    return {
+      ...levelConfig,
+      fullSequence,
+      missingIndex: defaultMissingIndex,
+    };
+  }
+
+  return {
+    ...levelConfig,
+    fullSequence,
+    missingIndex,
+    sequence: fullSequence.filter((_, idx) => idx !== missingIndex),
+    correctOptionIndex: resolvedCorrectIndex,
+  };
+}
+
+/**
+ * Prepara a configuração da fase para execução: resolve o slot faltante e
+ * embaralha as opções de resposta preservando `correctOptionIndex`.
+ *
+ * @param {object} levelConfig
+ * @param {() => number} [rng=Math.random]
+ * @returns {object}
+ */
+export function prepareLevelConfig(levelConfig, rng = Math.random) {
+  const withSlot = resolveMissingSlot(levelConfig, rng);
+  return shuffleLevelOptions(withSlot, rng);
+}

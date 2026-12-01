@@ -9,9 +9,14 @@ import {
   evaluateAnswer,
   findTraySlotAt,
   isOverSlot,
+  prepareLevelConfig,
+  resolveMissingSlot,
   shuffleLevelOptions,
 } from "./PatternRecognitionRules.js";
-import { LEVEL_CONFIGS } from "../data/PatternRecognitionLevels.js";
+import {
+  LEVEL_CONFIGS,
+  resolveStageStartIndex,
+} from "../data/PatternRecognitionLevels.js";
 import { STORY_STAGES } from "../data/progressionConfig.js";
 import { scenes } from "../../data/dialogues/index.js";
 import { characters } from "../../data/characters.js";
@@ -319,4 +324,75 @@ test("post-pattern-recognition-2 e Etapa 2: bifurcação dia/noite, tipster_bot 
       assert.ok(text.length > 0);
     }
   });
+});
+
+test("resolveMissingSlot: mantém último quadro por padrão e aplica Backward Fading quando configurado", () => {
+  const baseLevel = {
+    type: "rotation",
+    sequence: [0, 90, 180, 270],
+    answerOptions: [0, 90, 180, 270],
+    correctOptionIndex: 0, // 0° no final
+  };
+
+  const defaultResolved = resolveMissingSlot(baseLevel);
+  assert.deepEqual(defaultResolved.fullSequence, [0, 90, 180, 270, 0]);
+  assert.equal(defaultResolved.missingIndex, 4);
+  assert.equal(
+    defaultResolved.answerOptions[defaultResolved.correctOptionIndex],
+    0,
+  );
+
+  // Backward fading explícito (índice 2 -> 180°)
+  const faded = resolveMissingSlot({ ...baseLevel, missingIndex: 2 });
+  assert.equal(faded.missingIndex, 2);
+  assert.deepEqual(faded.sequence, [0, 90, 270, 0]);
+  assert.equal(faded.answerOptions[faded.correctOptionIndex], 180);
+});
+
+test("prepareLevelConfig: sorteia entre missingIndexCandidates com RNG determinístico e mantém resposta válida", () => {
+  const level = {
+    type: "rotation",
+    sequence: [0, 45, 90, 135],
+    answerOptions: [0, 45, 90, 135, 180, 270],
+    correctOptionIndex: 4, // 180°
+    missingIndexCandidates: [1, 2, 3, 4],
+  };
+
+  // rng() = 0 -> escolhe o primeiro candidato (índice 1 -> valor 45°)
+  const prepared = prepareLevelConfig(level, () => 0);
+  assert.equal(prepared.missingIndex, 1);
+  assert.equal(prepared.answerOptions[prepared.correctOptionIndex], 45);
+});
+
+test("LEVEL_CONFIGS: fases com Backward Fading / candidatos possuem todas as respostas possíveis em answerOptions", () => {
+  LEVEL_CONFIGS.forEach((level, index) => {
+    if (!Array.isArray(level.sequence)) return;
+    const fullSequence = [
+      ...level.sequence,
+      level.answerOptions[level.correctOptionIndex],
+    ];
+
+    if (Number.isInteger(level.missingIndex)) {
+      const val = fullSequence[level.missingIndex];
+      assert.ok(
+        level.answerOptions.includes(val),
+        `Fase ${index + 1}: valor de missingIndex (${val}) ausente em answerOptions`,
+      );
+    }
+
+    if (Array.isArray(level.missingIndexCandidates)) {
+      level.missingIndexCandidates.forEach((cand) => {
+        const val = fullSequence[cand];
+        assert.ok(
+          level.answerOptions.includes(val),
+          `Fase ${index + 1}: valor de candidato ${cand} (${val}) ausente em answerOptions`,
+        );
+      });
+    }
+  });
+
+  assert.equal(resolveStageStartIndex("stage1"), 1);
+  assert.equal(resolveStageStartIndex("stage2_day"), 11);
+  assert.equal(resolveStageStartIndex("stage2_night"), 16);
+  assert.equal(resolveStageStartIndex("stage3"), 21);
 });

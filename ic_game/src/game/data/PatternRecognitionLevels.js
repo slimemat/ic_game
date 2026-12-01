@@ -59,7 +59,9 @@ export const COLOR_SYMBOLS = Object.freeze({
  */
 export const LEVEL_CONFIGS = [
   // ── ETAPA 1: ROTAÇÃO GEOMÉTRICA (Fases 1 a 10) ───────────────────────────
+  // Degrau 1 (Fases 1-3): Onboarding com 3 post-its, 4 opções e '?' no final
   {
+    stageGroup: "stage1",
     difficulty: 1,
     type: "rotation",
     shape: "triangle",
@@ -70,6 +72,7 @@ export const LEVEL_CONFIGS = [
     correctOptionIndex: 3, // 270°
   },
   {
+    stageGroup: "stage1",
     difficulty: 1,
     type: "rotation",
     shape: "arrow",
@@ -80,16 +83,7 @@ export const LEVEL_CONFIGS = [
     correctOptionIndex: 1, // 90°
   },
   {
-    difficulty: 1,
-    type: "rotation",
-    shape: "t_shape",
-    promptKey: "pattern.prompts.rotation_cycle",
-    hintKey: "pattern.hints.alternate_180",
-    sequence: [0, 180, 0, 180], // Alternando 180° (Cima, Baixo, Cima, Baixo) -> Cima (0°)
-    answerOptions: [0, 90, 180, 270],
-    correctOptionIndex: 0, // 0°
-  },
-  {
+    stageGroup: "stage1",
     difficulty: 1,
     type: "rotation",
     shape: "l_shape",
@@ -99,48 +93,46 @@ export const LEVEL_CONFIGS = [
     answerOptions: [0, 90, 180, 270],
     correctOptionIndex: 0, // 0°
   },
+  // Degrau 2 (Fases 4-6): Backward Fading progressivo (recuando o '?' para a esquerda)
   {
+    stageGroup: "stage1",
     difficulty: 1,
     type: "rotation",
-    shape: "chevron",
-    promptKey: "pattern.prompts.rotation_sequence",
-    hintKey: "pattern.hints.rotate_cw_45",
-    sequence: [0, 45, 90, 135], // Rotação de 45° -> 180°
-    answerOptions: [0, 45, 90, 135, 180, 225, 270, 315],
-    correctOptionIndex: 4, // 180°
+    shape: "t_shape",
+    promptKey: "pattern.prompts.rotation_cycle",
+    hintKey: "pattern.hints.alternate_180",
+    sequence: [0, 180, 0, 180], // Completa [0, 180, 0, 180, 0] -> '?' no penúltimo quadro (índice 3)
+    answerOptions: [0, 90, 180, 270],
+    correctOptionIndex: 0, // 0°
+    missingIndex: 3,
   },
   {
+    stageGroup: "stage1",
     difficulty: 1,
     type: "rotation",
     shape: "semicircle",
     promptKey: "pattern.prompts.rotation_sequence",
     hintKey: "pattern.hints.rotate_cw_90",
-    sequence: [180, 270, 0], // Baixo, Esquerda, Cima -> Direita (90°)
+    sequence: [180, 270, 0, 90], // Completa [180, 270, 0, 90, 180] -> '?' no meio (índice 2)
     answerOptions: [0, 90, 180, 270],
-    correctOptionIndex: 1, // 90°
+    correctOptionIndex: 2, // 180°
+    missingIndex: 2,
   },
   {
+    stageGroup: "stage1",
     difficulty: 1,
     type: "rotation",
     shape: "wedge",
     promptKey: "pattern.prompts.rotation_cycle",
     hintKey: "pattern.hints.cycle_cw_90",
-    sequence: [0, 90, 180, 270], // Ciclo completo de 90° -> 0°
+    sequence: [0, 90, 180, 270], // Completa [0, 90, 180, 270, 0] -> '?' no 2º quadro (índice 1)
     answerOptions: [0, 90, 180, 270],
     correctOptionIndex: 0, // 0°
+    missingIndex: 1,
   },
+  // Degrau 3 (Fases 7-10): Consolidação + Passos de 45° com menos opções e '?' variável
   {
-    difficulty: 1,
-    type: "rotation",
-    shape: "pointer",
-    preserveColors: true,
-    promptKey: "pattern.prompts.rotation_sequence",
-    hintKey: "pattern.hints.rotate_cw_45",
-    sequence: [45, 90, 135, 180], // Passos diagonais de 45° -> 225°
-    answerOptions: [45, 90, 135, 180, 225, 270, 315],
-    correctOptionIndex: 4, // 225°
-  },
-  {
+    stageGroup: "stage1",
     difficulty: 1,
     type: "rotation",
     shape: "l_shape",
@@ -149,19 +141,48 @@ export const LEVEL_CONFIGS = [
     sequence: [0, 90, 0, 90, 0], // Alternância ping-pong -> 90°
     answerOptions: [0, 45, 90, 180, 270],
     correctOptionIndex: 2, // 90°
+    missingIndexCandidates: [1, 2, 3, 4, 5],
   },
   {
+    stageGroup: "stage1",
+    difficulty: 1,
+    type: "rotation",
+    shape: "chevron",
+    promptKey: "pattern.prompts.rotation_sequence",
+    hintKey: "pattern.hints.rotate_cw_45",
+    sequence: [0, 45, 90, 135], // Rotação de 45° -> 180°
+    answerOptions: [0, 45, 90, 135, 180, 270],
+    correctOptionIndex: 4, // 180°
+    missingIndexCandidates: [1, 2, 3, 4],
+  },
+  {
+    stageGroup: "stage1",
+    difficulty: 1,
+    type: "rotation",
+    shape: "pointer",
+    preserveColors: true,
+    promptKey: "pattern.prompts.rotation_sequence",
+    hintKey: "pattern.hints.rotate_cw_45",
+    sequence: [45, 90, 135, 180], // Passos diagonais de 45° -> 225°
+    answerOptions: [45, 90, 135, 180, 225, 270],
+    correctOptionIndex: 4, // 225°
+    missingIndexCandidates: [1, 2, 3, 4],
+  },
+  {
+    stageGroup: "stage1",
     difficulty: 1,
     type: "rotation",
     shape: "arrow",
     promptKey: "pattern.prompts.rotation_sequence",
     hintKey: "pattern.hints.rotate_ccw_45",
     sequence: [0, 315, 270, 225], // Passos de -45° anti-horário -> 180°
-    answerOptions: [45, 90, 135, 180, 225, 270, 315],
-    correctOptionIndex: 3, // 180°
+    answerOptions: [0, 180, 225, 270, 315],
+    correctOptionIndex: 1, // 180°
+    missingIndexCandidates: [1, 2, 3, 4],
   },
   // ── ETAPA 2 (DIURNO): TRANSFORMAÇÃO ESPACIAL E DIRETIVAS (Fases 11 a 15) ─
   {
+    stageGroup: "stage2_day",
     difficulty: 2,
     type: "transformation",
     shape: "split_square",
@@ -252,6 +273,7 @@ export const LEVEL_CONFIGS = [
   },
   // ── ETAPA 2 (TURNO NOTURNO): TRANSFORMAÇÕES AVANÇADAS (Fases 16 a 20) ────
   {
+    stageGroup: "stage2_night",
     difficulty: 3,
     type: "transformation",
     shape: "split_triangle",
@@ -390,6 +412,7 @@ export const LEVEL_CONFIGS = [
   },
   // ── ETAPA 3+: CORES E COMPLEXIDADE ESTENDIDA (Fases 21+) ─────────────────
   {
+    stageGroup: "stage3",
     difficulty: 2,
     type: "color",
     shape: "circle",
@@ -475,4 +498,16 @@ export function getLevelsForConfig(filters = {}) {
     }
     return true;
   });
+}
+
+/**
+ * Resolve o número da fase (base 1) onde inicia um grupo de etapa (`stageGroup`),
+ * evitando acoplamento por índices numéricos fixos entre etapas e tutoriais.
+ * @param {string} stageGroup
+ * @param {number} [fallback=1]
+ * @returns {number}
+ */
+export function resolveStageStartIndex(stageGroup, fallback = 1) {
+  const idx = LEVEL_CONFIGS.findIndex((lvl) => lvl.stageGroup === stageGroup);
+  return idx >= 0 ? idx + 1 : fallback;
 }

@@ -8,7 +8,7 @@ import {
   evaluateAnswer,
   findTraySlotAt,
   isOverSlot,
-  shuffleLevelOptions,
+  prepareLevelConfig,
 } from "../logic/PatternRecognitionRules";
 import {
   computeColumns,
@@ -224,7 +224,7 @@ export default class PatternRecognitionScene extends Phaser.Scene {
     const level = this.registry.get("level") ?? 1;
     const rawConfig =
       LEVEL_CONFIGS[Math.min(level - 1, LEVEL_CONFIGS.length - 1)];
-    this.levelData = shuffleLevelOptions(rawConfig);
+    this.levelData = prepareLevelConfig(rawConfig);
     this.currentStepIndex = 0;
     this.slot.clear();
     this.tray.reset(this.levelData.answerOptions.length);
@@ -606,14 +606,20 @@ export default class PatternRecognitionScene extends Phaser.Scene {
   }
 
   getSequenceRow(width, height) {
-    const seqLen = this.levelData?.sequence
-      ? this.levelData.sequence.length
-      : 3;
-    const totalItems = seqLen + 1;
+    const fullSeq = this.levelData?.fullSequence;
+    const totalItems = Array.isArray(fullSeq)
+      ? fullSeq.length
+      : this.levelData?.sequence
+        ? this.levelData.sequence.length + 1
+        : 4;
+    const missingIndex = Number.isInteger(this.levelData?.missingIndex)
+      ? this.levelData.missingIndex
+      : totalItems - 1;
     return {
       totalItems,
+      missingIndex,
       spacing: width / (totalItems + 1),
-      y: height * 0.36,
+      y: height * 0.35,
     };
   }
 
@@ -623,8 +629,8 @@ export default class PatternRecognitionScene extends Phaser.Scene {
       Boolean(this.levelData.baseShape !== undefined);
 
     if (isTransformation) {
-      const y = height * 0.36;
-      const tileSize = baseSize * 0.16;
+      const y = height * 0.35;
+      const tileSize = Math.min(baseSize * 0.19, width * 0.24);
       const baseX = width * 0.35;
       const arrowX = width * 0.5;
       const activeStep = this.getActiveStep();
@@ -708,10 +714,14 @@ export default class PatternRecognitionScene extends Phaser.Scene {
       return;
     }
 
-    const { spacing, y } = this.getSequenceRow(width, height);
-    const tileSize = baseSize * 0.15;
+    const { spacing, y, missingIndex } = this.getSequenceRow(width, height);
+    const tileSize = Math.min(baseSize * 0.178, spacing * 0.88);
+    const items = Array.isArray(this.levelData.fullSequence)
+      ? this.levelData.fullSequence
+      : this.levelData.sequence;
 
-    this.levelData.sequence.forEach((value, i) => {
+    items.forEach((value, i) => {
+      if (i === missingIndex) return;
       const x = spacing * (i + 1);
 
       this.trackTask(
@@ -748,17 +758,17 @@ export default class PatternRecognitionScene extends Phaser.Scene {
     let x, y, size;
     if (isTransformation) {
       x = width * 0.65;
-      y = height * 0.36;
-      size = baseSize * 0.18;
+      y = height * 0.35;
+      size = Math.min(baseSize * 0.205, width * 0.26);
     } else {
       const {
         spacing,
-        totalItems,
+        missingIndex,
         y: rowY,
       } = this.getSequenceRow(width, height);
-      x = spacing * totalItems;
+      x = spacing * (missingIndex + 1);
       y = rowY;
-      size = baseSize * 0.18;
+      size = Math.min(baseSize * 0.195, spacing * 0.92);
     }
 
     this.trackTask(
@@ -811,17 +821,26 @@ export default class PatternRecognitionScene extends Phaser.Scene {
   drawOptions(width, height, baseSize) {
     const values = this.levelData.answerOptions;
     const columns = computeColumns(values.length, MAX_OPTIONS_PER_ROW);
+    const rows = Math.ceil(values.length / Math.max(1, columns));
+    const startY = rows > 1 ? height * 0.54 : height * 0.57;
+    const confirmTop = height * 0.89 - Math.max(46, baseSize * 0.12) / 2 - 14;
+    const maxBoxForHeight =
+      rows > 1
+        ? (confirmTop - startY) / (0.5 + 1.22 * (rows - 1))
+        : confirmTop - startY;
+
     const boxSize = Math.min(
-      baseSize * 0.15,
-      getCellWidth(width, columns) * 0.86,
+      baseSize * 0.175,
+      getCellWidth(width, columns) * 0.9,
+      maxBoxForHeight,
     );
 
     const positions = computeGridPositions({
       count: values.length,
       columns,
       width,
-      startY: height * 0.55,
-      rowGap: boxSize * 1.25,
+      startY,
+      rowGap: boxSize * 1.22,
     });
 
     this.traySlots = positions.map((pos) => {
@@ -1021,7 +1040,7 @@ export default class PatternRecognitionScene extends Phaser.Scene {
    * @returns {Phaser.GameObjects.GameObject}
    */
   createShape(x, y, value, baseSize) {
-    const r = baseSize * 0.055;
+    const r = baseSize * 0.064;
     const isRotation = this.levelData.type === "rotation";
     const isTransformation = this.levelData.type === "transformation";
 
