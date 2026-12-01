@@ -5,6 +5,7 @@ import { useGameSessionStore } from "../stores/gameSession";
 import { useStoryStore } from "../stores/story";
 import { resolveLobbyTheme } from "../game/data/lobbyThemes";
 import LobbyBackdrop from "./ui/lobby/LobbyBackdrop.vue";
+import LobbyTutorialOverlay from "./ui/lobby/LobbyTutorialOverlay.vue";
 import BottomNav from "./ui/BottomNav.vue";
 import ChallengesTab from "./tabs/ChallengesTab.vue";
 import StoryTab from "./tabs/StoryTab.vue";
@@ -36,6 +37,16 @@ const navTabs = computed(() =>
 const lobbyTheme = computed(() =>
   resolveLobbyTheme(story.currentStage?.stageNumber, story.storyDecisions),
 );
+
+const isNavHighlighted = ref(false);
+const showLobbyTutorial = computed(
+  () => story.lobbyUnlocked && !story.hasSeenLobbyTutorial,
+);
+
+function completeLobbyTutorial() {
+  isNavHighlighted.value = false;
+  story.markLobbyTutorialSeen();
+}
 
 function goToIndex(index) {
   if (index >= 0 && index < TABS.length) activeTab.value = index;
@@ -91,7 +102,19 @@ function playGame(gameId) {
       </div>
     </div>
 
-    <BottomNav v-model="activeTab" :tabs="navTabs" />
+    <BottomNav
+      v-model="activeTab"
+      :tabs="navTabs"
+      :tutorial-highlight="isNavHighlighted"
+    />
+
+    <Transition name="tutorial-backdrop">
+      <LobbyTutorialOverlay
+        v-if="showLobbyTutorial"
+        @highlight-nav="isNavHighlighted = $event"
+        @complete="completeLobbyTutorial"
+      />
+    </Transition>
   </div>
 </template>
 
@@ -187,6 +210,16 @@ function playGame(gameId) {
 
 .tab-pane::-webkit-scrollbar {
   display: none; /* Chrome, Safari, Edge */
+}
+
+.tutorial-backdrop-enter-active,
+.tutorial-backdrop-leave-active {
+  transition: opacity 0.28s ease;
+}
+
+.tutorial-backdrop-enter-from,
+.tutorial-backdrop-leave-to {
+  opacity: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {

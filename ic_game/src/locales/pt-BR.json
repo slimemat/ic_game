@@ -49,6 +49,32 @@
   },
   "hub": {
     "nav_aria_label": "Navegação principal",
+    "tutorial": {
+      "dialog_label": "Tutorial do Lobby",
+      "step_counter": "{current} / {total}",
+      "btn_prev": "Voltar",
+      "btn_next": "Próximo",
+      "btn_skip": "Pular",
+      "btn_finish": "Entendi!",
+      "steps": {
+        "welcome": {
+          "title": "Bem-vindo(a) ao Lobby",
+          "body": "Aqui é a sua área de descanso! Você pode relaxar entre os chamados, explorar os outros menus ou continuar a história quando estiver pronto."
+        },
+        "xp_progress": {
+          "title": "Progresso e Promoção",
+          "body": "Aqui em cima fica a sua barra de progresso. Continue fazendo chamados para ganhar XP, ser promovido e liberar mais desafios no futuro!"
+        },
+        "continue_story": {
+          "title": "Próximo Chamado",
+          "body": "Quando quiser voltar ao trabalho, é só clicar no botão principal aqui embaixo para continuar a história."
+        },
+        "explore_tabs": {
+          "title": "Abas do Painel",
+          "body": "E na barra inferior ficam as outras abas do painel — fique à vontade para explorar cada uma no seu ritmo!"
+        }
+      }
+    },
     "tabs": {
       "challenges": "Desafios",
       "story": "História",
