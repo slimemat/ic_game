@@ -38,5 +38,15 @@
     "category": "logic",
     "icon": "search",
     "previewImage": null
+  },
+  {
+    "id": "python-blocks",
+    "number": "07",
+    "title": "Python em Blocos",
+    "description": "Monte códigos Python com blocos, cace bugs e cumpra pedidos de clientes.",
+    "status": "Play",
+    "category": "educational",
+    "icon": "code",
+    "previewImage": null
   }
 ]
