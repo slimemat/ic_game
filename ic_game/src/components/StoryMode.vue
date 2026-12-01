@@ -2,6 +2,7 @@
 import { ref, computed, watch, onMounted, onUnmounted, nextTick } from "vue";
 import { useI18n } from "vue-i18n";
 import { scenes } from "../data/dialogues";
+import { resolveChoiceBadges } from "../data/dialogues/choiceBadges";
 import { STORY_STAGES } from "../game/data/progressionConfig";
 import { characters } from "../data/characters";
 import { useGameSessionStore } from "../stores/gameSession";
@@ -10,6 +11,7 @@ import { useChatEffects } from "../composables/useChatEffects";
 import AudioManager from "../game/managers/AudioManager";
 import PauseModal from "./ui/PauseModal.vue";
 import PauseButton from "./ui/PauseButton.vue";
+import AppIcon from "./ui/AppIcon.vue";
 import LobbyBackdrop from "./ui/lobby/LobbyBackdrop.vue";
 import ChatHeader from "./story/ChatHeader.vue";
 import ChatSystemNotice from "./story/ChatSystemNotice.vue";
@@ -637,9 +639,25 @@ onUnmounted(() => {
           v-for="choice in currentDialogue.choices"
           :key="choice.id"
           class="reply-btn notebook-paper floating-choice-btn anim-slide-up"
+          :class="{
+            'is-challenge-choice': choice.badges?.includes('challenge'),
+          }"
           @click="handleChoice(choice)"
         >
-          {{ $t(i18nKey(choice.id), storyVariables) }}
+          <span class="choice-label">
+            {{ $t(i18nKey(choice.id), storyVariables) }}
+          </span>
+          <span v-if="resolveChoiceBadges(choice).length" class="choice-badges">
+            <span
+              v-for="badge in resolveChoiceBadges(choice)"
+              :key="badge.id"
+              class="choice-badge"
+              :class="badge.toneClass"
+            >
+              <AppIcon v-if="badge.icon" :name="badge.icon" :size="14" />
+              <span>{{ $t(badge.labelKey) }}</span>
+            </span>
+          </span>
         </button>
       </div>
     </div>
@@ -1001,7 +1019,53 @@ onUnmounted(() => {
 }
 
 .floating-choice-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
   box-shadow: 0 6px 16px rgba(15, 23, 42, 0.16);
+}
+
+.floating-choice-btn.is-challenge-choice {
+  border: 1.5px solid var(--color-challenge-border);
+  border-left: 4px solid var(--color-challenge-accent);
+}
+
+.choice-label {
+  flex: 1 1 auto;
+}
+
+.choice-badges {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+
+.choice-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.choice-badge.is-challenge {
+  color: var(--color-challenge-text);
+  background-color: var(--color-challenge-bg);
+  border: 1px solid var(--color-challenge-border);
+}
+
+.choice-badge.is-xp-bonus {
+  color: var(--aero-teal-deep);
+  background-color: rgba(20, 184, 166, 0.14);
+  border: 1px solid rgba(15, 118, 110, 0.35);
 }
 
 .reply-placeholder-hint {

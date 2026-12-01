@@ -214,6 +214,7 @@ export const scenes = {
             id: "choiceContinueTask",
             replyId: "choiceContinueTaskMessage",
             next: "replyContinueTask",
+            badges: ["challenge", "bonusXp"],
             onSelect: ({ story }) => {
               story.recordDecision("stage2TimeOfDay", "night");
               story.recordDecision("workedLateDay1", true);

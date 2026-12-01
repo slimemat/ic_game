@@ -8,6 +8,7 @@ defineProps({
 const ICONS = {
   challenges:
     "M14.5 4.5 19.5 9.5M4 20l5-5m-3.5-1.5 5 5M14 6l4-2 2 2-2 4-6 6-4-4 6-6zM7 13l-2 2m4 4-2 2",
+  bolt: "M13 2L4 14h7l-1 8 9-12h-7z",
   story: "M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7",
   home: "M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10",
   profile: "M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6zM12 8v8M8.5 12h7",
