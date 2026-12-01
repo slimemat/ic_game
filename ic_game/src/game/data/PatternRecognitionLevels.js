@@ -59,7 +59,7 @@ export const COLOR_SYMBOLS = Object.freeze({
  */
 export const LEVEL_CONFIGS = [
   // ── ETAPA 1: ROTAÇÃO GEOMÉTRICA (Fases 1 a 10) ───────────────────────────
-  // Degrau 1 (Fases 1-3): Onboarding com 3 post-its, 4 opções e '?' no final
+  // Degrau 1 (Fases 1-4): Onboarding leve com 2-3 post-its, 3-4 opções e '?' no final
   {
     stageGroup: "stage1",
     difficulty: 1,
@@ -67,9 +67,9 @@ export const LEVEL_CONFIGS = [
     shape: "triangle",
     promptKey: "pattern.prompts.rotation_sequence",
     hintKey: "pattern.hints.rotate_cw_90",
-    sequence: [0, 90, 180],
-    answerOptions: [0, 90, 180, 270],
-    correctOptionIndex: 3, // 270°
+    sequence: [0, 90], // 2 adesivos completos -> 180° (3 quadros no total)
+    answerOptions: [90, 180, 270],
+    correctOptionIndex: 1, // 180°
   },
   {
     stageGroup: "stage1",
@@ -78,9 +78,9 @@ export const LEVEL_CONFIGS = [
     shape: "arrow",
     promptKey: "pattern.prompts.rotation_sequence",
     hintKey: "pattern.hints.rotate_ccw_90",
-    sequence: [0, 270, 180], // Sentido anti-horário (Cima, Esquerda, Baixo) -> Direita (90°)
-    answerOptions: [0, 90, 180, 270],
-    correctOptionIndex: 1, // 90°
+    sequence: [0, 270], // 2 adesivos completos anti-horário -> 180° (3 quadros no total)
+    answerOptions: [90, 180, 270],
+    correctOptionIndex: 1, // 180°
   },
   {
     stageGroup: "stage1",
@@ -89,11 +89,10 @@ export const LEVEL_CONFIGS = [
     shape: "l_shape",
     promptKey: "pattern.prompts.rotation_sequence",
     hintKey: "pattern.hints.rotate_cw_90",
-    sequence: [90, 180, 270], // Sentido horário -> 0°
-    answerOptions: [0, 90, 180, 270],
+    sequence: [90, 180, 270], // 3 adesivos completos -> 0° (4 quadros no total)
+    answerOptions: [0, 90, 180],
     correctOptionIndex: 0, // 0°
   },
-  // Degrau 2 (Fases 4-6): Backward Fading progressivo (recuando o '?' para a esquerda)
   {
     stageGroup: "stage1",
     difficulty: 1,
@@ -101,11 +100,11 @@ export const LEVEL_CONFIGS = [
     shape: "t_shape",
     promptKey: "pattern.prompts.rotation_cycle",
     hintKey: "pattern.hints.alternate_180",
-    sequence: [0, 180, 0, 180], // Completa [0, 180, 0, 180, 0] -> '?' no penúltimo quadro (índice 3)
+    sequence: [0, 180, 0], // Alternância 180° -> 180° (4 quadros no total)
     answerOptions: [0, 90, 180, 270],
-    correctOptionIndex: 0, // 0°
-    missingIndex: 3,
+    correctOptionIndex: 2, // 180°
   },
+  // Degrau 2 (Fases 5-7): 4 adesivos + '?' (máx. 5 quadros), 4 opções
   {
     stageGroup: "stage1",
     difficulty: 1,
@@ -113,10 +112,9 @@ export const LEVEL_CONFIGS = [
     shape: "semicircle",
     promptKey: "pattern.prompts.rotation_sequence",
     hintKey: "pattern.hints.rotate_cw_90",
-    sequence: [180, 270, 0, 90], // Completa [180, 270, 0, 90, 180] -> '?' no meio (índice 2)
+    sequence: [180, 270, 0, 90], // 5 quadros no total -> 180°
     answerOptions: [0, 90, 180, 270],
     correctOptionIndex: 2, // 180°
-    missingIndex: 2,
   },
   {
     stageGroup: "stage1",
@@ -125,12 +123,10 @@ export const LEVEL_CONFIGS = [
     shape: "wedge",
     promptKey: "pattern.prompts.rotation_cycle",
     hintKey: "pattern.hints.cycle_cw_90",
-    sequence: [0, 90, 180, 270], // Completa [0, 90, 180, 270, 0] -> '?' no 2º quadro (índice 1)
+    sequence: [0, 90, 180, 270], // Ciclo completo -> 0° (5 quadros no total)
     answerOptions: [0, 90, 180, 270],
     correctOptionIndex: 0, // 0°
-    missingIndex: 1,
   },
-  // Degrau 3 (Fases 7-10): Consolidação + Passos de 45° com menos opções e '?' variável
   {
     stageGroup: "stage1",
     difficulty: 1,
@@ -138,11 +134,11 @@ export const LEVEL_CONFIGS = [
     shape: "l_shape",
     promptKey: "pattern.prompts.rotation_cycle",
     hintKey: "pattern.hints.alternate_pingpong",
-    sequence: [0, 90, 0, 90, 0], // Alternância ping-pong -> 90°
-    answerOptions: [0, 45, 90, 180, 270],
-    correctOptionIndex: 2, // 90°
-    missingIndexCandidates: [1, 2, 3, 4, 5],
+    sequence: [0, 90, 0, 90], // Alternância ping-pong -> 0° (5 quadros no total)
+    answerOptions: [0, 45, 90, 180],
+    correctOptionIndex: 0, // 0°
   },
+  // Degrau 3 (Fases 8-10): Passos de 45° com 5 quadros e 5 opções (1 linha)
   {
     stageGroup: "stage1",
     difficulty: 1,
@@ -151,9 +147,8 @@ export const LEVEL_CONFIGS = [
     promptKey: "pattern.prompts.rotation_sequence",
     hintKey: "pattern.hints.rotate_cw_45",
     sequence: [0, 45, 90, 135], // Rotação de 45° -> 180°
-    answerOptions: [0, 45, 90, 135, 180, 270],
+    answerOptions: [0, 45, 90, 135, 180],
     correctOptionIndex: 4, // 180°
-    missingIndexCandidates: [1, 2, 3, 4],
   },
   {
     stageGroup: "stage1",
@@ -164,9 +159,8 @@ export const LEVEL_CONFIGS = [
     promptKey: "pattern.prompts.rotation_sequence",
     hintKey: "pattern.hints.rotate_cw_45",
     sequence: [45, 90, 135, 180], // Passos diagonais de 45° -> 225°
-    answerOptions: [45, 90, 135, 180, 225, 270],
+    answerOptions: [45, 90, 135, 180, 225],
     correctOptionIndex: 4, // 225°
-    missingIndexCandidates: [1, 2, 3, 4],
   },
   {
     stageGroup: "stage1",
@@ -178,7 +172,6 @@ export const LEVEL_CONFIGS = [
     sequence: [0, 315, 270, 225], // Passos de -45° anti-horário -> 180°
     answerOptions: [0, 180, 225, 270, 315],
     correctOptionIndex: 1, // 180°
-    missingIndexCandidates: [1, 2, 3, 4],
   },
   // ── ETAPA 2 (DIURNO): TRANSFORMAÇÃO ESPACIAL E DIRETIVAS (Fases 11 a 15) ─
   {

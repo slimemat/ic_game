@@ -209,8 +209,11 @@ export function shuffleLevelOptions(levelConfig, rng = Math.random) {
 }
 
 /**
- * Resolve qual quadro da sequência será substituído pelo slot "?" (Backward Fading
- * progressivo via `missingIndex` ou variação controlada via `missingIndexCandidates`).
+ * Resolve qual quadro da sequência será substituído pelo slot "?".
+ * - Por padrão, mantém o "?" na última posição.
+ * - Quando `allowSplitMissingSlot: true` (em sequências ímpares), mantém 50% de
+ *   chance na última casa e 50% alternando entre o início (índice 0) e o meio.
+ * - Também suporta `missingIndex` explícito ou `missingIndexCandidates`.
  * Garante que o valor do quadro escolhido exista em `answerOptions`.
  *
  * @param {object} levelConfig
@@ -236,7 +239,22 @@ export function resolveMissingSlot(levelConfig, rng = Math.random) {
   const defaultMissingIndex = fullSequence.length - 1;
   let missingIndex = defaultMissingIndex;
 
-  if (
+  if (levelConfig.allowSplitMissingSlot && fullSequence.length >= 3) {
+    const middleIndex = Math.floor(fullSequence.length / 2);
+    const splitCandidates = [0, middleIndex].filter(
+      (idx, pos, arr) =>
+        arr.indexOf(idx) === pos &&
+        idx !== defaultMissingIndex &&
+        answerOptions.includes(fullSequence[idx]),
+    );
+
+    const roll = rng();
+    if (roll >= 0.5 && splitCandidates.length > 0) {
+      const subPick = Math.floor(((roll - 0.5) / 0.5) * splitCandidates.length);
+      missingIndex =
+        splitCandidates[Math.min(subPick, splitCandidates.length - 1)];
+    }
+  } else if (
     Array.isArray(levelConfig.missingIndexCandidates) &&
     levelConfig.missingIndexCandidates.length > 0
   ) {

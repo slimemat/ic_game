@@ -364,32 +364,45 @@ test("prepareLevelConfig: sorteia entre missingIndexCandidates com RNG determin�
   assert.equal(prepared.answerOptions[prepared.correctOptionIndex], 45);
 });
 
-test("LEVEL_CONFIGS: fases com Backward Fading / candidatos possuem todas as respostas possíveis em answerOptions", () => {
-  LEVEL_CONFIGS.forEach((level, index) => {
-    if (!Array.isArray(level.sequence)) return;
-    const fullSequence = [
-      ...level.sequence,
-      level.answerOptions[level.correctOptionIndex],
-    ];
+test("resolveMissingSlot: regra 50% último / 25% início / 25% meio com allowSplitMissingSlot", () => {
+  const splitLevel = {
+    type: "rotation",
+    sequence: [0, 90, 180, 270],
+    answerOptions: [0, 90, 180, 270],
+    correctOptionIndex: 0, // 0° no final (fullSequence: [0, 90, 180, 270, 0])
+    allowSplitMissingSlot: true,
+  };
 
-    if (Number.isInteger(level.missingIndex)) {
-      const val = fullSequence[level.missingIndex];
+  // < 0.5 -> última posição (índice 4, valor 0°)
+  const lastPick = resolveMissingSlot(splitLevel, () => 0.25);
+  assert.equal(lastPick.missingIndex, 4);
+  assert.equal(lastPick.answerOptions[lastPick.correctOptionIndex], 0);
+
+  // [0.5, 0.75) -> início (índice 0, valor 0°)
+  const startPick = resolveMissingSlot(splitLevel, () => 0.6);
+  assert.equal(startPick.missingIndex, 0);
+  assert.equal(startPick.answerOptions[startPick.correctOptionIndex], 0);
+
+  // [0.75, 1.0) -> meio (índice 2, valor 180°)
+  const middlePick = resolveMissingSlot(splitLevel, () => 0.85);
+  assert.equal(middlePick.missingIndex, 2);
+  assert.equal(middlePick.answerOptions[middlePick.correctOptionIndex], 180);
+});
+
+test("LEVEL_CONFIGS: stage1 respeita limite de 5 quadros e 5 opções e resolveStageStartIndex está íntegro", () => {
+  LEVEL_CONFIGS.filter((lvl) => lvl.stageGroup === "stage1").forEach(
+    (level, index) => {
+      const fullLen = level.sequence.length + 1;
       assert.ok(
-        level.answerOptions.includes(val),
-        `Fase ${index + 1}: valor de missingIndex (${val}) ausente em answerOptions`,
+        fullLen <= 5,
+        `Fase ${index + 1} (stage1) excedeu 5 quadros (${fullLen})`,
       );
-    }
-
-    if (Array.isArray(level.missingIndexCandidates)) {
-      level.missingIndexCandidates.forEach((cand) => {
-        const val = fullSequence[cand];
-        assert.ok(
-          level.answerOptions.includes(val),
-          `Fase ${index + 1}: valor de candidato ${cand} (${val}) ausente em answerOptions`,
-        );
-      });
-    }
-  });
+      assert.ok(
+        level.answerOptions.length <= 5,
+        `Fase ${index + 1} (stage1) excedeu 5 opções (${level.answerOptions.length})`,
+      );
+    },
+  );
 
   assert.equal(resolveStageStartIndex("stage1"), 1);
   assert.equal(resolveStageStartIndex("stage2_day"), 11);
