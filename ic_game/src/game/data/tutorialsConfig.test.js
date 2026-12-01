@@ -192,10 +192,15 @@ test("resolveVisualHintForLevel: retorna o card visual do Rardi para fases espac
   assert.ok(hintL1);
   assert.equal(hintL1.concept, "rotate_cw");
 
-  // Fase 2 (90° Anti-horário)
+  // Fase 2 (90° Horário)
   const hintL2 = resolveVisualHintForLevel(LEVEL_CONFIGS[1], 0);
   assert.ok(hintL2);
-  assert.equal(hintL2.concept, "rotate_ccw");
+  assert.equal(hintL2.concept, "rotate_cw");
+
+  // Fase 3 (90° Anti-horário)
+  const hintL3 = resolveVisualHintForLevel(LEVEL_CONFIGS[2], 0);
+  assert.ok(hintL3);
+  assert.equal(hintL3.concept, "rotate_ccw");
 
   // Fase 10 (-45° Anti-horário)
   const hintL10 = resolveVisualHintForLevel(LEVEL_CONFIGS[9], 0);

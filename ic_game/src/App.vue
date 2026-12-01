@@ -62,6 +62,14 @@ function syncScreenWithCheckpoint() {
   }
 }
 
+/** Entra no Modo História garantindo saída segura do checkpoint LOBBY. */
+function enterStoryMode() {
+  if (story.checkpoint === STORY_CHECKPOINTS.LOBBY) {
+    story.advanceCheckpoint(STORY_CHECKPOINTS.DASHBOARD);
+  }
+  syncScreenWithCheckpoint();
+}
+
 /**
  * Keep activeScreen in sync whenever the Pinia activeMode changes.
  * Entrar no Modo História retoma o último checkpoint salvo.
@@ -70,10 +78,7 @@ watch(
   () => session.activeMode,
   (mode) => {
     if (mode === "story") {
-      if (story.checkpoint === STORY_CHECKPOINTS.LOBBY) {
-        story.advanceCheckpoint(STORY_CHECKPOINTS.DASHBOARD);
-      }
-      syncScreenWithCheckpoint();
+      enterStoryMode();
     } else if (mode === "menu") {
       activeScreen.value = "main-menu";
     }
@@ -118,7 +123,7 @@ function playGame(gameId) {
     v-if="activeScreen === 'main-menu'"
     @mode-selected="
       (mode) => {
-        if (mode === 'story') syncScreenWithCheckpoint();
+        if (mode === 'story') enterStoryMode();
       }
     "
     @play="playGame"

@@ -24,6 +24,7 @@ import {
   computeColumns,
   computeGridPositions,
   getCellWidth,
+  getCompactCellWidth,
 } from "../utils/gridLayout.js";
 
 const ptBR = JSON.parse(
@@ -78,6 +79,47 @@ test("computeGridPositions: última linha incompleta é centralizada", () => {
     rowGap: 10,
   });
   assert.equal((pos[3].x + pos[4].x) / 2, 200);
+});
+
+test("getCompactCellWidth e computeGridPositions com horizontalPadding: aproveitam largura mobile mantendo simetria", () => {
+  const width = 360;
+  const pad = 15;
+  const cellW = getCompactCellWidth(width, 3, pad);
+  assert.equal(cellW, 110); // (360 - 30) / 3
+
+  const pos = computeGridPositions({
+    count: 5,
+    columns: 3,
+    width,
+    startY: 100,
+    rowGap: 90,
+    horizontalPadding: pad,
+  });
+  assert.equal(pos.length, 5);
+  assert.equal(pos[0].x + pos[2].x, width); // simetria na linha 1
+  assert.equal((pos[3].x + pos[4].x) / 2, width / 2); // linha 2 centralizada
+  assert.equal(pos[1].x - pos[0].x, 110);
+});
+
+test("computeGridPositions com cellStep: mantém espaçamento horizontal uniforme e bloco centralizado", () => {
+  const width = 360;
+  const step = 100;
+  const pos = computeGridPositions({
+    count: 4,
+    columns: 2,
+    width,
+    startY: 300,
+    rowGap: step,
+    horizontalPadding: 14,
+    cellStep: step,
+  });
+
+  assert.equal(pos.length, 4);
+  assert.equal(pos[1].x - pos[0].x, step); // passo horizontal exato
+  assert.equal(pos[2].y - pos[0].y, step); // passo vertical idêntico
+  assert.equal((pos[0].x + pos[1].x) / 2, width / 2); // perfeitamente centralizado
+  assert.equal(pos[0].x, 130);
+  assert.equal(pos[1].x, 230);
 });
 
 test("AnswerSlot: place, deslocamento, release e clear", () => {
@@ -389,17 +431,18 @@ test("resolveMissingSlot: regra 50% último / 25% início / 25% meio com allowSp
   assert.equal(middlePick.answerOptions[middlePick.correctOptionIndex], 180);
 });
 
-test("LEVEL_CONFIGS: stage1 respeita limite de 5 quadros e 5 opções e resolveStageStartIndex está íntegro", () => {
+test("LEVEL_CONFIGS: stage1 tem mínimo de 4 quadros (máx 5) e exatamente 4 opções consistentes", () => {
   LEVEL_CONFIGS.filter((lvl) => lvl.stageGroup === "stage1").forEach(
     (level, index) => {
       const fullLen = level.sequence.length + 1;
       assert.ok(
-        fullLen <= 5,
-        `Fase ${index + 1} (stage1) excedeu 5 quadros (${fullLen})`,
+        fullLen >= 4 && fullLen <= 5,
+        `Fase ${index + 1} (stage1) fora da faixa de 4 a 5 quadros (${fullLen})`,
       );
-      assert.ok(
-        level.answerOptions.length <= 5,
-        `Fase ${index + 1} (stage1) excedeu 5 opções (${level.answerOptions.length})`,
+      assert.equal(
+        level.answerOptions.length,
+        4,
+        `Fase ${index + 1} (stage1) deve ter exatamente 4 opções (${level.answerOptions.length})`,
       );
     },
   );

@@ -212,6 +212,7 @@ export const scenes = {
         choices: [
           {
             id: "choiceContinueTask",
+            replyId: "choiceContinueTaskMessage",
             next: "replyContinueTask",
             onSelect: ({ story }) => {
               story.recordDecision("stage2TimeOfDay", "night");
@@ -221,6 +222,7 @@ export const scenes = {
           },
           {
             id: "choiceCallItADay",
+            replyId: "choiceCallItADayMessage",
             next: "replyCallItADay",
             onSelect: ({ story }) => {
               story.recordDecision("stage2TimeOfDay", "day");
@@ -314,6 +316,17 @@ export const scenes = {
         overlayTextKey: "story.chat.day_2",
         clearChat: true,
         onTransition: ({ story }) => story.setCurrentDay(2),
+        next: "night_day2_ready",
+      },
+      night_day2_ready: {
+        speaker: "assistant",
+        emotion: "neutral",
+        header: {
+          variant: "default",
+          eyebrowKey: "story.dashboard.ticket_eyebrow",
+          titleKey: "story.stages.stage2.title",
+          participants: ["assistant"],
+        },
         next: null,
       },
       assistant_all_done: {

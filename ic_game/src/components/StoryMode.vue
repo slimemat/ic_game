@@ -368,7 +368,7 @@ function handleChoice(choice) {
 
   pushLog({
     kind: "player",
-    text: t(i18nKey(choice.id), storyVariables.value),
+    text: t(i18nKey(choice.replyId || choice.id), storyVariables.value),
   });
 
   currentNodeId.value = null;

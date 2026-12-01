@@ -14,6 +14,7 @@ import {
   computeColumns,
   computeGridPositions,
   getCellWidth,
+  getCompactCellWidth,
 } from "../utils/gridLayout";
 import { assetKey, getThemeForLevel } from "../utils/patternTheme";
 import AudioManager from "../managers/AudioManager";
@@ -31,6 +32,8 @@ import defaultCloudSprite from "../../assets/images/cloud.png";
 const t = i18n.global.t;
 
 const MAX_OPTIONS_PER_ROW = 5;
+const COMPACT_WIDTH_BREAKPOINT = 540;
+const COMPACT_MAX_PER_ROW = 3;
 const HIT_AREA_SCALE = 1.35;
 const DRAG_SCALE = 1.15;
 const DEPTH_CLOUDS = -11;
@@ -529,6 +532,7 @@ export default class PatternRecognitionScene extends Phaser.Scene {
 
     const { width, height } = this.scale;
     const baseSize = Math.min(width, height);
+    this.boardLayout = this.computeBoardLayout(width, height, baseSize);
 
     this.drawBackground(width, height);
     this.drawSequence(width, height, baseSize);
@@ -605,7 +609,23 @@ export default class PatternRecognitionScene extends Phaser.Scene {
     return this.levelData.steps[this.currentStepIndex] ?? null;
   }
 
-  getSequenceRow(width, height) {
+  /**
+   * Calcula dimensões e posições responsivas do tabuleiro para aproveitar a
+   * largura e altura de telas mobile sem sobrepor HUD, microcopy ou botão Confirmar.
+   */
+  computeBoardLayout(width, height, baseSize) {
+    const isCompact = width < COMPACT_WIDTH_BREAKPOINT;
+    const padX = isCompact ? Math.min(20, width * 0.04) : null;
+    const topSafeY = isCompact ? Math.max(height * 0.22, 132) : height * 0.24;
+    const confirmBtnHeight = Math.max(46, baseSize * 0.12);
+    const confirmBtnTop = height * 0.89 - confirmBtnHeight / 2;
+    const bottomSafeY = Math.min(height * 0.79, confirmBtnTop - 16);
+    const usableHeight = Math.max(180, bottomSafeY - topSafeY);
+
+    const isTransformation =
+      this.levelData?.type === "transformation" ||
+      Boolean(this.levelData?.baseShape !== undefined);
+
     const fullSeq = this.levelData?.fullSequence;
     const totalItems = Array.isArray(fullSeq)
       ? fullSeq.length
@@ -615,11 +635,116 @@ export default class PatternRecognitionScene extends Phaser.Scene {
     const missingIndex = Number.isInteger(this.levelData?.missingIndex)
       ? this.levelData.missingIndex
       : totalItems - 1;
+
+    let sequenceLayout;
+    let seqZoneHeight;
+
+    if (isTransformation) {
+      seqZoneHeight = usableHeight * 0.42;
+      const tileSize = Math.min(
+        baseSize * (isCompact ? 0.24 : 0.19),
+        width * (isCompact ? 0.28 : 0.24),
+        seqZoneHeight * 0.85,
+      );
+      const slotSize = Math.min(
+        tileSize * 1.08,
+        width * (isCompact ? 0.3 : 0.26),
+        seqZoneHeight * 0.9,
+      );
+      sequenceLayout = {
+        rows: 1,
+        totalItems: 2,
+        missingIndex: 1,
+        tileSize,
+        slotSize,
+        y: topSafeY + seqZoneHeight * 0.5,
+        positions: [],
+      };
+    } else {
+      const seqPadX = isCompact ? Math.min(12, width * 0.03) : null;
+      const seqCols = totalItems;
+      const seqRows = 1;
+      const seqCellW = isCompact
+        ? getCompactCellWidth(width, seqCols, seqPadX)
+        : getCellWidth(width, seqCols);
+
+      seqZoneHeight = usableHeight * 0.36;
+      const maxTileFromWidth = seqCellW * 0.88;
+      const maxTileFromHeight = seqZoneHeight * 0.85;
+      const tileSize = Math.min(
+        baseSize * (isCompact ? 0.24 : 0.185),
+        maxTileFromWidth,
+        maxTileFromHeight,
+      );
+      const slotSize = Math.min(tileSize * 1.06, seqCellW * 0.92);
+      const seqStep = Math.min(seqCellW, tileSize * 1.14);
+      const seqStartY = topSafeY + seqZoneHeight * 0.5;
+
+      const positions = computeGridPositions({
+        count: totalItems,
+        columns: seqCols,
+        width,
+        startY: seqStartY,
+        rowGap: 0,
+        horizontalPadding: seqPadX,
+        cellStep: seqStep,
+      });
+
+      sequenceLayout = {
+        rows: seqRows,
+        totalItems,
+        missingIndex,
+        tileSize,
+        slotSize,
+        positions,
+      };
+    }
+
+    const optCount = this.levelData?.answerOptions?.length || 0;
+    const optMaxPerRow = isCompact ? COMPACT_MAX_PER_ROW : MAX_OPTIONS_PER_ROW;
+    const optCols = computeColumns(optCount, optMaxPerRow);
+    const optRows = Math.ceil(optCount / Math.max(1, optCols));
+    const optCellW = isCompact
+      ? getCompactCellWidth(width, optCols, padX)
+      : getCellWidth(width, optCols);
+
+    const optZoneTop =
+      topSafeY + seqZoneHeight + Math.max(12, usableHeight * 0.04);
+    const optZoneHeight = Math.max(80, bottomSafeY - optZoneTop);
+    const maxBoxFromWidth = optCellW * (isCompact ? 0.86 : 0.9);
+    const maxBoxFromHeight =
+      optZoneHeight / (optRows + 0.16 * Math.max(0, optRows - 1));
+    const boxSize = Math.min(
+      baseSize * (isCompact ? 0.24 : 0.18),
+      maxBoxFromWidth,
+      maxBoxFromHeight,
+    );
+    const optStep = Math.min(optCellW, boxSize * 1.16);
+    const optRowGap = boxSize * 1.16;
+    const optBlockHeight = boxSize + (optRows - 1) * optRowGap;
+    const optStartY =
+      optZoneTop +
+      Math.max(boxSize / 2, (optZoneHeight - optBlockHeight) / 2 + boxSize / 2);
+
+    const optPositions = computeGridPositions({
+      count: optCount,
+      columns: optCols,
+      width,
+      startY: optStartY,
+      rowGap: optRowGap,
+      horizontalPadding: padX,
+      cellStep: optStep,
+    });
+
     return {
-      totalItems,
-      missingIndex,
-      spacing: width / (totalItems + 1),
-      y: height * 0.35,
+      isCompact,
+      sequence: sequenceLayout,
+      options: {
+        rows: optRows,
+        columns: optCols,
+        boxSize,
+        positions: optPositions,
+      },
     };
   }
 
@@ -627,11 +752,14 @@ export default class PatternRecognitionScene extends Phaser.Scene {
     const isTransformation =
       this.levelData.type === "transformation" ||
       Boolean(this.levelData.baseShape !== undefined);
+    const seqLayout =
+      this.boardLayout?.sequence ||
+      this.computeBoardLayout(width, height, baseSize).sequence;
 
     if (isTransformation) {
-      const y = height * 0.35;
-      const tileSize = Math.min(baseSize * 0.19, width * 0.24);
-      const baseX = width * 0.35;
+      const y = seqLayout.y;
+      const tileSize = seqLayout.tileSize;
+      const baseX = width * (this.boardLayout?.isCompact ? 0.3 : 0.35);
       const arrowX = width * 0.5;
       const activeStep = this.getActiveStep();
       const isChainedStep = this.currentStepIndex > 0;
@@ -677,7 +805,7 @@ export default class PatternRecognitionScene extends Phaser.Scene {
           flipY: false,
         };
       this.trackTask(
-        this.createShape(baseX, y + stripH * 0.2, baseValue, baseSize),
+        this.createShape(baseX, y + stripH * 0.2, baseValue, tileSize),
       );
 
       const baseLabelText = isChainedStep
@@ -714,15 +842,16 @@ export default class PatternRecognitionScene extends Phaser.Scene {
       return;
     }
 
-    const { spacing, y, missingIndex } = this.getSequenceRow(width, height);
-    const tileSize = Math.min(baseSize * 0.178, spacing * 0.88);
+    const { missingIndex, tileSize, positions, rows } = seqLayout;
     const items = Array.isArray(this.levelData.fullSequence)
       ? this.levelData.fullSequence
       : this.levelData.sequence;
 
     items.forEach((value, i) => {
       if (i === missingIndex) return;
-      const x = spacing * (i + 1);
+      const pos = positions[i];
+      if (!pos) return;
+      const { x, y } = pos;
 
       this.trackTask(
         this.add.rectangle(x + 2, y + 3, tileSize, tileSize, 0x000000, 0.25),
@@ -746,7 +875,26 @@ export default class PatternRecognitionScene extends Phaser.Scene {
         ),
       );
 
-      this.trackTask(this.createShape(x, y + stripH * 0.2, value, baseSize));
+      // Quando a sequência quebra em 2 linhas no mobile, numera cada quadro para indicar a ordem
+      if (rows > 1) {
+        this.trackTask(
+          this.add
+            .text(
+              x - tileSize / 2 + 5,
+              y - tileSize / 2 + stripH / 2,
+              String(i + 1),
+              {
+                fontFamily: FONT_MAIN,
+                fontSize: `${Math.max(10, Math.round(tileSize * 0.16))}px`,
+                fill: "#713f12",
+                fontStyle: "bold",
+              },
+            )
+            .setOrigin(0, 0.5),
+        );
+      }
+
+      this.trackTask(this.createShape(x, y + stripH * 0.2, value, tileSize));
     });
   }
 
@@ -754,21 +902,20 @@ export default class PatternRecognitionScene extends Phaser.Scene {
     const isTransformation =
       this.levelData.type === "transformation" ||
       Boolean(this.levelData.baseShape !== undefined);
+    const seqLayout =
+      this.boardLayout?.sequence ||
+      this.computeBoardLayout(width, height, baseSize).sequence;
 
     let x, y, size;
     if (isTransformation) {
-      x = width * 0.65;
-      y = height * 0.35;
-      size = Math.min(baseSize * 0.205, width * 0.26);
+      x = width * (this.boardLayout?.isCompact ? 0.7 : 0.65);
+      y = seqLayout.y;
+      size = seqLayout.slotSize;
     } else {
-      const {
-        spacing,
-        missingIndex,
-        y: rowY,
-      } = this.getSequenceRow(width, height);
-      x = spacing * (missingIndex + 1);
-      y = rowY;
-      size = Math.min(baseSize * 0.195, spacing * 0.92);
+      const slotPos = seqLayout.positions[seqLayout.missingIndex];
+      x = slotPos?.x ?? width / 2;
+      y = slotPos?.y ?? height * 0.35;
+      size = seqLayout.slotSize;
     }
 
     this.trackTask(
@@ -781,11 +928,29 @@ export default class PatternRecognitionScene extends Phaser.Scene {
         .setStrokeStyle(2.5, this.theme.ui.slotBorder),
     );
 
+    if (!isTransformation && seqLayout.rows > 1) {
+      this.trackTask(
+        this.add
+          .text(
+            x - size / 2 + 6,
+            y - size / 2 + 5,
+            String(seqLayout.missingIndex + 1),
+            {
+              fontFamily: FONT_MAIN,
+              fontSize: `${Math.max(10, Math.round(size * 0.15))}px`,
+              fill: this.theme.text.hint,
+              fontStyle: "bold",
+            },
+          )
+          .setOrigin(0, 0),
+      );
+    }
+
     this.questionMark = this.trackTask(
       this.add
         .text(x, y, "?", {
           fontFamily: FONT_MAIN,
-          fontSize: `${Math.max(24, baseSize * 0.07)}px`,
+          fontSize: `${Math.max(24, size * 0.42)}px`,
           fill: this.theme.text.hint,
           fontStyle: "bold",
         })
@@ -820,28 +985,10 @@ export default class PatternRecognitionScene extends Phaser.Scene {
 
   drawOptions(width, height, baseSize) {
     const values = this.levelData.answerOptions;
-    const columns = computeColumns(values.length, MAX_OPTIONS_PER_ROW);
-    const rows = Math.ceil(values.length / Math.max(1, columns));
-    const startY = rows > 1 ? height * 0.54 : height * 0.57;
-    const confirmTop = height * 0.89 - Math.max(46, baseSize * 0.12) / 2 - 14;
-    const maxBoxForHeight =
-      rows > 1
-        ? (confirmTop - startY) / (0.5 + 1.22 * (rows - 1))
-        : confirmTop - startY;
-
-    const boxSize = Math.min(
-      baseSize * 0.175,
-      getCellWidth(width, columns) * 0.9,
-      maxBoxForHeight,
-    );
-
-    const positions = computeGridPositions({
-      count: values.length,
-      columns,
-      width,
-      startY,
-      rowGap: boxSize * 1.22,
-    });
+    const optLayout =
+      this.boardLayout?.options ||
+      this.computeBoardLayout(width, height, baseSize).options;
+    const { boxSize, positions } = optLayout;
 
     this.traySlots = positions.map((pos) => {
       const box = this.trackTask(
@@ -855,7 +1002,7 @@ export default class PatternRecognitionScene extends Phaser.Scene {
     this.options = values.map((value, index) => {
       const traySlotIndex = this.tray.getSlotOf(index);
       const home = positions[traySlotIndex >= 0 ? traySlotIndex : index];
-      return this.createOption(value, index, home, boxSize, baseSize);
+      return this.createOption(value, index, home, boxSize);
     });
 
     if (!this.slot.isEmpty) {
@@ -872,10 +1019,9 @@ export default class PatternRecognitionScene extends Phaser.Scene {
    * @param {number} index
    * @param {{x: number, y: number}} home
    * @param {number} boxSize
-   * @param {number} baseSize
    * @returns {Phaser.GameObjects.Container}
    */
-  createOption(value, index, home, boxSize, baseSize) {
+  createOption(value, index, home, boxSize) {
     const stripH = boxSize * 0.18;
     const tileShadow = this.add.rectangle(
       2,
@@ -896,7 +1042,7 @@ export default class PatternRecognitionScene extends Phaser.Scene {
       WHITE_POST_IT_TAPE,
       0.85,
     );
-    const shape = this.createShape(0, stripH * 0.2, value, baseSize);
+    const shape = this.createShape(0, stripH * 0.2, value, boxSize);
 
     const hit = boxSize * HIT_AREA_SCALE;
     const piece = this.add.container(home.x, home.y, [
@@ -1036,11 +1182,11 @@ export default class PatternRecognitionScene extends Phaser.Scene {
    * @param {number} x
    * @param {number} y
    * @param {*} value
-   * @param {number} baseSize
+   * @param {number} cardSize
    * @returns {Phaser.GameObjects.GameObject}
    */
-  createShape(x, y, value, baseSize) {
-    const r = baseSize * 0.064;
+  createShape(x, y, value, cardSize) {
+    const r = cardSize * 0.36;
     const isRotation = this.levelData.type === "rotation";
     const isTransformation = this.levelData.type === "transformation";
 
