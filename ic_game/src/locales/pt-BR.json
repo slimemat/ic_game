@@ -328,6 +328,7 @@
       "participants_you": "você",
       "btn_typing": "...",
       "btn_next_message": "Próxima mensagem",
+      "select_choice_hint": "Selecione a resposta acima",
       "notes_title": "Anotações do {formerITguyName}",
       "notes_counter": "{current} / {total}",
       "notes_prev": "Anotação anterior",
