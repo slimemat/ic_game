@@ -1238,8 +1238,9 @@ export default class PatternRecognitionScene extends Phaser.Scene {
       // Borda sutil de alto contraste ao redor do círculo colorido
       circle.setStrokeStyle(2, 0xffffff, 0.45);
 
-      const gfx = this.add.graphics();
-      if (symInfo?.id) {
+      const showSymbols = Boolean(this.registry.get("colorSymbolsEnabled"));
+      if (showSymbols && symInfo?.id) {
+        const gfx = this.add.graphics();
         this.drawColorSymbolGraphic(
           gfx,
           0,
@@ -1248,9 +1249,10 @@ export default class PatternRecognitionScene extends Phaser.Scene {
           symInfo.id,
           symInfo.symbolColor,
         );
+        return this.add.container(x, y, [circle, gfx]);
       }
 
-      return this.add.container(x, y, [circle, gfx]);
+      return this.add.container(x, y, [circle]);
     }
 
     const spriteKey = this.getDragSpriteKey();

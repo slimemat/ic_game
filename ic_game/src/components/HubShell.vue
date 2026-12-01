@@ -6,6 +6,8 @@ import { useStoryStore } from "../stores/story";
 import { resolveLobbyTheme } from "../game/data/lobbyThemes";
 import LobbyBackdrop from "./ui/lobby/LobbyBackdrop.vue";
 import LobbyTutorialOverlay from "./ui/lobby/LobbyTutorialOverlay.vue";
+import LobbySettingsModal from "./ui/lobby/LobbySettingsModal.vue";
+import AppIcon from "./ui/AppIcon.vue";
 import BottomNav from "./ui/BottomNav.vue";
 import ChallengesTab from "./tabs/ChallengesTab.vue";
 import StoryTab from "./tabs/StoryTab.vue";
@@ -39,6 +41,7 @@ const lobbyTheme = computed(() =>
 );
 
 const isNavHighlighted = ref(false);
+const isSettingsOpen = ref(false);
 const showLobbyTutorial = computed(
   () => story.lobbyUnlocked && !story.hasSeenLobbyTutorial,
 );
@@ -76,6 +79,15 @@ function playGame(gameId) {
         <span class="brand-dot" aria-hidden="true"></span>
         <h1>{{ $t("mainMenu.title") }}</h1>
       </div>
+
+      <button
+        type="button"
+        class="header-settings-btn"
+        :aria-label="$t('hub.settings.open_aria')"
+        @click="isSettingsOpen = true"
+      >
+        <AppIcon name="settings" :size="19" />
+      </button>
     </header>
 
     <div
@@ -113,6 +125,13 @@ function playGame(gameId) {
         v-if="showLobbyTutorial"
         @highlight-nav="isNavHighlighted = $event"
         @complete="completeLobbyTutorial"
+      />
+    </Transition>
+
+    <Transition name="tutorial-backdrop">
+      <LobbySettingsModal
+        v-if="isSettingsOpen"
+        @close="isSettingsOpen = false"
       />
     </Transition>
   </div>
@@ -176,6 +195,35 @@ function playGame(gameId) {
   line-height: 1.2;
   letter-spacing: 0.08em;
   color: var(--aero-text-primary, #0f172a);
+}
+
+.header-settings-btn {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  color: var(--aero-text-secondary, #334155);
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 4px 12px rgba(14, 74, 110, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+  cursor: pointer;
+  transition:
+    transform 0.18s ease,
+    background-color 0.18s ease,
+    color 0.18s ease;
+}
+
+.header-settings-btn:hover {
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--aero-accent, #0284c7);
+  transform: translateY(-50%) rotate(20deg);
 }
 
 .tab-viewport {

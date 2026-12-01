@@ -157,8 +157,7 @@ export const STORY_STAGES = Object.freeze([
       maxSequenceLength: 7,
       allowedTypes: ["color"],
     },
-    // TODO(história): mesmo caso da Etapa 2 (briefing compartilhado/repetitivo).
-    introCutsceneId: null,
+    introCutsceneId: "pre-pattern-recognition-3",
     postStageCutsceneId: "post-pattern-recognition-3",
     nextStageId: "stage-4-matrix-manipulation",
   },
@@ -181,7 +180,7 @@ export const STORY_STAGES = Object.freeze([
       allowedTypes: ["matrix"],
     },
     introCutsceneId: null,
-    postStageCutsceneId: null,
+    postStageCutsceneId: "post-matrix-mirror-1",
     nextStageId: null, // Fim das etapas disponíveis nesta versão
   },
 ]);

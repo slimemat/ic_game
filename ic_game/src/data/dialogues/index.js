@@ -370,4 +370,85 @@ export const scenes = {
       },
     },
   },
+  // Briefing pré-Etapa 3: intro aos Padrões Cromáticos + acessibilidade de símbolos
+  "pre-pattern-recognition-3": {
+    start: "intro_chromatic",
+    header: true,
+    nodes: {
+      intro_chromatic: {
+        speaker: "assistant",
+        emotion: "explaining",
+        header: {
+          variant: "default",
+          eyebrowKey: "story.dashboard.ticket_eyebrow",
+          titleKey: "story.stages.stage3.title",
+          participants: ["assistant"],
+        },
+        choices: [
+          {
+            id: "choiceEnableColorSymbols",
+            replyId: "choiceEnableColorSymbolsMessage",
+            next: "replyEnableColorSymbols",
+            onSelect: ({ settings }) => settings.setColorSymbolsEnabled(true),
+          },
+          {
+            id: "choiceKeepColorsOnly",
+            replyId: "choiceKeepColorsOnlyMessage",
+            next: "replyKeepColorsOnly",
+            onSelect: ({ settings }) => settings.setColorSymbolsEnabled(false),
+          },
+        ],
+      },
+      replyEnableColorSymbols: {
+        speaker: "assistant",
+        emotion: "explaining",
+        next: null,
+      },
+      replyKeepColorsOnly: {
+        speaker: "assistant",
+        emotion: "neutral",
+        next: null,
+      },
+    },
+  },
+  // Pós-Etapa 4 (fim do lote de 10 fases do MatrixMirror — placeholder)
+  "post-matrix-mirror-1": {
+    start: "matrix_batch_done",
+    header: true,
+    nodes: {
+      matrix_batch_done: {
+        speaker: "assistant",
+        emotion: "explaining",
+        header: {
+          variant: "default",
+          eyebrowKey: "story.dashboard.ticket_eyebrow",
+          titleKey: "story.stages.stage4.title",
+          participants: ["assistant"],
+        },
+        choices: [
+          {
+            id: "choiceAcceptMatrixChallenge",
+            replyId: "choiceAcceptMatrixChallengeMessage",
+            next: "replyAcceptMatrixChallenge",
+            badges: ["challenge", "bonusXp"],
+          },
+          {
+            id: "choiceRestAfterMatrix",
+            replyId: "choiceRestAfterMatrixMessage",
+            next: "replyRestAfterMatrix",
+          },
+        ],
+      },
+      replyAcceptMatrixChallenge: {
+        speaker: "assistant",
+        emotion: "explaining",
+        next: null,
+      },
+      replyRestAfterMatrix: {
+        speaker: "assistant",
+        emotion: "neutral",
+        next: null,
+      },
+    },
+  },
 };

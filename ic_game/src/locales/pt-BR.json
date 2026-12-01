@@ -49,6 +49,13 @@
   },
   "hub": {
     "nav_aria_label": "Navegação principal",
+    "settings": {
+      "open_aria": "Abrir configurações",
+      "title": "Configurações",
+      "close": "Fechar configurações",
+      "color_symbols_label": "Símbolos nas cores",
+      "color_symbols_desc": "Exibe símbolos geométricos sobre os círculos coloridos nos padrões cromáticos (acessibilidade)."
+    },
     "tutorial": {
       "dialog_label": "Tutorial do Lobby",
       "step_counter": "{current} / {total}",
@@ -536,6 +543,24 @@
       "post-pattern-recognition-3": {
         "assistant_colors_restored": "Excelente trabalho com os padrões cromáticos! Conseguimos restaurar as sequências de alta prioridade sem qualquer anomalia de contraste.",
         "assistant_intro_matrix": "Acabamos de receber um chamado crítico nos servidores centrais: anomalias em matrizes bidimensionais. Abra o Chamado #04 para calibrarmos o espelhamento de matrizes!"
+      },
+      "pre-pattern-recognition-3": {
+        "intro_chromatic": "Agora vamos lidar com o reconhecimento de padrões cromáticos! Não se preocupe: caso tenha dificuldade para diferenciar alguma cor, você pode ativar os símbolos de acessibilidade — ou ajustar isso depois na engrenagem lá no Lobby. Quer que eu ative agora?",
+        "choiceEnableColorSymbols": "Sim, ativar símbolos",
+        "choiceEnableColorSymbolsMessage": "Sim! Prefiro ativar os símbolos nas cores para facilitar.",
+        "choiceKeepColorsOnly": "Não precisa, só cores",
+        "choiceKeepColorsOnlyMessage": "Não precisa, quero tentar resolver usando apenas as cores.",
+        "replyEnableColorSymbols": "Combinado! Já deixei os símbolos ativados para você. Se quiser mudar depois, é só tocar na engrenagem no topo do Lobby!",
+        "replyKeepColorsOnly": "Beleza! Vamos seguir só com as cores então — e se mudar de ideia depois, dá para ativar na engrenagem do Lobby!"
+      },
+      "post-matrix-mirror-1": {
+        "matrix_batch_done": "Mandou muito bem! Você concluiu todo o lote de 10 desafios de matrizes. [Placeholder] Chegaram algumas matrizes ainda mais complexas para quem quiser ir além — topa encarar esse próximo desafio?",
+        "choiceAcceptMatrixChallenge": "Aceitar desafio",
+        "choiceAcceptMatrixChallengeMessage": "Com certeza! Pode mandar o próximo desafio mais difícil.",
+        "choiceRestAfterMatrix": "Deixar para depois",
+        "choiceRestAfterMatrixMessage": "Por enquanto vou descansar um pouco e explorar o Lobby.",
+        "replyAcceptMatrixChallenge": "[Placeholder] Ótima atitude! Em breve esse desafio avançado estará liberado no seu painel. Por enquanto, aproveite o Lobby!",
+        "replyRestAfterMatrix": "[Placeholder] Sem problemas! Você já fez um ótimo trabalho hoje — te espero no Lobby!"
       }
     }
   },

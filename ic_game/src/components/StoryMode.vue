@@ -7,6 +7,7 @@ import { STORY_STAGES } from "../game/data/progressionConfig";
 import { characters } from "../data/characters";
 import { useGameSessionStore } from "../stores/gameSession";
 import { useStoryStore } from "../stores/story";
+import { useSettingsStore } from "../stores/settings";
 import { useChatEffects } from "../composables/useChatEffects";
 import AudioManager from "../game/managers/AudioManager";
 import PauseModal from "./ui/PauseModal.vue";
@@ -49,6 +50,7 @@ const CHOICE_DELAY_MS = 500;
 const { t, tm, locale } = useI18n();
 const session = useGameSessionStore();
 const story = useStoryStore();
+const settings = useSettingsStore();
 const {
   isShaking,
   apply: applyEffects,
@@ -366,7 +368,7 @@ function skipTyping() {
 
 function handleChoice(choice) {
   AudioManager.play("reply_sfx", { volume: 1.0 });
-  choice.onSelect?.({ story });
+  choice.onSelect?.({ story, settings });
 
   pushLog({
     kind: "player",

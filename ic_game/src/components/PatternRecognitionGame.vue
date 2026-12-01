@@ -14,6 +14,7 @@ import PatternRecognitionScene from "../game/scenes/PatternRecognitionScene";
 import { LEVEL_CONFIGS } from "../game/data/PatternRecognitionLevels";
 import { getThemeIdForLevel } from "../game/utils/patternTheme";
 import { useStoryStore } from "../stores/story";
+import { useSettingsStore } from "../stores/settings";
 import { useStagePerformance } from "../composables/useStagePerformance";
 import AudioManager from "../game/managers/AudioManager";
 import PauseModal from "./ui/PauseModal.vue";
@@ -34,6 +35,7 @@ const props = defineProps({
 const emit = defineEmits(["back"]);
 
 const story = useStoryStore();
+const settings = useSettingsStore();
 const { isPaused, currentPatternCount, targetPatternCount } =
   storeToRefs(story);
 
@@ -270,7 +272,10 @@ function syncRegistry() {
   game.value?.registry.set("stageLevel", stageLevel.value);
   game.value?.registry.set("totalLevels", totalLevels.value);
   game.value?.registry.set("stage2TimeOfDay", resolvedTimeOfDay.value);
+  game.value?.registry.set("colorSymbolsEnabled", settings.colorSymbolsEnabled);
 }
+
+watch(() => settings.colorSymbolsEnabled, syncRegistry);
 
 watch(currentLevel, () => {
   resetLevelUxState();
@@ -395,6 +400,10 @@ onMounted(() => {
         gameInstance.registry.set("stageLevel", stageLevel.value);
         gameInstance.registry.set("totalLevels", totalLevels.value);
         gameInstance.registry.set("stage2TimeOfDay", resolvedTimeOfDay.value);
+        gameInstance.registry.set(
+          "colorSymbolsEnabled",
+          settings.colorSymbolsEnabled,
+        );
       },
     },
     scene,
