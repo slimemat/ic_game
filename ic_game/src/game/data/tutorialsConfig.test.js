@@ -110,7 +110,7 @@ test("getTutorialForLevel: respeita o predicado isCompletedFn para não re-exibi
   );
 });
 
-test("TUTORIALS_CONFIG: spatial_orientation e spatial_reflection possuem notas visuais, regra de ouro e 3 alternativas válidas", () => {
+test("TUTORIALS_CONFIG: spatial_orientation e spatial_reflection seguem fluxo Leitura -> Prática com chaves e alternativas válidas", () => {
   const checkTutorialNotes = (tut, expectedActions) => {
     assert.ok(tut);
     assert.ok(Array.isArray(tut.rardiNotes));
@@ -119,21 +119,16 @@ test("TUTORIALS_CONFIG: spatial_orientation e spatial_reflection possuem notas v
     tut.rardiNotes.forEach((note, idx) => {
       assert.equal(note.actionKey, expectedActions[idx]);
       assert.ok(
+        note.phase === "read" || note.phase === "practice",
+        `Nota ${note.id} deve ter phase 'read' ou 'practice'`,
+      );
+      assert.ok(
         resolveI18nPath(ptBR, note.titleKey),
         `Missing titleKey ${note.titleKey}`,
       );
       assert.ok(
         resolveI18nPath(ptBR, note.shortTagKey),
         `Missing shortTagKey ${note.shortTagKey}`,
-      );
-      const hasVisualExplanation =
-        (Array.isArray(note.sketchImages) && note.sketchImages.length > 0) ||
-        Boolean(
-          note.goldenRuleKey && resolveI18nPath(ptBR, note.goldenRuleKey),
-        );
-      assert.ok(
-        hasVisualExplanation,
-        `Nota ${note.id} deve ter sketchImages ou goldenRuleKey válida`,
       );
       assert.ok(
         resolveI18nPath(ptBR, note.textKey),
@@ -143,6 +138,19 @@ test("TUTORIALS_CONFIG: spatial_orientation e spatial_reflection possuem notas v
         resolveI18nPath(ptBR, note.promptKey),
         `Missing promptKey ${note.promptKey}`,
       );
+
+      if (note.phase === "read") {
+        assert.ok(
+          note.demoMode,
+          `Nota de leitura ${note.id} deve ter demoMode`,
+        );
+        return;
+      }
+
+      if (note.arenaMode === "touch_dial") {
+        assert.equal(typeof note.targetAngle, "number");
+        return;
+      }
 
       assert.ok(Array.isArray(note.options), "Nota deve ter lista de options");
       assert.equal(note.options.length, 3, "Cada passo deve ter 3 opções");
@@ -166,9 +174,16 @@ test("TUTORIALS_CONFIG: spatial_orientation e spatial_reflection possuem notas v
 
   checkTutorialNotes(TUTORIALS_CONFIG.spatial_orientation, [
     "rotate_cw",
-    "rotate_ccw",
+    "rotate_cw",
+    "rotate_cw",
+    "rotate_cw",
   ]);
-  checkTutorialNotes(TUTORIALS_CONFIG.spatial_reflection, ["flip_h", "flip_v"]);
+  checkTutorialNotes(TUTORIALS_CONFIG.spatial_reflection, [
+    "flip_h",
+    "flip_h",
+    "flip_v",
+    "flip_v",
+  ]);
 });
 
 test("resolveVisualHintForLevel: retorna o card visual do Rardi para fases espaciais e null para fases de cor", () => {
@@ -177,10 +192,15 @@ test("resolveVisualHintForLevel: retorna o card visual do Rardi para fases espac
   assert.ok(hintL1);
   assert.equal(hintL1.concept, "rotate_cw");
 
-  // Fase 2 (90° Anti-horário)
+  // Fase 2 (90° Horário)
   const hintL2 = resolveVisualHintForLevel(LEVEL_CONFIGS[1], 0);
   assert.ok(hintL2);
-  assert.equal(hintL2.concept, "rotate_ccw");
+  assert.equal(hintL2.concept, "rotate_cw");
+
+  // Fase 3 (90° Anti-horário)
+  const hintL3 = resolveVisualHintForLevel(LEVEL_CONFIGS[2], 0);
+  assert.ok(hintL3);
+  assert.equal(hintL3.concept, "rotate_ccw");
 
   // Fase 10 (-45° Anti-horário)
   const hintL10 = resolveVisualHintForLevel(LEVEL_CONFIGS[9], 0);

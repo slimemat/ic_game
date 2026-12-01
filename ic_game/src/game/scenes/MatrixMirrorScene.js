@@ -2,47 +2,36 @@ import Phaser from "phaser";
 import i18n from "../../i18n";
 import { LEVELS, COLORS, toGrid } from "../data/MatrixMirrorLevels";
 import AudioManager from "../managers/AudioManager";
-import {
-  createPostIt,
-  drawProgressBar,
-  showApprovedStamp,
-} from "../utils/pixelUi";
+import { FONT_MAIN, createPostIt, showApprovedStamp } from "../utils/pixelUi";
 
 import connectAudio from "../../assets/audio/connect.mp3";
 import errorAudio from "../../assets/audio/error.mp3";
 import winAudio from "../../assets/audio/success_guitar.mp3";
 import stampAudio from "../../assets/audio/stamp.mp3";
 import scene1Clean from "../../assets/images/scene1_clean.png";
+import defaultCloudSprite from "../../assets/images/cloud.png";
 
 const t = i18n.global.t;
 
-/**
- * true  -> o jogador precisa tocar em "Confirmar" (erros são contabilizados).
- * false -> vence automaticamente ao completar a matriz (comportamento antigo).
- */
-const REQUIRE_CONFIRM = true;
-
+const DEPTH_CLOUDS = -11;
 const DEPTH_BACKGROUND = -10;
 const DEPTH_DIMMER = -9;
 const DEPTH_WIN = 10;
-const BG_DIM_ALPHA = 0.25;
+const BG_DIM_ALPHA = 0.2;
 const SKY_COLOR = "#87ceeb";
 
-const BUTTON_CLEAR = {
-  fill: 0x475569,
-  pressed: 0x334155,
-  border: 0x1e293b,
-  text: "#f1f5f9",
-};
-const BUTTON_CONFIRM = {
-  fill: 0x94ddbc,
-  pressed: 0xa0ecd0,
-  border: 0x36535b,
-  text: "#101820",
+const CLOUD_CONFIG = {
+  count: 3,
+  baseSpeed: 4,
+  alpha: 0.6,
+  minScale: 0.9,
+  maxScale: 3.1,
 };
 
 /**
  * Cena do Matrix Mirror: o jogador reproduz, espelhada, a matriz original.
+ * Layout empilhado (Original em cima, Espelho no centro, Matriz do Jogador embaixo)
+ * para maximizar a área de toque em telas mobile portrait.
  */
 export default class MatrixMirrorScene extends Phaser.Scene {
   /**
@@ -61,26 +50,28 @@ export default class MatrixMirrorScene extends Phaser.Scene {
     this.expectedGrid = [];
     this.playerGrid = [];
 
-    this.levelObjects = []; // tudo que é destruído a cada render
-    this.uiObjects = []; // subconjunto que some na animação de vitória
-    this.interactives = []; // objetos que precisam ser desativados na vitória
-    this.labels = []; // textos de coordenadas (somem no "dobrar")
-    this.cells = []; // células interativas da matriz do jogador
+    this.levelObjects = [];
+    this.uiObjects = [];
+    this.interactives = [];
+    this.labels = [];
+    this.cells = [];
+    this.clouds = [];
 
     this.originalContainer = null;
     this.playerContainer = null;
-    this.syncText = null;
     this.mirrorGlint = null;
     this.layout = null;
 
     this.isAnimating = false;
     this.isShutdown = false;
+    this.isInputLocked = false;
   }
 
   // --- LIFECYCLE ---------------------------------------------------------
 
   preload() {
     this.load.image("scene1_clean", scene1Clean);
+    this.load.image("cloud_sprite", defaultCloudSprite);
     this.load.audio("connect", connectAudio);
     this.load.audio("error", errorAudio);
     this.load.audio("win", winAudio);
@@ -90,6 +81,7 @@ export default class MatrixMirrorScene extends Phaser.Scene {
   create() {
     this.isShutdown = false;
     AudioManager.init(this);
+    this.setInputLocked(Boolean(this.registry.get("inputLocked")));
 
     this.scale.on("resize", this.onResize, this);
     this.events.once("shutdown", this.onShutdown, this);
@@ -97,10 +89,29 @@ export default class MatrixMirrorScene extends Phaser.Scene {
     this.loadLevel({ animateIn: true });
   }
 
+  update(_time, delta) {
+    if (this.isShutdown || !this.clouds.length) return;
+    const width = this.scale.width;
+    const dt = delta / 1000;
+    for (const cloud of this.clouds) {
+      cloud.x += cloud.speed * dt;
+      if (cloud.x - cloud.displayWidth / 2 > width + 20) {
+        cloud.x = -cloud.displayWidth / 2 - 20;
+      }
+    }
+  }
+
   onShutdown() {
     this.isShutdown = true;
     this.scale.off("resize", this.onResize, this);
     this.destroyLevelObjects();
+  }
+
+  setInputLocked(locked) {
+    this.isInputLocked = Boolean(locked);
+    if (this.input) {
+      this.input.enabled = !this.isInputLocked;
+    }
   }
 
   /** Redesenha preservando o progresso do jogador (útil em rotação/barra do navegador). */
@@ -129,8 +140,8 @@ export default class MatrixMirrorScene extends Phaser.Scene {
     this.renderLevel({ animateIn });
   }
 
-  resetLevel() {
-    this.loadLevel({ animateIn: true });
+  resetLevel({ animateIn = true } = {}) {
+    this.loadLevel({ animateIn });
   }
 
   // --- RASTREIO DE OBJETOS ----------------------------------------------
@@ -155,9 +166,9 @@ export default class MatrixMirrorScene extends Phaser.Scene {
     this.interactives = [];
     this.labels = [];
     this.cells = [];
+    this.clouds = [];
     this.originalContainer = null;
     this.playerContainer = null;
-    this.syncText = null;
     this.mirrorGlint = null;
   }
 
@@ -173,43 +184,55 @@ export default class MatrixMirrorScene extends Phaser.Scene {
     this.layout = layout;
 
     this.drawBackground(width, height);
-    this.drawProgress(width, height, baseSize);
-    this.drawHeader(width, height, baseSize);
     this.drawPanels(layout, animateIn);
-    this.drawButtons(width, height, baseSize);
 
     this.updateSync();
   }
 
   /**
-   * Layout lado a lado (portrait first): [Original] | espelho | [Seu espelho].
-   * A largura de cada painel é o que limita o tamanho da célula; a altura sobra.
-   * O conjunto (rótulo + painéis + espelho) fica centralizado na área livre.
+   * Layout empilhado (mobile-first):
+   * [Matriz Original] em cima | Espelho horizontal no centro | [Sua Matriz] embaixo.
+   * Reserva espaço seguro para a HUD Vue no topo e os botões táteis na base.
    */
   computeLayout(width, height, baseSize) {
     const { rows, cols } = this.levelData.dimensions;
 
-    const labelSize = Math.max(11, Math.min(15, baseSize * 0.03));
-    const labelH = labelSize * 2 + 10; // reserva 2 linhas para o rótulo
-    const pad = Math.max(6, baseSize * 0.02);
-    const sideMargin = Math.max(8, width * 0.03);
-    const mirrorW = Math.max(18, width * 0.055);
-    const mirrorGap = Math.max(6, width * 0.02);
+    const labelSize = Math.max(12, Math.min(15, baseSize * 0.032));
+    const labelH = labelSize + 8;
+    const pad = Math.max(6, baseSize * 0.018);
+    const sideMargin = Math.max(14, width * 0.05);
+    const maxPanelW = Math.min(width - sideMargin * 2, 460);
 
-    const panelW = (width - 2 * sideMargin - mirrorW - 2 * mirrorGap) / 2;
-    const top = height * 0.235;
-    const bottom = height * 0.83;
-    const availH = bottom - top - labelH;
+    const topSafe = Math.max(148, height * 0.22);
+    const bottomSafe = Math.min(height - 84, height * 0.865);
+    const availTotalH = Math.max(220, bottomSafe - topSafe);
+
+    const mirrorH = Math.max(20, Math.min(28, height * 0.036));
+    const mirrorGap = Math.max(8, height * 0.012);
+
+    const availPerPanelH =
+      (availTotalH - mirrorH - mirrorGap * 2 - labelH * 2) / 2;
 
     const spacing = Math.max(
-      28,
-      Math.min((panelW - 2 * pad) / cols, (availH - 2 * pad) / rows, 120),
+      34,
+      Math.min(
+        (maxPanelW - 2 * pad) / cols,
+        (availPerPanelH - 2 * pad) / rows,
+        96,
+      ),
     );
     const size = spacing * 0.86;
+    const panelW = cols * spacing + 2 * pad;
     const panelH = rows * spacing + 2 * pad;
-    const blockH = labelH + panelH;
 
-    const blockTop = top + Math.max(0, (bottom - top - blockH) / 2);
+    const totalBlockH = labelH * 2 + panelH * 2 + mirrorH + mirrorGap * 2;
+    const blockTop = topSafe + Math.max(0, (availTotalH - totalBlockH) / 2);
+
+    const topLabelY = blockTop + labelH - 4;
+    const topPanelY = blockTop + labelH + panelH / 2;
+    const mirrorY = topPanelY + panelH / 2 + mirrorGap + mirrorH / 2;
+    const bottomLabelY = mirrorY + mirrorH / 2 + mirrorGap + labelH - 4;
+    const bottomPanelY = bottomLabelY + 4 + panelH / 2;
 
     return {
       rows,
@@ -218,21 +241,44 @@ export default class MatrixMirrorScene extends Phaser.Scene {
       size,
       pad,
       labelSize,
+      centerX: width / 2,
       panelW,
       panelH,
-      labelY: blockTop + labelH - 4,
-      rowY: blockTop + labelH + panelH / 2,
-      leftX: sideMargin + panelW / 2,
-      rightX: width - sideMargin - panelW / 2,
-      mirrorX: width / 2,
-      mirrorW,
-      mirrorH: panelH + pad * 2,
+      topLabelY,
+      topPanelY,
+      mirrorY,
+      mirrorW: Math.max(panelW + pad * 2, Math.min(width * 0.82, 340)),
+      mirrorH,
+      bottomLabelY,
+      bottomPanelY,
     };
   }
 
   drawBackground(width, height) {
     const texture = this.textures.get("scene1_clean");
     texture.setFilter(Phaser.Textures.FilterMode.NEAREST);
+
+    if (this.textures.exists("cloud_sprite")) {
+      const cloudTex = this.textures.get("cloud_sprite");
+      cloudTex.setFilter(Phaser.Textures.FilterMode.NEAREST);
+      for (let i = 0; i < CLOUD_CONFIG.count; i++) {
+        const cx = (width / CLOUD_CONFIG.count) * i + width * 0.15;
+        const cy = height * (0.14 + (i % 2) * 0.12);
+        const scale =
+          CLOUD_CONFIG.minScale +
+          (i / CLOUD_CONFIG.count) *
+            (CLOUD_CONFIG.maxScale - CLOUD_CONFIG.minScale);
+        const cloud = this.track(
+          this.add
+            .image(cx, cy, "cloud_sprite")
+            .setDepth(DEPTH_CLOUDS)
+            .setAlpha(CLOUD_CONFIG.alpha)
+            .setScale(scale),
+        );
+        cloud.speed = CLOUD_CONFIG.baseSpeed * (1 + i * 0.35);
+        this.clouds.push(cloud);
+      }
+    }
 
     const image = this.track(
       this.add
@@ -248,92 +294,44 @@ export default class MatrixMirrorScene extends Phaser.Scene {
     );
   }
 
-  drawProgress(width, height, baseSize) {
-    const level = this.registry.get("level") ?? 1;
-    const total = LEVELS.length;
-    const stage = ((level - 1) % total) + 1;
-
-    drawProgressBar(this, {
-      width,
-      height,
-      baseSize,
-      progress: stage / total,
-      label: t("matrix.progress", { num: stage, total }),
-    }).forEach((obj) => this.track(obj));
-  }
-
-  drawHeader(width, height, baseSize) {
-    const key = this.levelData.i18nKey;
-
-    // Título da fase
-    this.trackUi(
-      this.add
-        .text(width / 2, height * 0.1, t(`${key}.title`).toUpperCase(), {
-          fontSize: `${Math.max(11, Math.min(14, baseSize * 0.028))}px`,
-          color: "#38bdf8",
-          stroke: "#0f172a",
-          strokeThickness: 2,
-          align: "center",
-          fontStyle: "bold",
-          wordWrap: { width: width * 0.9 },
-        })
-        .setOrigin(0.5),
-    );
-
-    // Instrução da fase
-    this.trackUi(
-      this.add
-        .text(width / 2, height * 0.145, t(`${key}.description`), {
-          fontSize: `${Math.max(13, Math.min(18, width * 0.042))}px`,
-          color: "#f8fafc",
-          stroke: "#0f172a",
-          strokeThickness: 3,
-          align: "center",
-          fontStyle: "bold",
-          wordWrap: { width: width * 0.9 },
-        })
-        .setOrigin(0.5),
-    );
-
-    // Contador de sincronização (atualizado em updateSync)
-    this.syncText = this.trackUi(
-      this.add
-        .text(width / 2, height * 0.195, "", {
-          fontSize: `${Math.max(12, Math.min(17, baseSize * 0.034))}px`,
-          color: "#cbd5e1",
-          stroke: "#0f172a",
-          strokeThickness: 2,
-          fontStyle: "bold",
-        })
-        .setOrigin(0.5),
-    );
-  }
-
   drawPanels(layout, animateIn) {
     const labelStyle = {
+      fontFamily: FONT_MAIN,
       fontSize: `${layout.labelSize}px`,
       color: "#e2e8f0",
       stroke: "#0f172a",
-      strokeThickness: 2,
+      strokeThickness: 3,
       fontStyle: "bold",
       align: "center",
-      wordWrap: { width: layout.panelW },
     };
 
-    [
-      [layout.leftX, "canvas.matrix.original"],
-      [layout.rightX, "canvas.matrix.mirror"],
-    ].forEach(([x, key]) =>
-      this.trackUi(
-        this.add.text(x, layout.labelY, t(key), labelStyle).setOrigin(0.5, 1),
-      ),
+    this.trackUi(
+      this.add
+        .text(
+          layout.centerX,
+          layout.topLabelY,
+          t("canvas.matrix.original"),
+          labelStyle,
+        )
+        .setOrigin(0.5, 1),
+    );
+
+    this.trackUi(
+      this.add
+        .text(
+          layout.centerX,
+          layout.bottomLabelY,
+          t("canvas.matrix.mirror"),
+          labelStyle,
+        )
+        .setOrigin(0.5, 1),
     );
 
     this.originalContainer = this.track(
-      this.add.container(layout.leftX, layout.rowY),
+      this.add.container(layout.centerX, layout.topPanelY),
     );
     this.playerContainer = this.track(
-      this.add.container(layout.rightX, layout.rowY),
+      this.add.container(layout.centerX, layout.bottomPanelY),
     );
 
     this.drawMirror(layout);
@@ -356,30 +354,45 @@ export default class MatrixMirrorScene extends Phaser.Scene {
     );
   }
 
-  /** Espelho vertical entre as duas matrizes (moldura de vidro + reflexos). */
+  /** Barra de espelho entre as duas matrizes com indicador do eixo de reflexão. */
   drawMirror(layout) {
-    const { mirrorX, rowY, mirrorW: w, mirrorH: h } = layout;
+    const { centerX, mirrorY, mirrorW: w, mirrorH: h } = layout;
+    const axis = this.levelData?.axis || "vertical";
+    const axisSymbol = axis === "vertical" ? "⇅" : "⇄";
 
     const frame = this.add.graphics();
-    frame.fillStyle(0xe0f2fe, 0.28);
-    frame.fillRoundedRect(-w / 2, -h / 2, w, h, 5);
-    frame.lineStyle(3, 0xffffff, 0.85);
-    frame.strokeRoundedRect(-w / 2, -h / 2, w, h, 5);
+    frame.fillStyle(0xe0f2fe, 0.3);
+    frame.fillRoundedRect(-w / 2, -h / 2, w, h, 6);
+    frame.lineStyle(2.5, 0xffffff, 0.85);
+    frame.strokeRoundedRect(-w / 2, -h / 2, w, h, 6);
     frame.lineStyle(1.5, 0x7dd3fc, 0.9);
-    frame.strokeRoundedRect(-w / 2 + 3, -h / 2 + 3, w - 6, h - 6, 3);
+    frame.strokeRoundedRect(-w / 2 + 3, -h / 2 + 3, w - 6, h - 6, 4);
 
     // Reflexos diagonais do vidro
-    frame.lineStyle(Math.max(2, w * 0.14), 0xffffff, 0.35);
-    frame.lineBetween(-w / 2 + 4, -h * 0.22 + w * 0.9, w / 2 - 4, -h * 0.22);
-    frame.lineBetween(-w / 2 + 4, -h * 0.1 + w * 0.9, w / 2 - 4, -h * 0.1);
+    frame.lineStyle(2, 0xffffff, 0.38);
+    frame.lineBetween(-w * 0.28, h / 2 - 4, -w * 0.22, -h / 2 + 4);
+    frame.lineBetween(w * 0.22, h / 2 - 4, w * 0.28, -h / 2 + 4);
 
-    // Brilho que pisca quando o jogador toca numa célula
     const glint = this.add
       .rectangle(0, 0, w - 6, h - 6, 0xffffff, 1)
       .setAlpha(0);
     this.mirrorGlint = glint;
 
-    this.trackUi(this.add.container(mirrorX, rowY, [frame, glint]));
+    const badgeBg = this.add
+      .rectangle(0, 0, 34, h + 4, 0x0f172a, 0.9)
+      .setStrokeStyle(1.5, 0x38bdf8, 0.85);
+    const badgeText = this.add
+      .text(0, 0, axisSymbol, {
+        fontFamily: FONT_MAIN,
+        fontSize: `${Math.max(13, h * 0.65)}px`,
+        fontStyle: "bold",
+        color: "#38bdf8",
+      })
+      .setOrigin(0.5);
+
+    this.trackUi(
+      this.add.container(centerX, mirrorY, [frame, glint, badgeBg, badgeText]),
+    );
   }
 
   /**
@@ -391,7 +404,6 @@ export default class MatrixMirrorScene extends Phaser.Scene {
     const startX = -(cols * spacing) / 2 + spacing / 2;
     const startY = -(rows * spacing) / 2 + spacing / 2;
 
-    // Painel translúcido: dá contraste sobre o cenário
     const panel = this.add
       .rectangle(
         0,
@@ -417,7 +429,8 @@ export default class MatrixMirrorScene extends Phaser.Scene {
 
         const label = this.add
           .text(x, y + piece.stripH * 0.2, `${r + 1},${c + 1}`, {
-            fontSize: `${Math.max(10, size * 0.26)}px`,
+            fontFamily: FONT_MAIN,
+            fontSize: `${Math.max(11, size * 0.26)}px`,
             fontStyle: "bold",
             color: COLORS.TEXT_OFF,
           })
@@ -484,77 +497,10 @@ export default class MatrixMirrorScene extends Phaser.Scene {
     });
   }
 
-  drawButtons(width, height, baseSize) {
-    const rowW = Math.min(width * 0.92, 440);
-    const gap = 10;
-    const btnH = Math.max(48, Math.min(64, baseSize * 0.13));
-    const y = height * 0.9;
-    const fontSize = Math.max(14, Math.min(22, baseSize * 0.05));
-
-    const left = width / 2 - rowW / 2;
-    const clearW = rowW * 0.34;
-    const confirmW = rowW - clearW - gap;
-
-    this.createButton({
-      x: left + clearW / 2,
-      y,
-      w: clearW,
-      h: btnH,
-      fontSize: fontSize * 0.9,
-      label: t("matrix.clear_matrix"),
-      colors: BUTTON_CLEAR,
-      onPress: () => this.clearPlayer(),
-    });
-
-    this.createButton({
-      x: left + clearW + gap + confirmW / 2,
-      y,
-      w: confirmW,
-      h: btnH,
-      fontSize,
-      label: t("global.buttons.confirm"),
-      colors: BUTTON_CONFIRM,
-      onPress: () => this.checkAnswer(),
-    });
-  }
-
-  createButton({ x, y, w, h, fontSize, label, colors, onPress }) {
-    const shadow = this.add.rectangle(x + 2, y + 3, w, h, 0x000000, 0.3);
-    const bg = this.add
-      .rectangle(x, y, w, h, colors.fill)
-      .setStrokeStyle(2, colors.border)
-      .setInteractive({ useHandCursor: true });
-    const text = this.add
-      .text(x, y, label, {
-        fontSize: `${fontSize}px`,
-        color: colors.text,
-        fontStyle: "bold",
-      })
-      .setOrigin(0.5);
-
-    const release = () => {
-      bg.setFillStyle(colors.fill);
-      text.setY(y);
-    };
-
-    bg.on("pointerdown", () => {
-      bg.setFillStyle(colors.pressed);
-      text.setY(y + 2);
-    });
-    bg.on("pointerup", () => {
-      release();
-      onPress();
-    });
-    bg.on("pointerout", release);
-
-    [shadow, bg, text].forEach((obj) => this.trackUi(obj));
-    this.interactives.push(bg);
-  }
-
   // --- INTERAÇÃO ---------------------------------------------------------
 
   handleCellTap(cell) {
-    if (this.isAnimating) return;
+    if (this.isAnimating || this.isInputLocked) return;
 
     const { r, c } = cell;
     const next = this.playerGrid[r][c] === 1 ? 0 : 1;
@@ -563,7 +509,6 @@ export default class MatrixMirrorScene extends Phaser.Scene {
     AudioManager.play("connect", { volume: 0.6 });
     this.setCellOn(cell, next === 1);
 
-    // "Aperto" tátil no slot
     this.tweens.add({
       targets: cell.slot,
       scale: 0.9,
@@ -573,15 +518,10 @@ export default class MatrixMirrorScene extends Phaser.Scene {
 
     this.flashMirror();
     this.updateSync();
-
-    if (!REQUIRE_CONFIRM) {
-      const { correct, total } = this.countMatches();
-      if (correct === total) this.playWinAnimation();
-    }
   }
 
   clearPlayer() {
-    if (this.isAnimating) return;
+    if (this.isAnimating || this.isInputLocked) return;
     AudioManager.play("connect");
 
     this.playerGrid.forEach((row) => row.fill(0));
@@ -604,17 +544,11 @@ export default class MatrixMirrorScene extends Phaser.Scene {
 
   updateSync() {
     const { correct, total } = this.countMatches();
-
-    if (this.syncText?.active) {
-      this.syncText
-        .setText(t("matrix.sync", { correct, total }))
-        .setColor(correct === total ? "#4ade80" : "#cbd5e1");
-    }
     this.onMatchUpdate?.(correct, total);
   }
 
   checkAnswer() {
-    if (this.isAnimating) return;
+    if (this.isAnimating || this.isInputLocked) return;
 
     const { correct, total } = this.countMatches();
     if (correct === total) {
@@ -640,11 +574,11 @@ export default class MatrixMirrorScene extends Phaser.Scene {
     });
   }
 
-  pulse(target, scaleX) {
+  pulse(target, scaleX, scaleY = 1.08) {
     this.tweens.add({
       targets: target,
       scaleX,
-      scaleY: 1.08,
+      scaleY,
       duration: 260,
       yoyo: true,
       ease: "Sine.easeInOut",
@@ -654,45 +588,50 @@ export default class MatrixMirrorScene extends Phaser.Scene {
   /** O espelho some, os painéis deslizam até o centro e se sobrepõem; depois, o carimbo. */
   playWinAnimation() {
     this.isAnimating = true;
-    AudioManager.play("win");
 
     this.interactives.forEach((obj) => obj.disableInteractive());
 
-    // uiObjects inclui o espelho, os textos e os botões
     this.tweens.add({
       targets: [...this.uiObjects, ...this.labels],
       alpha: 0,
       duration: 250,
     });
 
-    const { rowY, mirrorX } = this.layout;
+    const { centerX, mirrorY } = this.layout;
+    const axis = this.levelData?.axis || "vertical";
+    const isVerticalFlip = axis === "vertical";
 
     this.playerContainer.setAlpha(0.75).setDepth(DEPTH_WIN);
 
     this.tweens.add({
       targets: this.originalContainer,
-      x: mirrorX,
+      y: mirrorY,
       duration: 900,
       ease: "Cubic.easeInOut",
     });
 
     this.tweens.add({
       targets: this.playerContainer,
-      x: mirrorX,
-      scaleX: -1,
+      y: mirrorY,
+      scaleX: isVerticalFlip ? 1 : -1,
+      scaleY: isVerticalFlip ? -1 : 1,
       duration: 900,
       ease: "Cubic.easeInOut",
       onComplete: () => {
-        this.pulse(this.originalContainer, 1.08);
-        this.pulse(this.playerContainer, -1.08);
+        this.pulse(this.originalContainer, 1.08, 1.08);
+        this.pulse(
+          this.playerContainer,
+          isVerticalFlip ? 1.08 : -1.08,
+          isVerticalFlip ? -1.08 : 1.08,
+        );
 
         this.time.delayedCall(300, () => {
           AudioManager.play("stamp", { volume: 0.5 });
           this.track(
             showApprovedStamp(
               this,
-              mirrorX,
-              rowY,
+              centerX,
+              mirrorY,
               `★ ${t("global.modals.victory_tag").toUpperCase()} ★`,
             ),
           );

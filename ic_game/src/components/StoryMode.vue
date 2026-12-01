@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted, onUnmounted, nextTick } from "vue";
+import { ref, computed, watch, onMounted, onUnmounted, nextTick } from "vue";
 import { useI18n } from "vue-i18n";
 import { scenes } from "../data/dialogues";
 import { STORY_STAGES } from "../game/data/progressionConfig";
@@ -368,7 +368,7 @@ function handleChoice(choice) {
 
   pushLog({
     kind: "player",
-    text: t(i18nKey(choice.id), storyVariables.value),
+    text: t(i18nKey(choice.replyId || choice.id), storyVariables.value),
   });
 
   currentNodeId.value = null;
@@ -448,6 +448,17 @@ const showReplyArea = computed(
     currentDialogue.value.type !== "placeholder",
 );
 
+const hasActiveChoices = computed(
+  () =>
+    Boolean(showReplyArea.value) &&
+    !isTyping.value &&
+    Boolean(currentDialogue.value?.choices?.length),
+);
+
+watch(hasActiveChoices, (active) => {
+  if (active) scrollToBottom();
+});
+
 onMounted(() => {
   if (!props.interactive) return;
   story.setPaused(false);
@@ -510,6 +521,7 @@ onUnmounted(() => {
       :class="{
         'has-header': interactive && headerInfo,
         'is-clickable': canClickChatToAdvance,
+        'has-floating-choices': hasActiveChoices,
       }"
       ref="chatContainer"
       @click="handleChatAreaClick"
@@ -618,36 +630,42 @@ onUnmounted(() => {
       </span>
     </div>
 
-    <!-- ÁREA DE INPUT / OPÇÕES -->
-    <div class="reply-area" v-if="showReplyArea">
-      <template v-if="!isTyping && currentDialogue.choices">
+    <!-- OPÇÕES FLUTUANTES ACIMA DO RODAPÉ (evita clique acidental no lugar do Continuar) -->
+    <div v-if="hasActiveChoices" class="floating-choices-overlay">
+      <div class="floating-choices-stack">
         <button
           v-for="choice in currentDialogue.choices"
           :key="choice.id"
-          class="reply-btn notebook-paper anim-slide-up"
+          class="reply-btn notebook-paper floating-choice-btn anim-slide-up"
           @click="handleChoice(choice)"
         >
           {{ $t(i18nKey(choice.id), storyVariables) }}
         </button>
-      </template>
-      <template v-else>
-        <button
-          class="reply-btn notebook-paper btn-continue anim-slide-up"
-          :class="{
-            'is-typing': isTyping,
-            'is-finish': !isTyping && !hasNextNode,
-          }"
-          @click="handleNext"
-        >
-          <template v-if="isTyping">
-            {{ $t("story.chat.btn_typing") }}
-          </template>
-          <template v-else-if="hasNextNode">
-            {{ $t("story.chat.btn_next_message") }} ➔
-          </template>
-          <template v-else> {{ $t("global.buttons.continue") }} ➔ </template>
-        </button>
-      </template>
+      </div>
+    </div>
+
+    <!-- ÁREA DE INPUT / OPÇÕES -->
+    <div class="reply-area" v-if="showReplyArea">
+      <p v-if="hasActiveChoices" class="reply-placeholder-hint">
+        {{ $t("story.chat.select_choice_hint") }}
+      </p>
+      <button
+        v-else
+        class="reply-btn notebook-paper btn-continue anim-slide-up"
+        :class="{
+          'is-typing': isTyping,
+          'is-finish': !isTyping && !hasNextNode,
+        }"
+        @click="handleNext"
+      >
+        <template v-if="isTyping">
+          {{ $t("story.chat.btn_typing") }}
+        </template>
+        <template v-else-if="hasNextNode">
+          {{ $t("story.chat.btn_next_message") }} ➔
+        </template>
+        <template v-else> {{ $t("global.buttons.continue") }} ➔ </template>
+      </button>
     </div>
   </div>
 </template>
@@ -749,6 +767,7 @@ onUnmounted(() => {
 }
 
 .story-mode-container {
+  --chat-font-size: 1.2rem;
   display: flex;
   flex-direction: column;
   height: 100vh;
@@ -780,6 +799,10 @@ onUnmounted(() => {
 /* Com header, o espaço do botão de pausa já está reservado nele */
 .chat-history.has-header {
   padding-top: 1.5rem;
+}
+
+.chat-history.has-floating-choices {
+  padding-bottom: 2.2rem;
 }
 
 .chat-history.is-clickable {
@@ -857,7 +880,7 @@ onUnmounted(() => {
   max-width: 90%;
   padding: 10px 15px;
   line-height: 28px;
-  font-size: 1.1rem;
+  font-size: var(--chat-font-size);
   text-align: left;
 }
 
@@ -944,6 +967,59 @@ onUnmounted(() => {
 }
 
 /* ── ÁREA DE ESCOLHAS ── */
+.floating-choices-overlay {
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0;
+  margin-top: -28px;
+  padding: 32px 1rem 0.75rem;
+  background: linear-gradient(
+    to top,
+    rgba(224, 242, 254, 0.88) 0%,
+    rgba(224, 242, 254, 0.56) 62%,
+    rgba(224, 242, 254, 0) 100%
+  );
+  pointer-events: none;
+}
+
+.is-night-mode .floating-choices-overlay {
+  background: linear-gradient(
+    to top,
+    rgba(30, 27, 75, 0.9) 0%,
+    rgba(30, 27, 75, 0.58) 62%,
+    rgba(30, 27, 75, 0) 100%
+  );
+}
+
+.floating-choices-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  max-width: 460px;
+  margin: 0 auto;
+  pointer-events: auto;
+}
+
+.floating-choice-btn {
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.16);
+}
+
+.reply-placeholder-hint {
+  margin: 0;
+  padding: 0.35rem 0.5rem;
+  text-align: center;
+  font-size: 0.85rem;
+  line-height: 1.25;
+  color: #475569;
+  opacity: 0.75;
+  user-select: none;
+}
+
+.is-night-mode .reply-placeholder-hint {
+  color: #cbd5e1;
+  opacity: 0.7;
+}
+
 .reply-area {
   position: relative;
   z-index: 1;
@@ -984,7 +1060,7 @@ onUnmounted(() => {
   border-top: none;
   border-right: none;
   border-bottom: none;
-  font-size: 1.1rem;
+  font-size: var(--chat-font-size);
   font-family: inherit;
   transition: transform 0.2s;
 }
@@ -1077,7 +1153,6 @@ onUnmounted(() => {
 @media (max-width: 600px) {
   .message-bubble {
     max-width: 95%;
-    font-size: 1rem;
   }
   .avatar-container {
     width: 55px;

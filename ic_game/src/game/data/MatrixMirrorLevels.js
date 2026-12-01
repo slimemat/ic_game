@@ -25,36 +25,45 @@ export const toGrid = (matrix) =>
  */
 export const LEVELS = [
   {
-    // Fase 1: 1D Espelhamento
+    // Fase 1: Coluna 3x1 (Espelhamento Vertical / Lago: topo ⇄ base)
     i18nKey: "matrix.levels.line",
-    input: [1, 0, 0],
-    expected: [0, 0, 1],
-    dimensions: { rows: 1, cols: 3 },
+    hintKey: "matrix.hints.line",
+    visualHintConcept: "matrix_mirror",
+    axis: "vertical",
+    input: [[1], [0], [0]],
+    expected: [[0], [0], [1]],
+    dimensions: { rows: 3, cols: 1 },
   },
   {
-    // Fase 2: 2x2
+    // Fase 2: Bloco 2x2 (assimétrico na vertical)
     i18nKey: "matrix.levels.block2",
+    hintKey: "matrix.hints.block2",
+    visualHintConcept: "matrix_mirror",
+    axis: "vertical",
     input: [
       [1, 0],
-      [0, 1],
+      [0, 0],
     ],
     expected: [
-      [0, 1],
+      [0, 0],
       [1, 0],
     ],
     dimensions: { rows: 2, cols: 2 },
   },
   {
-    // Fase 3: 3x3 Desafio
+    // Fase 3: Desafio 3x3 (Linha 1 ⇄ Linha 3, Linha 2 fixa no centro)
     i18nKey: "matrix.levels.lock3",
+    hintKey: "matrix.hints.lock3",
+    visualHintConcept: "matrix_coords",
+    axis: "vertical",
     input: [
-      [0, 1, 1],
+      [1, 1, 0],
       [1, 0, 0],
-      [0, 1, 1],
+      [0, 0, 1],
     ],
     expected: [
-      [1, 1, 0],
       [0, 0, 1],
+      [1, 0, 0],
       [1, 1, 0],
     ],
     dimensions: { rows: 3, cols: 3 },

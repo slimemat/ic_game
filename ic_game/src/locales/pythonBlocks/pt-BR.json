@@ -1,0 +1,1014 @@
+{
+  "company": "Logicompany",
+  "manager": "Sérgio W",
+  "rotateHint": "Gire o celular para o modo paisagem para jogar melhor.",
+  "types": {
+    "var": {
+      "name": "Variável",
+      "help": "nome que guarda um valor"
+    },
+    "valor": {
+      "name": "Valor",
+      "help": "texto ou número"
+    },
+    "op": {
+      "name": "Operador",
+      "help": "compara, calcula ou atribui (=, ==, +, and)"
+    },
+    "ctrl": {
+      "name": "Controle",
+      "help": "decide, repete ou define (if, for, while, def)"
+    },
+    "func": {
+      "name": "Função",
+      "help": "faz uma ação (print, range)"
+    },
+    "pont": {
+      "name": "Pontuação",
+      "help": "fecha ou separa: dois-pontos, parênteses e vírgula"
+    }
+  },
+  "legend": {
+    "ariaLabel": "Legenda das peças",
+    "title": "Peças"
+  },
+  "hud": {
+    "backToLobby": "Voltar ao Lobby",
+    "dayTab": "Dia {day}",
+    "hardTab": "Teste seu conhecimento · Hard",
+    "rankingTab": "Ranking",
+    "tutorialBtn": "Como jogar",
+    "configBtn": "Configurações",
+    "unlockPrevDayHint": "Conclua o dia anterior para liberar",
+    "unlockHardHint": "Conclua o Dia 1 para liberar",
+    "unlockPrevStageHint": "Conclua a fase anterior para liberar",
+    "chooseStageAria": "Escolher fase",
+    "goToChallengeAria": "Ir para o desafio {num}",
+    "goToServiceAria": "Ir para o serviço {num}",
+    "phaseLabelNormal": "{company} · Dia {day} · {weekday} {time} · Serviço {num} de {total}",
+    "phaseLabelHard": "Teste seu conhecimento · Desafio {num} de {total}",
+    "hintShow": "Dica",
+    "hintHide": "Ocultar dica",
+    "hintLabel": "Dica:",
+    "answerShow": "Resposta",
+    "answerHide": "Ocultar resposta",
+    "answerTitle": "Resposta do serviço",
+    "answerLinePieces": "Peças da linha {line}, na ordem:",
+    "viewOrder": "Ver pedido",
+    "validate": "Validar",
+    "validateKey": "Validar (Enter)",
+    "clear": "Limpar"
+  },
+  "scene": {
+    "availableBlocks": "Blocos disponíveis:",
+    "typingPrompt": "Pressione qualquer tecla para escrever o código",
+    "bugWrongLine": "Essa linha está correta. Procure outra.",
+    "bugSelectLine": "Clique na linha que você acha que tem o defeito.",
+    "emptyLineError": "Monte a linha com os blocos primeiro.",
+    "wrongBlocksError": "Ops! A ordem ou os blocos não estão certos."
+  },
+  "typing": {
+    "auto": "Escrevendo o código...",
+    "prompt": "Aperte qualquer tecla para programar!",
+    "autoBtn": "Digitar automaticamente"
+  },
+  "pause": {
+    "title": "Tempo pausado",
+    "text": "O jogo fica escondido enquanto o cronômetro está parado.",
+    "resume": "Continuar"
+  },
+  "timer": {
+    "expired": "Tempo estourado",
+    "paused": "Pausado",
+    "remaining": "Tempo restante",
+    "resume": "Continuar",
+    "pause": "Pausar"
+  },
+  "email": {
+    "ariaLabel": "Pedido de serviço por e-mail",
+    "inbox": "Caixa de entrada · {company}",
+    "hardTitle": "Teste seu conhecimento · Nível hard",
+    "hardText": "Tempo sugerido: {limit}. O cronômetro começa quando você aceitar o pedido e você pode pausar quando quiser. Se o tempo acabar, não há game over: o desafio apenas é marcado como concluído com atraso.",
+    "managerNoteTitle": "Nota do gerente · {manager}",
+    "toLabel": "Para: Estagiário(a)",
+    "ccLabel": " · Cc: {manager}",
+    "outputActual": "Aparece na tela",
+    "outputEmpty": "(nada aparece na tela)",
+    "outputExpected": "Deveria aparecer",
+    "todoTitle": "O que precisa ser feito:",
+    "acceptHard": "Aceitar pedido e iniciar o cronômetro",
+    "acceptNormal": "Aceitar pedido e começar a codar",
+    "enterShortcut": "ou aperte Enter",
+    "counterHard": "Desafio {num} de {total}",
+    "counterNormal": "Dia {day} · Serviço {num} de {total}"
+  },
+  "victory": {
+    "ariaLabel": "Fase concluída",
+    "titleHard": "DESAFIO CONCLUÍDO!",
+    "titleBug": "BUG CORRIGIDO!",
+    "titleNormal": "SERVIÇO ENTREGUE!",
+    "timeLabel": "Tempo:",
+    "onTime": "Concluído no prazo",
+    "late": "Concluído com atraso (+{delay})",
+    "personalBest": "Melhor tempo pessoal!",
+    "outputLabel": "Saída do programa",
+    "replied": "{sender} respondeu:",
+    "learnedLabel": "O que você aprendeu:",
+    "primaryHardLast": "Voltar aos serviços (Enter)",
+    "primaryHardNext": "Próximo desafio (Enter)",
+    "primaryEndOfDay": "Encerrar o expediente (Enter)",
+    "primaryLunch": "Ir almoçar (Enter)",
+    "primaryNext": "Próximo serviço (Enter)",
+    "secondaryRanking": "Ver ranking"
+  },
+  "ranking": {
+    "ariaLabel": "Ranking de recordes",
+    "title": "Ranking · Meus melhores tempos",
+    "closeAria": "Fechar ranking",
+    "notice": "Os tempos ficam salvos neste navegador e valem para os desafios do nível hard.",
+    "limit": "limite {limit}",
+    "colRank": "#",
+    "colTime": "Tempo",
+    "colStatus": "Situação",
+    "colDate": "Data",
+    "statusOnTime": "No prazo",
+    "statusLate": "Com atraso",
+    "empty": "Nenhum tempo registrado ainda.",
+    "clearBtn": "Limpar recordes",
+    "closeBtn": "Fechar"
+  },
+  "tutorial": {
+    "ariaLabel": "Como jogar",
+    "title": "Como jogar",
+    "touchTip": "No celular, o jogo funciona melhor com a tela na horizontal.",
+    "confirmBtn": "Entendi",
+    "steps": [
+      {
+        "title": "Leia o pedido",
+        "text": "Cada serviço começa com um e-mail de um cliente. Leia o que precisa ser feito e aceite para começar. O botão Ver pedido reabre o e-mail quando quiser."
+      },
+      {
+        "title": "Monte a linha",
+        "text": "Clique (ou toque) nas peças, ou arraste-as, para montar a linha de código na ordem certa. A cor mostra o tipo da peça (variável, valor, operador...), e a legenda fica ao lado do jogo. Clicar numa peça da linha a devolve para baixo, e Backspace tira a última peça."
+      },
+      {
+        "title": "Valide",
+        "text": "Clique em Validar para conferir a linha. Se estiver certa, ela congela e surge a próxima linha vazia."
+      },
+      {
+        "title": "Os dias de trabalho",
+        "text": "O jogo acontece em dias de expediente. Cada serviço tem um horário, há um intervalo de almoço no meio e, ao fim do dia, você vê o que aprendeu. O dia seguinte traz pedidos mais difíceis."
+      },
+      {
+        "title": "Caça ao bug",
+        "text": "A partir do terceiro dia, o código já vem pronto, mas com um defeito. Compare o que aparece na tela com o que deveria aparecer, clique na linha com problema e monte a linha correta."
+      },
+      {
+        "title": "Precisa de ajuda?",
+        "text": "O botão Dica explica o que fazer na linha atual. O botão Resposta mostra o código completo do serviço (ele não aparece nos desafios do nível hard)."
+      },
+      {
+        "title": "Escreva o código",
+        "text": "Com todas as linhas certas, o código vira um editor de texto e é digitado na tela. No computador, aperte qualquer tecla; no celular, ele se escreve sozinho."
+      },
+      {
+        "title": "Teste seu conhecimento (opcional)",
+        "text": "Na aba vermelha ficam 3 desafios mais difíceis, com cronômetro. Você pode pausar quando quiser, e estourar o tempo não é game over: o desafio só é marcado como concluído com atraso. Seus melhores tempos aparecem na aba Ranking."
+      }
+    ]
+  },
+  "config": {
+    "ariaLabel": "Configurações",
+    "title": "Configurações",
+    "closeAria": "Fechar configurações",
+    "soundTitle": "Efeitos sonoros",
+    "soundDesc": "Sons de encaixe, acerto, erro e digitação.",
+    "reducedMotionTitle": "Reduzir movimento",
+    "reducedMotionDesc": "Menos animações e efeitos. Vale a partir da próxima fase.",
+    "freeModeTitle": "Modo livre",
+    "freeModeDesc": "Deixa todas as fases abertas, sem precisar concluir as anteriores.",
+    "tutorialBtn": "Como jogar",
+    "resetBtn": "Apagar progresso e recordes"
+  },
+  "confirm": {
+    "cancelBtn": "Cancelar",
+    "defaultConfirmBtn": "Confirmar",
+    "clearRecordsTitle": "Limpar recordes?",
+    "clearRecordsText": "Todos os melhores tempos salvos neste navegador serão apagados.",
+    "clearRecordsConfirm": "Limpar",
+    "resetProgressTitle": "Apagar progresso?",
+    "resetProgressText": "As fases concluídas e os recordes deste navegador serão apagados. As configurações são mantidas.",
+    "resetProgressConfirm": "Apagar"
+  },
+  "transition": {
+    "kickerLunch": "Intervalo",
+    "kickerEnd": "Fim do expediente",
+    "titleStart": "Dia {day}",
+    "titleLunch": "Hora do almoço",
+    "titleEnd": "Fim do Dia {day}",
+    "continueBtn": "Continuar (Enter)",
+    "startDayBtn": "Começar o dia (Enter)",
+    "backToWorkBtn": "Voltar ao trabalho (Enter)",
+    "backToLobbyBtn": "Voltar ao Lobby (Enter)",
+    "nextDayBtn": "Ir para o Dia {day} (Enter)",
+    "summaryTitle": "{count} serviços concluídos hoje",
+    "extraChallengeBtn": "Hora extra: Teste seu conhecimento"
+  },
+  "bugDefaultOrders": [
+    "Comparar o que aparece na tela com o que deveria aparecer",
+    "Encontrar a linha com defeito",
+    "Corrigir a linha montando as peças certas"
+  ],
+  "days": {
+    "1": {
+      "weekday": "Segunda",
+      "title": "Primeiro dia",
+      "subtitle": "Bem-vindo à Logicompany",
+      "opening": [
+        {
+          "speaker": "Narrador",
+          "text": "Segunda-feira, 08:00. Seu primeiro dia como estagiário(a) na Logicompany começa agora."
+        }
+      ],
+      "lunch": {
+        "speaker": "Malu",
+        "text": "Hora do almoço! Vá comer alguma coisa. A tarde ainda tem três pedidos esperando."
+      },
+      "closing": [
+        {
+          "speaker": "Sérgio W",
+          "text": "Primeiro dia concluído! Você mandou bem em todos os pedidos. Descanse: amanhã os desafios ficam maiores."
+        }
+      ]
+    },
+    "2": {
+      "weekday": "Terça",
+      "title": "Mais decisões e listas",
+      "subtitle": "Segundo dia",
+      "opening": [
+        {
+          "speaker": "Sérgio W",
+          "text": "Bom dia! Hoje é o seu segundo dia. O que achou do primeiro?"
+        },
+        {
+          "speaker": "Sérgio W",
+          "text": "Hoje os pedidos ficam um pouco mais complexos: vamos trabalhar com listas e com mais formas de tomar decisões."
+        }
+      ],
+      "question": {
+        "text": "Como foi o primeiro dia?",
+        "options": ["Tranquilo", "Desafiador", "Difícil"]
+      },
+      "lunch": {
+        "speaker": "Malu",
+        "text": "Hora do almoço! A manhã foi puxada, hein? Descanse um pouco."
+      },
+      "closing": [
+        {
+          "speaker": "Sérgio W",
+          "text": "Segundo dia concluído. Amanhã a coisa muda de figura: alguns clientes ligaram reclamando de defeitos."
+        }
+      ]
+    },
+    "3": {
+      "weekday": "Quarta",
+      "title": "Caça ao bug",
+      "subtitle": "Terceiro dia",
+      "opening": [
+        {
+          "speaker": "Sérgio W",
+          "text": "Bom dia! Como foi o dia de ontem?"
+        },
+        {
+          "speaker": "Sérgio W",
+          "text": "Hoje o telefone não parou: alguns códigos que entregamos têm defeitos. Sua missão é caçar os bugs."
+        },
+        {
+          "speaker": "Malu",
+          "text": "Uma dica: leia o código linha por linha, na ordem em que o computador executa."
+        }
+      ],
+      "question": {
+        "text": "Como foi o segundo dia?",
+        "options": ["Tranquilo", "Desafiador", "Difícil"]
+      },
+      "lunch": {
+        "speaker": "Malu",
+        "text": "Hora do almoço! Depois dele, ainda tem mais três bugs para caçar."
+      },
+      "closing": [
+        {
+          "speaker": "Sérgio W",
+          "text": "Todos os bugs corrigidos! Você já começa a pensar como quem testa e protege sistemas."
+        }
+      ],
+      "continuation": "Continua... Em breve: Dia 4 · Segurança"
+    }
+  },
+  "levels": {
+    "cadastro": {
+      "title": "Cadastro do estagiário",
+      "summary": "A Malu, do RH da Logicompany, precisa registrar o seu cargo no sistema.",
+      "client": {
+        "empresa": "Logicompany",
+        "setor": "Recursos Humanos",
+        "contato": "Malu",
+        "cargo": "RH"
+      },
+      "email": {
+        "assunto": "Seu cadastro no sistema da Logicompany",
+        "notaGerente": "Olá! Agora você faz parte do time de desenvolvimento. Para iniciar, você prestará serviços simples de programação para empresas parceiras: cada cliente manda um pedido, você escreve o código e a gente entrega. Antes dos clientes, a Malu, do RH, tem um primeiro serviço para você. Mãos à obra",
+        "paragrafos": [
+          "Oi! Aqui é a Malu, do RH da Logicompany. Seja muito bem-vindo(a) ao time!",
+          "Antes de você começar a atender os clientes, preciso cadastrar o seu cargo no nosso sistema e conferir se deu tudo certo na tela. Pode me ajudar com isso? É rapidinho e é um ótimo jeito de dar os primeiros passos em programação."
+        ],
+        "pedidos": [
+          "Guardar o seu cargo numa variável",
+          "Mostrar o cargo na tela"
+        ],
+        "assinatura": "Malu · RH · Logicompany"
+      },
+      "thanks": "Cadastro feito! Seu crachá já está sendo impresso. Boa sorte nos serviços!",
+      "learning": "Uma variável guarda um valor (cargo = \"Estagiário\") e o print() mostra esse valor na tela.",
+      "lineHints": [
+        "Guarde o seu cargo numa variável: uma peça azul (o nome da variável), o sinal de = e uma peça amarela com o cargo entre aspas.",
+        "Mostre o cargo na tela: abra o print(, coloque a variável cargo (a peça azul, sem aspas) e feche com )."
+      ]
+    },
+    "totem": {
+      "title": "Boas-vindas no totem",
+      "summary": "O totem de pedidos do Café Aurora está sem mensagem de boas-vindas.",
+      "client": {
+        "empresa": "Café Aurora",
+        "setor": "Cafeteria",
+        "contato": "Bia",
+        "cargo": "Proprietária"
+      },
+      "email": {
+        "assunto": "Pedido: mensagem de boas-vindas no totem",
+        "notaGerente": "Primeiro cliente de verdade! O pedido é simples: guardar duas informações e juntar tudo numa mensagem.",
+        "paragrafos": [
+          "Oi! Aqui é a Bia, do Café Aurora. Abrimos nossa segunda unidade esta semana e o totem de pedidos ainda está mudo.",
+          "A ideia é que, quando o cliente chegar, a tela mostre uma mensagem de boas-vindas com o nome da loja."
+        ],
+        "pedidos": [
+          "Guardar o nome da loja numa variável",
+          "Guardar a saudação em outra variável",
+          "Mostrar a saudação junto com o nome da loja na tela"
+        ],
+        "assinatura": "Bia · Café Aurora"
+      },
+      "thanks": "Ficou lindo! O totem já está recebendo os clientes. Obrigada!",
+      "learning": "Variáveis guardam informações (nome = valor) e print() mostra algo na tela. O + junta textos.",
+      "lineHints": [
+        "Guarde o nome da loja numa variável: uma peça azul (o nome da variável), o sinal de = e uma peça amarela com o nome entre aspas.",
+        "Faça o mesmo com a saudação: variável, =, e a frase entre aspas (repare que ela termina com um espaço, para não colar no nome da loja).",
+        "Mostre a mensagem completa: abra o print(, junte as duas variáveis com + (a saudação vem primeiro) e feche com )."
+      ]
+    },
+    "ponto": {
+      "title": "Ponto dos motoristas",
+      "summary": "A Veloz Logística quer um aviso para quem chega no horário ao galpão.",
+      "client": {
+        "empresa": "Veloz Logística",
+        "setor": "Logística",
+        "contato": "Caio",
+        "cargo": "Coordenador de frota"
+      },
+      "email": {
+        "assunto": "Pedido: aviso de chegada no ponto eletrônico",
+        "notaGerente": "Cliente novo, do ramo de logística. O pedido é simples: é só comparar a hora de chegada com o limite.",
+        "paragrafos": [
+          "Fala! Aqui é o Caio, da Veloz Logística.",
+          "Nossos caminhões saem do galpão às 9h30, e quem chega depois das 9h atrasa o carregamento. Precisamos que o ponto eletrônico dos motoristas avise quando alguém chegar dentro do horário."
+        ],
+        "pedidos": [
+          "Guardar a hora de chegada em uma variável",
+          "Verificar se a hora é menor ou igual a 9",
+          "Se for, mostrar \"Chegou no horário\""
+        ],
+        "assinatura": "Caio · Veloz Logística"
+      },
+      "thanks": "Perfeito! Agora o carregamento sai no horário. Valeu!",
+      "learning": "O if executa o bloco recuado só quando a condição é verdadeira. <= significa \"menor ou igual\".",
+      "lineHints": [
+        "Guarde a hora de chegada do motorista numa variável: variável, = e o número 9.",
+        "Pergunte se a hora é menor ou igual ao limite: if (roxa), a variável, o operador <=, o número 9 e os dois-pontos no final.",
+        "Esta linha só roda se o if for verdadeiro, por isso fica recuada. Use print( com a frase certa entre aspas e feche o parêntese."
+      ]
+    },
+    "estoque": {
+      "title": "Estoque da mercearia",
+      "summary": "A Mercearia Estrela quer saber, no fim do dia, se vende ou se repõe.",
+      "client": {
+        "empresa": "Mercearia Estrela",
+        "setor": "Comércio de bairro",
+        "contato": "Dona Lúcia",
+        "cargo": "Proprietária"
+      },
+      "email": {
+        "assunto": "Pedido: aviso de estoque",
+        "notaGerente": "A Dona Lúcia é cliente antiga e gosta de tudo bem explicadinho. Desta vez o código precisa escolher entre dois caminhos.",
+        "paragrafos": [
+          "Bom dia, meu bem! Aqui é a Lúcia, da Mercearia Estrela.",
+          "No fim do dia eu nunca sei se ainda tem produto na prateleira ou se preciso repor. Queria que o sistema olhasse o estoque e me dissesse o que fazer: vender, se tiver, ou repor, se acabou."
+        ],
+        "pedidos": [
+          "Guardar a quantidade em estoque (hoje está zerado)",
+          "Se o estoque for maior que zero, mandar vender",
+          "Senão, mandar repor"
+        ],
+        "assinatura": "Lúcia · Mercearia Estrela"
+      },
+      "thanks": "Que maravilha, meu bem! Agora sei na hora quando repor. Obrigada!",
+      "learning": "O else define o que fazer quando o if é falso: o programa escolhe entre dois caminhos.",
+      "lineHints": [
+        "Guarde a quantidade em estoque numa variável. Hoje o estoque está zerado.",
+        "Pergunte se o estoque é maior que zero: if, a variável, o operador >, o número 0 e os dois-pontos.",
+        "Este é o caminho do \"sim\" (tem produto), por isso fica recuado: mostre a frase de vender.",
+        "E se a condição for falsa? Use else seguido de dois-pontos. Ele fica alinhado com o if (sem recuo).",
+        "Este é o caminho do \"não\" (acabou o produto): mostre a frase de repor."
+      ]
+    },
+    "orcamento": {
+      "title": "Controle de orçamento",
+      "summary": "A Saldo Certo quer um alerta quando as compras de um cliente passam do orçamento.",
+      "client": {
+        "empresa": "Saldo Certo Contabilidade",
+        "setor": "Contabilidade",
+        "contato": "Victoria",
+        "cargo": "Contadora"
+      },
+      "email": {
+        "assunto": "Pedido: alerta de orçamento estourado",
+        "notaGerente": "Contabilidade! Aqui o código faz uma conta de multiplicação e compara o resultado com um limite.",
+        "paragrafos": [
+          "Olá! Aqui é a Victoria, do escritório Saldo Certo Contabilidade.",
+          "Um dos nossos clientes tem um orçamento de 2000 por mês para material de escritório. Todo mês eu confiro na mão se ele passou do limite, e isso toma um tempão.",
+          "Neste mês ele comprou 5 itens de 450 cada. Preciso que o sistema calcule o gasto total e me avise se o orçamento estourou."
+        ],
+        "pedidos": [
+          "Guardar o preço de cada item e a quantidade comprada",
+          "Calcular o gasto total (preço × quantidade)",
+          "Se o gasto passar de 2000, mostrar \"Orçamento estourado\""
+        ],
+        "assinatura": "Victoria · Saldo Certo Contabilidade"
+      },
+      "thanks": "Perfeito! Agora recebo o alerta na hora, sem conferir nada na mão. Obrigada!",
+      "learning": "O operador * multiplica valores (preço * quantidade). O resultado vai para uma variável e o if compara esse total com um limite.",
+      "lineHints": [
+        "Guarde o preço de cada item numa variável: variável, = e o número 450.",
+        "Guarde a quantidade de itens comprados em outra variável.",
+        "O gasto total é preço vezes quantidade. Use o operador de multiplicação (*).",
+        "Pergunte se o gasto passou do orçamento: if, a variável gasto, o operador >, o limite 2000 e os dois-pontos.",
+        "Só roda se o gasto passou do limite (por isso fica recuado): mostre o alerta."
+      ]
+    },
+    "acesso": {
+      "title": "Porta do servidor",
+      "summary": "A Nuvem Segura só quer liberar a sala de servidores para quem pode.",
+      "client": {
+        "empresa": "Nuvem Segura",
+        "setor": "Hospedagem de sites",
+        "contato": "Rui",
+        "cargo": "Analista de TI"
+      },
+      "email": {
+        "assunto": "Pedido: controle de acesso à sala de servidores",
+        "notaGerente": "Segurança! Aqui há duas condições ao mesmo tempo. Atenção ao and.",
+        "paragrafos": [
+          "E aí! Aqui é o Rui, da Nuvem Segura, empresa de hospedagem de sites.",
+          "Na nossa sala de servidores só pode entrar quem tem nível de acesso 2 ou mais e o crachá ativo. Se uma das duas coisas falhar, a porta não abre."
+        ],
+        "pedidos": [
+          "Guardar o nível de acesso (3) e o estado do crachá (ativo)",
+          "Verificar as duas condições juntas",
+          "Se as duas forem verdadeiras, mostrar \"Acesso liberado\""
+        ],
+        "assinatura": "Rui · Nuvem Segura"
+      },
+      "thanks": "Porta protegida! A sala de servidores está bem mais segura. Obrigado!",
+      "learning": "O and exige que as DUAS condições sejam verdadeiras ao mesmo tempo. Operadores lógicos combinam condições.",
+      "lineHints": [
+        "Guarde o nível de acesso da pessoa: variável, = e o número 3.",
+        "Guarde se o crachá está ativo. True significa verdadeiro (e False, falso).",
+        "Duas condições juntas: nível maior ou igual a 2 E crachá ativo. O and liga as duas. Termine com dois-pontos.",
+        "Só roda se as duas condições forem verdadeiras: a porta abre."
+      ]
+    },
+    "relatorio": {
+      "title": "Relatório da semana",
+      "summary": "Pedido interno do gerente: somar os atendimentos da equipe em 3 dias.",
+      "client": {
+        "empresa": "Logicompany",
+        "setor": "Pedido interno",
+        "contato": "Sérgio W",
+        "cargo": "Gerente"
+      },
+      "email": {
+        "assunto": "Pedido interno: relatório da semana",
+        "paragrafos": [
+          "Estagiário(a), foi uma ótima semana na Logicompany! Antes de fechar a sexta, preciso do relatório de atendimentos da equipe.",
+          "Fizemos 10 atendimentos por dia durante 3 dias. Em vez de somar na mão, quero que o código repita a soma para cada dia e mostre o total no final."
+        ],
+        "pedidos": [
+          "Começar o total em zero",
+          "Repetir 3 vezes (uma por dia): somar 10 ao total",
+          "Mostrar o total quando a repetição acabar"
+        ],
+        "assinatura": "Sérgio W · Gerente da Logicompany"
+      },
+      "thanks": "Relatório entregue! Parabéns, você concluiu todos os serviços da semana.",
+      "learning": "O for repete um bloco várias vezes. Aqui, total acumula +10 a cada volta: 0 → 10 → 20 → 30.",
+      "lineHints": [
+        "Comece o total em zero: variável, = e o número 0.",
+        "Repita para cada dia, 3 vezes: for, a variável dia, in, range( com o número 3, o parêntese e os dois-pontos.",
+        "A cada volta, some 10 ao total: total recebe total + 10. Fica recuada, pois faz parte da repetição.",
+        "Fora do for (sem recuo): mostre o total final, depois que a repetição acabar."
+      ]
+    },
+    "time-novo": {
+      "title": "Time novo",
+      "summary": "A Malu precisa contar quantas pessoas tem a equipe nova.",
+      "client": {
+        "empresa": "Logicompany",
+        "setor": "Recursos Humanos",
+        "contato": "Malu",
+        "cargo": "RH"
+      },
+      "email": {
+        "assunto": "Crachás do time novo",
+        "notaGerente": "Hoje entram as listas: uma variável pode guardar vários valores de uma vez. E o len() conta quantos itens a lista tem.",
+        "paragrafos": [
+          "Bom dia! Aqui é a Malu, do RH da Logicompany.",
+          "Três pessoas novas entram no time hoje e preciso saber quantas pessoas a equipe tem para pedir os crachás. Os nomes são Ana, Bia e Caio.",
+          "Dá para o sistema contar quantos nomes tem na lista?"
+        ],
+        "pedidos": [
+          "Guardar os nomes numa lista",
+          "Contar quantos nomes a lista tem",
+          "Mostrar o total na tela"
+        ],
+        "assinatura": "Malu · RH · Logicompany"
+      },
+      "thanks": "Perfeito! Já posso pedir os três crachás. Obrigada!",
+      "learning": "Uma lista guarda vários valores numa só variável, entre colchetes e separados por vírgula. O len() devolve quantos itens ela tem.",
+      "lineHints": [
+        "Guarde os nomes numa lista: a variável, o =, o colchete aberto, os três nomes separados por vírgula e o colchete fechado.",
+        "O len() conta os itens da lista. Coloque len( dentro de print( com a variável da lista e feche os dois parênteses."
+      ]
+    },
+    "faixas": {
+      "title": "Faixas de atraso",
+      "summary": "O Caio quer classificar o atraso dos motoristas em faixas.",
+      "client": {
+        "empresa": "Veloz Logística",
+        "setor": "Logística",
+        "contato": "Caio",
+        "cargo": "Coordenador de frota"
+      },
+      "email": {
+        "assunto": "Pedido: faixas de atraso no ponto",
+        "notaGerente": "Agora com mais de duas opções: o elif testa uma nova condição quando a anterior falha.",
+        "paragrafos": [
+          "Fala! Caio aqui, da Veloz Logística.",
+          "Só avisar \"chegou no horário\" não está bastando. Quero faixas: menos de 10 minutos de atraso é pontual, menos de 30 é atraso leve.",
+          "Um motorista chegou 20 minutos atrasado. Em qual faixa ele cai?"
+        ],
+        "pedidos": [
+          "Guardar os minutos de atraso (20)",
+          "Se for menos de 10, mostrar \"Pontual\"",
+          "Senão, se for menos de 30, mostrar \"Atraso leve\""
+        ],
+        "assinatura": "Caio · Veloz Logística"
+      },
+      "thanks": "Agora consigo separar os pontuais dos atrasados. Valeu!",
+      "learning": "O elif testa uma nova condição quando a anterior foi falsa. Só um dos caminhos roda: o primeiro cuja condição for verdadeira.",
+      "lineHints": [
+        "Guarde os minutos de atraso do motorista numa variável.",
+        "Primeira faixa: if, a variável, o operador <, o número 10 e os dois-pontos.",
+        "Só roda se o atraso for menor que 10 (por isso fica recuada).",
+        "Segunda faixa: elif significa \"senão, se\". Tem a mesma estrutura do if, com o número 30, e fica alinhado com ele (sem recuo).",
+        "Roda quando a primeira condição falhou e esta é verdadeira."
+      ]
+    },
+    "promocao": {
+      "title": "Promoção do café",
+      "summary": "A Bia quer anunciar café em dobro nas terças e quartas.",
+      "client": {
+        "empresa": "Café Aurora",
+        "setor": "Cafeteria",
+        "contato": "Bia",
+        "cargo": "Proprietária"
+      },
+      "email": {
+        "assunto": "Pedido: promoção de terça e quarta",
+        "notaGerente": "Com o or, basta UMA das condições ser verdadeira. É o contrário do and, que exige as duas.",
+        "paragrafos": [
+          "Oi de novo! Aqui é a Bia, do Café Aurora.",
+          "Vamos fazer \"café em dobro\" nas terças e quartas. Hoje é terça.",
+          "Dá para o totem checar se o dia é terça ou quarta e mostrar a promoção?"
+        ],
+        "pedidos": [
+          "Guardar o dia da semana",
+          "Verificar se o dia é terça ou quarta",
+          "Se for, mostrar \"Café em dobro\""
+        ],
+        "assinatura": "Bia · Café Aurora"
+      },
+      "thanks": "A promoção já está rodando. Obrigada!",
+      "learning": "O or é verdadeiro quando pelo menos uma das condições é verdadeira. Para comparar a mesma variável com dois valores, repita a variável nas duas comparações.",
+      "lineHints": [
+        "Guarde o dia da semana: variável, = e o texto entre aspas.",
+        "Duas comparações ligadas por or: dia == \"terca\" or dia == \"quarta\". Cada comparação usa a variável de novo.",
+        "Mostre a promoção (recuada: só roda se a condição for verdadeira)."
+      ]
+    },
+    "compras": {
+      "title": "Lista de compras",
+      "summary": "A Mercearia Estrela quer saber que itens faltam na despensa.",
+      "client": {
+        "empresa": "Mercearia Estrela",
+        "setor": "Comércio de bairro",
+        "contato": "Dona Lúcia",
+        "cargo": "Proprietária"
+      },
+      "email": {
+        "assunto": "Pedido: o que falta comprar?",
+        "notaGerente": "O operador not in verifica se um item NÃO está dentro de uma lista.",
+        "paragrafos": [
+          "Boa tarde, meu bem! Aqui é a Lúcia, da Mercearia Estrela.",
+          "Tenho uma lista do que há na despensa: leite e arroz. Queria que o sistema me avisasse quando um item não está nela, como o ovo.",
+          "Consegue?"
+        ],
+        "pedidos": [
+          "Guardar a lista da despensa",
+          "Verificar se \"ovo\" não está na lista",
+          "Se não estiver, mostrar \"Comprar ovo\""
+        ],
+        "assinatura": "Lúcia · Mercearia Estrela"
+      },
+      "thanks": "Já sei o que falta na despensa. Muito obrigada!",
+      "learning": "O operador in verifica se um valor está numa lista, e not in verifica se não está. O resultado é verdadeiro ou falso, ideal para usar no if.",
+      "lineHints": [
+        "Guarde a lista da despensa: variável, =, colchete aberto, os dois itens separados por vírgula e colchete fechado.",
+        "O not in pergunta se o item NÃO está na lista: if, \"ovo\", not, in, a variável da lista e os dois-pontos.",
+        "Só roda se o ovo não estiver na lista (recuada)."
+      ]
+    },
+    "gastos": {
+      "title": "Soma dos gastos",
+      "summary": "A Saldo Certo quer somar os gastos de um cliente.",
+      "client": {
+        "empresa": "Saldo Certo Contabilidade",
+        "setor": "Contabilidade",
+        "contato": "Victoria",
+        "cargo": "Contadora"
+      },
+      "email": {
+        "assunto": "Pedido: soma dos gastos do mês",
+        "notaGerente": "O for também percorre listas: ele pega um item de cada vez.",
+        "paragrafos": [
+          "Olá, é a Victoria de novo!",
+          "Um cliente teve três gastos neste mês: 120, 80 e 50. Preciso somar tudo para fechar o balanço.",
+          "Em vez de somar na mão, queria que o sistema percorresse a lista de gastos e acumulasse o total."
+        ],
+        "pedidos": [
+          "Guardar a lista de gastos",
+          "Começar o total em zero",
+          "Percorrer a lista somando cada gasto",
+          "Mostrar o total"
+        ],
+        "assinatura": "Victoria · Saldo Certo Contabilidade"
+      },
+      "thanks": "Exatamente o total que eu precisava. Obrigada!",
+      "learning": "O for percorre uma lista item por item: a variável do for (g) assume o valor de cada item a cada volta.",
+      "lineHints": [
+        "Guarde os três gastos numa lista: variável, =, colchete aberto, os valores separados por vírgula e colchete fechado.",
+        "Comece o total em zero.",
+        "Percorra a lista: for, uma variável para cada item (g), in, a lista e os dois-pontos.",
+        "A cada volta, some o item atual (g) ao total. Fica recuada, pois faz parte da repetição.",
+        "Fora do for (sem recuo): mostre o total."
+      ]
+    },
+    "aprovados": {
+      "title": "Aprovados na prova",
+      "summary": "Pedido interno: contar quantos da equipe passaram na prova.",
+      "client": {
+        "empresa": "Logicompany",
+        "setor": "Pedido interno",
+        "contato": "Sérgio W",
+        "cargo": "Gerente"
+      },
+      "email": {
+        "assunto": "Pedido interno: quantos foram aprovados?",
+        "paragrafos": [
+          "Estagiário(a), antes de fechar o dia, preciso de uma conta.",
+          "A equipe fez uma prova de segurança e tirou as notas 7, 4, 9 e 5. Quem tirou 6 ou mais foi aprovado.",
+          "Quero saber quantos foram aprovados."
+        ],
+        "pedidos": [
+          "Guardar a lista de notas",
+          "Começar a contagem de aprovados em zero",
+          "Percorrer as notas e contar as que são 6 ou mais",
+          "Mostrar o total de aprovados"
+        ],
+        "assinatura": "Sérgio W · Gerente da Logicompany"
+      },
+      "thanks": "Dois aprovados, exatamente o que eu esperava. Bom trabalho hoje!",
+      "learning": "Um if dentro de um for filtra os itens da lista: só os que passam na condição entram na contagem.",
+      "lineHints": [
+        "Guarde as quatro notas numa lista, separadas por vírgula.",
+        "Comece a contagem de aprovados em zero.",
+        "Percorra a lista de notas: for, n, in, a lista e os dois-pontos.",
+        "Dentro do for (recuada): só interessa quem tirou 6 ou mais. if, n, >=, 6 e os dois-pontos.",
+        "Dentro do if (mais recuada ainda): some 1 aos aprovados.",
+        "Fora do for (sem recuo): mostre quantos foram aprovados."
+      ]
+    },
+    "bug-totem": {
+      "title": "Mensagem trocada no totem",
+      "summary": "O totem do Café Aurora mostra a mensagem com as partes invertidas.",
+      "client": {
+        "empresa": "Café Aurora",
+        "setor": "Cafeteria",
+        "contato": "Bia",
+        "cargo": "Proprietária"
+      },
+      "email": {
+        "assunto": "Socorro: o totem mostra a mensagem errada",
+        "notaGerente": "Dia de caça ao bug! Leia o pedido, compare o que aparece com o que deveria aparecer, clique na linha com defeito e depois conserte montando a linha certa.",
+        "paragrafos": [
+          "Oi! Aqui é a Bia, do Café Aurora.",
+          "O totem que vocês programaram está mostrando a mensagem embaralhada: o nome da loja aparece antes da saudação.",
+          "Dá uma olhada no código?"
+        ],
+        "assinatura": "Bia · Café Aurora"
+      },
+      "thanks": "Agora sim: bem-vindo ao Café Aurora! Obrigada pela rapidez.",
+      "learning": "Bug de ordem: o resultado muda quando a ordem dos valores muda. Ler o código linha por linha, na ordem em que o computador executa, ajuda a achar o problema.",
+      "searchHint": "Compare a tela com o esperado: a mensagem saiu com as partes invertidas. Qual linha monta a mensagem?",
+      "lineHints": [
+        "",
+        "",
+        "As duas partes estão na ordem errada. Monte a linha com a saudação primeiro e o nome da loja depois."
+      ]
+    },
+    "bug-ponto": {
+      "title": "Atrasado que parece pontual",
+      "summary": "O ponto da Veloz Logística disse que um motorista atrasado chegou no horário.",
+      "client": {
+        "empresa": "Veloz Logística",
+        "setor": "Logística",
+        "contato": "Caio",
+        "cargo": "Coordenador de frota"
+      },
+      "email": {
+        "assunto": "Socorro: o ponto está dizendo besteira",
+        "notaGerente": "Alguns bugs não travam o programa: ele roda, mas dá a resposta errada. Teste mentalmente com o valor do pedido.",
+        "paragrafos": [
+          "Fala! Aqui é o Caio, da Veloz Logística.",
+          "O ponto eletrônico disse que um motorista chegou no horário, mas ele chegou às 11h! O limite é 9h.",
+          "Pode revisar o código?"
+        ],
+        "assinatura": "Caio · Veloz Logística"
+      },
+      "thanks": "Agora o sistema não deixa ninguém atrasado passar batido. Valeu!",
+      "learning": "Bug de comparação: um operador trocado (>= no lugar de <=) inverte o resultado. Teste o código com valores para os quais você já sabe a resposta.",
+      "searchHint": "O motorista chegou às 11h, mas o sistema disse que foi no horário. Qual linha decide isso?",
+      "lineHints": [
+        "",
+        "Só chega no horário quem chega até as 9h. Escolha o operador que representa \"menor ou igual\".",
+        "",
+        "",
+        ""
+      ]
+    },
+    "bug-estoque": {
+      "title": "Variável com nome errado",
+      "summary": "O sistema de estoque da Mercearia Estrela parou com uma mensagem de erro.",
+      "client": {
+        "empresa": "Mercearia Estrela",
+        "setor": "Comércio de bairro",
+        "contato": "Dona Lúcia",
+        "cargo": "Proprietária"
+      },
+      "email": {
+        "assunto": "Socorro: apareceu um erro no estoque",
+        "notaGerente": "Esse tipo de bug é fácil de reconhecer: o Python avisa o nome do erro. Leia a mensagem com atenção, ela entrega pistas.",
+        "paragrafos": [
+          "Boa tarde, meu bem! Aqui é a Lúcia.",
+          "O sistema do estoque parou de funcionar e apareceu uma mensagem em inglês, algo sobre um nome que não foi definido.",
+          "Será que vocês conseguem consertar?"
+        ],
+        "assinatura": "Lúcia · Mercearia Estrela"
+      },
+      "thanks": "Voltou a funcionar! Que alívio, meu bem. Obrigada!",
+      "learning": "NameError: usar uma variável que nunca foi criada (geralmente por erro de digitação) faz o programa parar. O nome precisa ser idêntico ao de quando a variável foi criada.",
+      "searchHint": "O erro fala de um nome que não existe. Qual linha usa uma variável escrita diferente da que foi criada?",
+      "lineHints": [
+        "",
+        "O nome da variável está escrito diferente de onde ela foi criada. Use a peça com o nome exato.",
+        "",
+        "",
+        ""
+      ]
+    },
+    "bug-orcamento": {
+      "title": "Conta que não fecha",
+      "summary": "O alerta de orçamento da Saldo Certo não aparece, mesmo com o limite estourado.",
+      "client": {
+        "empresa": "Saldo Certo Contabilidade",
+        "setor": "Contabilidade",
+        "contato": "Victoria",
+        "cargo": "Contadora"
+      },
+      "email": {
+        "assunto": "Socorro: o alerta de orçamento sumiu",
+        "notaGerente": "O bug mais traiçoeiro é o silencioso: nenhum erro, nenhuma mensagem, só um resultado que não aparece.",
+        "paragrafos": [
+          "Olá, é a Victoria!",
+          "O cliente comprou 5 itens de 450 e o orçamento é de 2000, então o alerta de \"Orçamento estourado\" deveria aparecer. Mas a tela ficou em branco.",
+          "Consegue achar o problema?"
+        ],
+        "assinatura": "Victoria · Saldo Certo Contabilidade"
+      },
+      "thanks": "O alerta voltou a aparecer. Você salvou meu fechamento!",
+      "learning": "Bug de cálculo: o operador errado (+ no lugar de *) gera um valor errado, e a condição seguinte falha em silêncio. Nem todo bug mostra erro.",
+      "searchHint": "Nada apareceu na tela. Procure a linha que calcula o gasto total.",
+      "lineHints": [
+        "",
+        "",
+        "O gasto total é preço vezes quantidade, e não preço mais quantidade.",
+        "",
+        ""
+      ]
+    },
+    "bug-acesso": {
+      "title": "Porta que abre demais",
+      "summary": "Alguém sem permissão conseguiu entrar na sala de servidores da Nuvem Segura.",
+      "client": {
+        "empresa": "Nuvem Segura",
+        "setor": "Hospedagem de sites",
+        "contato": "Rui",
+        "cargo": "Analista de TI"
+      },
+      "email": {
+        "assunto": "Urgente: porta liberada para quem não podia",
+        "notaGerente": "Esse bug é um problema de segurança. Em sistemas de acesso, uma condição errada pode liberar a pessoa errada.",
+        "paragrafos": [
+          "E aí! Aqui é o Rui, da Nuvem Segura.",
+          "Uma pessoa com nível de acesso 1 conseguiu abrir a sala de servidores. O mínimo é nível 2, e o crachá precisa estar ativo.",
+          "Preciso que o código seja corrigido hoje."
+        ],
+        "assinatura": "Rui · Nuvem Segura"
+      },
+      "thanks": "Porta trancada para quem não pode. Obrigado, você é rápido!",
+      "learning": "Bug lógico: o or abre a porta se UMA das condições for verdadeira, enquanto o and exige as duas. Escolher o conector errado muda quem passa.",
+      "searchHint": "Alguém com nível 1 entrou. Qual linha decide quem pode entrar?",
+      "lineHints": [
+        "",
+        "",
+        "A porta só deve abrir se o nível for suficiente E o crachá estiver ativo. Troque o conector entre as duas condições.",
+        "",
+        "",
+        ""
+      ]
+    },
+    "bug-relatorio": {
+      "title": "Programa que nem roda",
+      "summary": "Pedido interno: o relatório da semana parou de funcionar.",
+      "client": {
+        "empresa": "Logicompany",
+        "setor": "Pedido interno",
+        "contato": "Sérgio W",
+        "cargo": "Gerente"
+      },
+      "email": {
+        "assunto": "Pedido interno: o relatório não roda",
+        "paragrafos": [
+          "Estagiário(a), o relatório da equipe parou de funcionar logo ao iniciar.",
+          "Aparece uma mensagem de erro de sintaxe e nada mais. Esse é o último bug do dia, e talvez o mais simples de achar.",
+          "Se resolver, você mostrou que sabe caçar bugs de verdade."
+        ],
+        "assinatura": "Sérgio W · Gerente da Logicompany"
+      },
+      "thanks": "Relatório de volta ao ar. Você tem jeito para isso!",
+      "learning": "Erro de sintaxe: o Python nem consegue começar a executar. Linhas que abrem um bloco (for, if, else, def) precisam terminar com dois-pontos.",
+      "searchHint": "O programa nem chega a rodar. Procure a linha que abre um bloco.",
+      "lineHints": [
+        "",
+        "Toda linha que abre um bloco (for, if, while) termina com dois-pontos. Falta a peça do final.",
+        "",
+        ""
+      ]
+    },
+    "hard-reposicao": {
+      "title": "Reposição inteligente",
+      "summary": "A Mercearia Estrela quer saber em quantos dias o leite vai acabar.",
+      "client": {
+        "empresa": "Mercearia Estrela",
+        "setor": "Comércio de bairro",
+        "contato": "Dona Lúcia",
+        "cargo": "Proprietária"
+      },
+      "email": {
+        "assunto": "Desafio: em quantos dias o estoque acaba?",
+        "hora": "Qui, 10:15",
+        "notaGerente": "Bem-vindo(a) ao nível hard! Os pedidos agora são mais complexos e têm cronômetro. Respire fundo: dá para pausar, e estourar o tempo não é game over.",
+        "paragrafos": [
+          "Oi de novo, meu bem! Aqui é a Lúcia, da Mercearia Estrela.",
+          "Tenho 10 caixas de leite no estoque e vendo 3 por dia. Quero saber em quantos dias o leite vai acabar para fazer o pedido ao fornecedor antes disso.",
+          "Dá para o sistema repetir a conta dia após dia, até o estoque chegar a zero ou menos, contando os dias?"
+        ],
+        "pedidos": [
+          "Guardar o estoque inicial (10) e começar a contagem de dias em zero",
+          "Enquanto houver estoque, tirar 3 caixas e contar mais um dia",
+          "Mostrar quantos dias se passaram"
+        ],
+        "assinatura": "Lúcia · Mercearia Estrela"
+      },
+      "thanks": "Perfeito! Agora sei que preciso fazer o pedido antes do quarto dia. Obrigada!",
+      "learning": "O while repete um bloco enquanto a condição for verdadeira. Ao contrário do for, não sabemos de antemão quantas voltas serão: o estoque decide quando parar.",
+      "lineHints": [
+        "Guarde o estoque inicial de caixas numa variável: variável, = e o número 10.",
+        "Crie o contador de dias, começando em zero.",
+        "Repita enquanto houver estoque: while (roxa), a variável estoque, o operador >, o número 0 e os dois-pontos. O while volta a testar a condição a cada volta.",
+        "Dentro do while (recuada), tire 3 caixas: estoque recebe estoque - 3.",
+        "Ainda dentro do while (recuada), conte mais um dia: dias recebe dias + 1.",
+        "Fora do while (sem recuo), mostre quantos dias se passaram."
+      ]
+    },
+    "hard-premium": {
+      "title": "Entregas premium",
+      "summary": "A Veloz Logística quer contar quantas entregas do dia são premium.",
+      "client": {
+        "empresa": "Veloz Logística",
+        "setor": "Logística",
+        "contato": "Caio",
+        "cargo": "Coordenador de frota"
+      },
+      "email": {
+        "assunto": "Desafio: contagem de entregas premium",
+        "hora": "Qui, 15:40",
+        "notaGerente": "Mais um desafio: agora com um if dentro de um for. Pense em qual bloco fica dentro de qual.",
+        "paragrafos": [
+          "Fala de novo! Aqui é o Caio, da Veloz Logística.",
+          "Hoje saíram 7 entregas, numeradas de 1 a 7. A regra da casa: toda entrega com número múltiplo de 3 (a 3ª, a 6ª...) é premium e rende um bônus ao motorista.",
+          "Preciso que o sistema percorra as entregas e conte quantas são premium."
+        ],
+        "pedidos": [
+          "Começar o contador de entregas premium em zero",
+          "Percorrer as entregas de 1 a 7",
+          "A cada entrega com número múltiplo de 3, somar 1 ao contador",
+          "Mostrar o total de entregas premium"
+        ],
+        "assinatura": "Caio · Veloz Logística"
+      },
+      "thanks": "Contagem certinha! Os bônus dos motoristas saem sem erro hoje. Valeu!",
+      "learning": "Estruturas aninhadas: um if dentro de um for. O operador % (resto da divisão) identifica múltiplos: n % 3 == 0 é verdadeiro quando n é múltiplo de 3.",
+      "lineHints": [
+        "Comece o contador de entregas premium em zero.",
+        "Percorra as entregas de 1 a 7: for, a variável entrega, in, range( com 1, vírgula, 8 e o parêntese, e os dois-pontos. O range para antes do último número: range(1, 8) vai de 1 até 7.",
+        "Dentro do for (recuada): o operador % dá o resto da divisão. Se o resto da divisão por 3 é 0 (entrega % 3 == 0), a entrega é a 3ª, a 6ª... Atenção: == compara, = atribui.",
+        "Dentro do if (mais recuada ainda): some 1 ao contador premium.",
+        "Fora do for (sem recuo): mostre quantas entregas premium houve."
+      ]
+    },
+    "hard-desconto": {
+      "title": "Função de desconto",
+      "summary": "A Saldo Certo quer uma função que aplique desconto às mensalidades.",
+      "client": {
+        "empresa": "Saldo Certo Contabilidade",
+        "setor": "Contabilidade",
+        "contato": "Victoria",
+        "cargo": "Contadora"
+      },
+      "email": {
+        "assunto": "Desafio: função para aplicar desconto",
+        "hora": "Sex, 09:10",
+        "notaGerente": "Último desafio: funções! Uma função guarda um trecho de código com nome para ser usado quando precisar.",
+        "paragrafos": [
+          "Oi, é a Victoria de novo!",
+          "Os clientes do escritório ganham 20 de desconto na mensalidade quando pagam à vista. Em vez de repetir essa conta toda vez, quero uma função que aplique o desconto a qualquer valor.",
+          "Quero testar com uma mensalidade de 150: se o valor final ficar abaixo de 140, o sistema deve avisar que o desconto foi aplicado."
+        ],
+        "pedidos": [
+          "Criar uma função que recebe um valor e devolve o valor menos 20",
+          "Usar a função com o valor 150 e guardar o resultado",
+          "Se o resultado for menor que 140, mostrar \"Desconto aplicado\""
+        ],
+        "assinatura": "Victoria · Saldo Certo Contabilidade"
+      },
+      "thanks": "Agora é só chamar a função para qualquer mensalidade. Obrigada!",
+      "learning": "Uma função (def) guarda um trecho de código com nome para ser reutilizado. O return devolve o resultado, e a chamada com_desconto(150) o usa em qualquer lugar.",
+      "lineHints": [
+        "Defina a função: def (roxa), o nome da função com o parêntese aberto, o parâmetro valor, o parêntese fechado e os dois-pontos. O parâmetro é o valor que a função recebe.",
+        "Dentro da função (recuada), devolva o resultado com return: o valor menos 20.",
+        "Fora da função (sem recuo), use a função: total recebe o resultado de com_desconto(150), com o valor 150 dentro dos parênteses.",
+        "Pergunte se o total ficou abaixo de 140: if, total, o operador <, o número 140 e os dois-pontos.",
+        "Só roda se a condição for verdadeira (recuada): mostre a frase do desconto."
+      ]
+    }
+  }
+}

@@ -130,6 +130,69 @@ const diagram = computed(() => getSketchDiagram(props.concept));
           <path :d="MIRROR_SHAPES.flipArrow.headEnd" class="pen-stroke" />
         </g>
       </template>
+
+      <!-- Diagrama de Espelhamento Vertical de Matriz (Topo ⇄ Base) -->
+      <template v-else-if="diagram.kind === 'matrix_mirror'">
+        <rect
+          v-for="(cell, idx) in diagram.topCells"
+          :key="`top-${idx}`"
+          :x="cell.x"
+          :y="cell.y"
+          :width="diagram.cellSize"
+          :height="diagram.cellSize"
+          rx="3"
+          class="pen-stroke"
+          :class="cell.active ? 'highlighter-sector' : ''"
+        />
+        <line x1="28" y1="72" x2="148" y2="72" class="pen-stroke pen-dashed" />
+        <text x="164" y="77" class="pen-label">⇅</text>
+        <rect
+          v-for="(cell, idx) in diagram.bottomCells"
+          :key="`bot-${idx}`"
+          :x="cell.x"
+          :y="cell.y"
+          :width="diagram.cellSize"
+          :height="diagram.cellSize"
+          rx="3"
+          class="pen-stroke"
+          :class="cell.active ? 'highlighter-sector' : ''"
+        />
+        <path
+          d="M 76 28 C 118 32, 118 110, 76 116"
+          class="pen-stroke pen-thick"
+        />
+        <path d="M 83 110 L 74 116 L 83 121" class="pen-stroke" />
+      </template>
+
+      <!-- Diagrama de Coordenadas (Linha, Coluna) -->
+      <template v-else-if="diagram.kind === 'matrix_coords'">
+        <text x="93" y="15" text-anchor="middle" class="pen-label">C1</text>
+        <text x="137" y="15" text-anchor="middle" class="pen-label">C2</text>
+        <text x="58" y="48" text-anchor="end" class="pen-label">L1</text>
+        <text x="58" y="92" text-anchor="end" class="pen-label">L2</text>
+        <g v-for="cell in diagram.cells" :key="cell.label">
+          <rect
+            :x="cell.x"
+            :y="cell.y"
+            :width="diagram.cellSize"
+            :height="diagram.cellSize"
+            rx="4"
+            class="pen-stroke"
+            :class="cell.highlight ? 'highlighter-sector' : ''"
+          />
+          <text
+            :x="cell.x + diagram.cellSize / 2"
+            :y="cell.y + diagram.cellSize / 2 + 5"
+            text-anchor="middle"
+            class="pen-label"
+          >
+            {{ cell.label }}
+          </text>
+        </g>
+        <text x="186" y="54" text-anchor="middle" class="pen-label">
+          (L, C)
+        </text>
+      </template>
     </svg>
   </div>
 </template>
@@ -149,7 +212,7 @@ const diagram = computed(() => getSketchDiagram(props.concept));
 }
 
 .highlighter-sector {
-  fill: rgba(251, 146, 60, 0.34);
+  fill: rgba(30, 64, 175, 0.14);
 }
 
 .pen-stroke {
