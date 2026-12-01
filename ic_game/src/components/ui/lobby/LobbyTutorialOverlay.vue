@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, onUnmounted, ref, watch } from "vue";
+import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { characters } from "../../../data/characters";
 import { LOBBY_TUTORIAL_STEPS } from "../../../data/lobbyTutorialSteps";
@@ -14,8 +14,10 @@ const SPRITES = Object.freeze({
   neutral: assistantNeutral,
   explaining: assistantExplaining,
 });
+const SPOTLIGHT_PAD = 8;
 
 const stepIndex = ref(0);
+const targetRect = ref(null);
 
 const currentStep = computed(() => LOBBY_TUTORIAL_STEPS[stepIndex.value]);
 const isFirst = computed(() => stepIndex.value === 0);
@@ -31,10 +33,78 @@ const bubbleStyle = computed(() => ({
   "--char-color": characters.assistant?.color || "#2b6cb0",
 }));
 
+function measureTarget() {
+  const selector = currentStep.value?.targetSelector;
+  if (!selector) {
+    targetRect.value = null;
+    return;
+  }
+  const el = document.querySelector(selector);
+  if (!el) {
+    targetRect.value = null;
+    return;
+  }
+  const rect = el.getBoundingClientRect();
+  targetRect.value = {
+    top: Math.max(0, rect.top - SPOTLIGHT_PAD),
+    left: Math.max(0, rect.left - SPOTLIGHT_PAD),
+    right: Math.min(window.innerWidth, rect.right + SPOTLIGHT_PAD),
+    bottom: Math.min(window.innerHeight, rect.bottom + SPOTLIGHT_PAD),
+    width: rect.width + SPOTLIGHT_PAD * 2,
+    height: rect.height + SPOTLIGHT_PAD * 2,
+  };
+}
+
+const backdropStyle = computed(() => {
+  const r = targetRect.value;
+  if (!r) return {};
+  return {
+    clipPath: `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${r.left}px ${r.top}px, ${r.left}px ${r.bottom}px, ${r.right}px ${r.bottom}px, ${r.right}px ${r.top}px, ${r.left}px ${r.top}px)`,
+  };
+});
+
+const spotlightStyle = computed(() => {
+  const r = targetRect.value;
+  if (!r) return {};
+  return {
+    top: `${r.top}px`,
+    left: `${r.left}px`,
+    width: `${r.width}px`,
+    height: `${r.height}px`,
+  };
+});
+
+const stageStyle = computed(() => {
+  const r = targetRect.value;
+  const base = { ...bubbleStyle.value };
+  if (!r) {
+    return {
+      ...base,
+      top: "50%",
+      transform: "translate(-50%, -50%)",
+    };
+  }
+  const targetMidY = (r.top + r.bottom) / 2;
+  if (targetMidY < window.innerHeight / 2) {
+    return {
+      ...base,
+      top: `${r.bottom + 26}px`,
+      transform: "translate(-50%, 0)",
+    };
+  }
+  return {
+    ...base,
+    top: `${r.top - 18}px`,
+    transform: "translate(-50%, -100%)",
+  };
+});
+
 watch(
   currentStep,
-  (step) => {
+  async (step) => {
     emit("highlight-nav", Boolean(step?.highlightNav));
+    await nextTick();
+    requestAnimationFrame(measureTarget);
   },
   { immediate: true },
 );
@@ -70,27 +140,37 @@ function handleKeydown(event) {
 
 onMounted(() => {
   window.addEventListener("keydown", handleKeydown);
+  window.addEventListener("resize", measureTarget);
 });
 
 onUnmounted(() => {
   window.removeEventListener("keydown", handleKeydown);
+  window.removeEventListener("resize", measureTarget);
   emit("highlight-nav", false);
 });
 </script>
 
 <template>
   <div
-    class="lobby-tutorial-backdrop"
+    class="lobby-tutorial-root"
     role="dialog"
     aria-modal="true"
     :aria-label="$t('hub.tutorial.dialog_label')"
-    @click.self="nextStep"
   >
     <div
-      class="tutorial-stage"
-      :class="`is-pos-${currentStep.position}`"
-      :style="bubbleStyle"
-    >
+      class="lobby-tutorial-backdrop"
+      :style="backdropStyle"
+      @click="nextStep"
+    />
+
+    <div
+      v-if="targetRect"
+      class="spotlight-ring"
+      :style="spotlightStyle"
+      aria-hidden="true"
+    />
+
+    <div class="tutorial-stage" :style="stageStyle">
       <article class="notebook-paper tutorial-bubble">
         <div class="avatar-container">
           <Transition name="avatar-pop" mode="out-in">
@@ -151,38 +231,46 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
-.lobby-tutorial-backdrop {
+.lobby-tutorial-root {
   position: fixed;
   inset: 0;
   z-index: 20;
-  padding: 0 16px;
-  background: rgba(15, 23, 42, 0.44);
+  pointer-events: auto;
+}
+
+.lobby-tutorial-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.48);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
+  transition: clip-path 0.3s ease;
+}
+
+.spotlight-ring {
+  position: fixed;
+  z-index: 26;
+  border-radius: 16px;
+  pointer-events: none;
+  border: 2px solid rgba(56, 189, 248, 0.9);
+  box-shadow:
+    0 0 0 4px rgba(14, 165, 233, 0.25),
+    0 0 24px rgba(56, 189, 248, 0.45);
+  transition:
+    top 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    left 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    width 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.38s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .tutorial-stage {
-  position: absolute;
+  position: fixed;
+  z-index: 27;
   left: 50%;
   width: min(440px, calc(100% - 32px));
   transition:
     top 0.42s cubic-bezier(0.22, 1, 0.36, 1),
     transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.tutorial-stage.is-pos-top {
-  top: calc(env(safe-area-inset-top) + 178px);
-  transform: translate(-50%, 0);
-}
-
-.tutorial-stage.is-pos-center {
-  top: 50%;
-  transform: translate(-50%, -50%);
-}
-
-.tutorial-stage.is-pos-bottom {
-  top: calc(100% - 104px - env(safe-area-inset-bottom));
-  transform: translate(-50%, -100%);
 }
 
 /* Mesmo estilo de papel pautado das mensagens em StoryMode.vue */
@@ -375,10 +463,6 @@ onUnmounted(() => {
     width: 54px;
     height: 54px;
     margin-left: -28px;
-  }
-
-  .tutorial-stage.is-pos-top {
-    top: calc(env(safe-area-inset-top) + 162px);
   }
 }
 </style>

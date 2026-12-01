@@ -12,6 +12,7 @@ defineEmits(["update:modelValue"]);
 <template>
   <nav
     class="bottom-nav"
+    data-tutorial-target="bottom-nav"
     :class="{ 'is-tutorial-highlighted': tutorialHighlight }"
     :aria-label="$t('hub.nav_aria_label')"
   >
