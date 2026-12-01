@@ -979,7 +979,7 @@ export default class PatternRecognitionScene extends Phaser.Scene {
       );
     }
 
-    this.slotInfo = { x, y, size };
+    this.slotInfo = { x, y, size, tileSize: seqLayout.tileSize };
     this.updateSlotVisuals();
   }
 
@@ -1009,6 +1009,7 @@ export default class PatternRecognitionScene extends Phaser.Scene {
       const piece = this.options[this.slot.occupant];
       if (piece) {
         piece.setPosition(this.slotInfo.x, this.slotInfo.y);
+        piece.setScale(this.getSlotPieceScale(piece));
         this.setPiecePostItStyle(piece, true);
       }
     }
@@ -1060,6 +1061,7 @@ export default class PatternRecognitionScene extends Phaser.Scene {
     });
     piece.setData({
       optionIndex: index,
+      boxSize,
       home,
       tileShadow,
       tileBg,
@@ -1560,6 +1562,13 @@ export default class PatternRecognitionScene extends Phaser.Scene {
     AudioManager.play("swipe", { volume: 0.4 });
   }
 
+  getSlotPieceScale(piece) {
+    const boxSize = piece?.getData("boxSize");
+    const targetSize = this.slotInfo?.tileSize || this.slotInfo?.size;
+    if (!boxSize || !targetSize) return 1;
+    return targetSize / boxSize;
+  }
+
   dropIntoSlot(piece, { duration = MOVE_MS } = {}) {
     const displacedIndex = this.slot.place(piece.getData("optionIndex"));
 
@@ -1572,7 +1581,13 @@ export default class PatternRecognitionScene extends Phaser.Scene {
     }
 
     this.setPiecePostItStyle(piece, true);
-    this.moveTo(piece, this.slotInfo.x, this.slotInfo.y, duration);
+    this.moveTo(
+      piece,
+      this.slotInfo.x,
+      this.slotInfo.y,
+      duration,
+      this.getSlotPieceScale(piece),
+    );
     this.updateSlotVisuals();
     AudioManager.play("connect");
   }
@@ -1580,17 +1595,17 @@ export default class PatternRecognitionScene extends Phaser.Scene {
   sendHome(piece, duration = MOVE_MS) {
     this.setPiecePostItStyle(piece, false);
     const { x, y } = piece.getData("home");
-    this.moveTo(piece, x, y, duration);
+    this.moveTo(piece, x, y, duration, 1);
   }
 
-  moveTo(piece, x, y, duration = MOVE_MS) {
+  moveTo(piece, x, y, duration = MOVE_MS, scale = 1) {
     this.tweens.killTweensOf(piece);
     piece.setDepth(DEPTH_DRAGGING);
     this.tweens.add({
       targets: piece,
       x,
       y,
-      scale: 1,
+      scale,
       duration,
       ease: "Cubic.easeOut",
       onComplete: () => {
