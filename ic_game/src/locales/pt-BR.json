@@ -246,11 +246,21 @@
       "lock3": "Troque a Linha 1 pela Linha 3; a Linha 2 do meio continua igual!",
       "cross3": "Inverta a matriz de cima para baixo (⇅): a Linha 1 vai para a Linha 3 e a Linha 2 permanece no meio.",
       "coord_single": "Lembre-se da ordem (Linha, Coluna): o 1º número é a Linha (de cima para baixo) e o 2º é a Coluna (da esquerda para a direita).",
-      "coord_sequence": "Conte cada posição como (Linha, Coluna): por exemplo, a 3ª célula da 1ª linha fica na Linha 1, Coluna 3.",
+      "coord_sequence": "Conte cada posição como (Linha, Coluna): por exemplo, a {c1}ª célula da 1ª linha fica na Linha 1, Coluna {c1}.",
       "even_rows": "O 1º número de cada bloco indica a Linha. Quais linhas têm número par?",
       "odd_cols": "O 2º número de cada bloco indica a Coluna. Quais colunas têm número ímpar?",
       "main_diagonal": "Na diagonal principal (L = C), o número da linha é igual ao da coluna: (1,1), (2,2) e (3,3).",
-      "col_gt_row": "Compare (L, C) em cada célula: marque apenas quando o 2º número (Coluna) for maior que o 1º (Linha), como em (1,2)."
+      "col_gt_row": "Compare (L, C) em cada célula: marque apenas quando o 2º número (Coluna) for maior que o 1º (Linha), como em (1,2).",
+      "mirror_4x4": "Espelhe na vertical (⇅) em 4 linhas: Linha 1 ⇄ Linha 4 e Linha 2 ⇄ Linha 3.",
+      "mirror_4x5": "Mesmo com 5 colunas, o espelho vertical (⇅) só inverte as linhas de cima para baixo!",
+      "mirror_5x4": "Em 4 linhas e 5 colunas, troque Linha 1 ⇄ Linha 4 e Linha 2 ⇄ Linha 3. Você pode deslizar o dedo para marcar vários blocos!",
+      "mirror_5x5": "Deslize o dedo linha por linha (1 ⇄ 4 e 2 ⇄ 3) mantendo cada coluna alinhada na horizontal.",
+      "sum_equals_5": "Some L + C em cada célula. Por exemplo, na Linha 1 (L=1), qual coluna dá 1 + C = {target}?",
+      "col_minus_row_1": "Queremos C - L = {diff}, ou seja, a Coluna é exatamente {diff} unidade(s) maior que a Linha.",
+      "product_ge_9": "Multiplique L × C em cada célula e marque apenas quando o resultado for pelo menos {minProduct}.",
+      "double_row_eq_col": "A Coluna precisa ser o dobro da Linha (C = 2 × L). Ex.: se L = 1, C = 2.",
+      "sum_mult_4": "Some L + C em cada célula da matriz 4×4 e marque as que resultam em {m1} ou {m2}.",
+      "diff_equals_2": "A distância entre L e C deve ser {diff} (L - C = {diff} ou C - L = {diff})."
     },
     "levels": {
       "line": {
@@ -271,11 +281,11 @@
       },
       "coord_single": {
         "title": "Alvo Exato",
-        "description": "Selecione apenas a célula da Linha 2, Coluna 3."
+        "description": "Selecione apenas a célula da Linha {row}, Coluna {col}."
       },
       "coord_sequence": {
         "title": "Leitura em Ordem",
-        "description": "Selecione a 3ª célula da 1ª linha, a 2ª da 2ª linha e a 1ª da 3ª linha."
+        "description": "Selecione a {c1}ª célula da 1ª linha, a {c2}ª da 2ª linha e a {c3}ª da 3ª linha."
       },
       "even_rows": {
         "title": "Linhas Pares",
@@ -292,6 +302,46 @@
       "col_gt_row": {
         "title": "Coluna Maior que Linha",
         "description": "Selecione apenas as células onde a Coluna é maior que a Linha (C > L)."
+      },
+      "mirror_4x4": {
+        "title": "Espelho 4x4",
+        "description": "Espelhe verticalmente (⇅) a matriz 4×4 completa."
+      },
+      "mirror_4x5": {
+        "title": "Painel Largo 4x5",
+        "description": "Espelhe verticalmente (⇅) todos os blocos da matriz 4×5."
+      },
+      "mirror_5x4": {
+        "title": "Grade Intercalada 4x5",
+        "description": "Espelhe verticalmente (⇅) a matriz 4×5 — deslize para marcar mais rápido!"
+      },
+      "mirror_5x5": {
+        "title": "Desafio Denso 4x5",
+        "description": "Desafio completo de espelhamento vertical (⇅) em 4×5."
+      },
+      "sum_equals_5": {
+        "title": "Soma Exata",
+        "description": "Selecione apenas as células onde Linha + Coluna = {target}."
+      },
+      "col_minus_row_1": {
+        "title": "Passo à Direita",
+        "description": "Selecione apenas as células onde Coluna − Linha = {diff}."
+      },
+      "product_ge_9": {
+        "title": "Produto Mínimo",
+        "description": "Selecione apenas as células onde Linha × Coluna ≥ {minProduct}."
+      },
+      "double_row_eq_col": {
+        "title": "Dobro da Linha",
+        "description": "Selecione apenas as células onde a Coluna é o dobro da Linha (C = 2 × L)."
+      },
+      "sum_mult_4": {
+        "title": "Soma Alvo",
+        "description": "Selecione apenas as células onde Linha + Coluna = {m1} ou {m2}."
+      },
+      "diff_equals_2": {
+        "title": "Distância Exata",
+        "description": "Selecione apenas as células onde a subtração entre Linha e Coluna é igual a +{diff} ou -{diff}."
       }
     }
   },
@@ -462,6 +512,10 @@
       "stage4": {
         "title": "Espelhamento de Matrizes",
         "description": "Calibre e espelhe os blocos de dados na matriz para restaurar os setores lógicos corrompidos."
+      },
+      "stage5": {
+        "title": "Matrizes Avançadas",
+        "description": "Enfrente matrizes maiores e cálculos entre Linha e Coluna neste desafio especial."
       }
     },
     "dashboard": {
@@ -564,13 +618,13 @@
         "replyKeepColorsOnly": "Beleza! Vamos seguir só com as cores então. Lembra que dá pra ajustar no menu caso mude de ideia!"
       },
       "post-matrix-mirror-1": {
-        "matrix_batch_done": "Mandou muito bem! Você concluiu todo o lote de 10 desafios de matrizes. [Placeholder] Chegaram algumas matrizes ainda mais complexas para quem quiser ir além — topa encarar esse próximo desafio?",
+        "matrix_batch_done": "Mandou muito bem! Você concluiu todo o lote de 10 desafios de matrizes. Chegaram matrizes maiores e com cálculos entre Linha e Coluna — topa encarar esse desafio avançado?",
         "choiceAcceptMatrixChallenge": "Aceitar desafio",
-        "choiceAcceptMatrixChallengeMessage": "Com certeza! Pode mandar o próximo desafio mais difícil.",
+        "choiceAcceptMatrixChallengeMessage": "Com certeza! Pode mandar o desafio avançado de matrizes.",
         "choiceRestAfterMatrix": "Deixar para depois",
         "choiceRestAfterMatrixMessage": "Por enquanto vou descansar um pouco e explorar o Lobby.",
-        "replyAcceptMatrixChallenge": "[Placeholder] Ótima atitude! Em breve esse desafio avançado estará liberado no seu painel. Por enquanto, aproveite o Lobby!",
-        "replyRestAfterMatrix": "[Placeholder] Sem problemas! Você já fez um ótimo trabalho hoje — te espero no Lobby!"
+        "replyAcceptMatrixChallenge": "Ótima atitude! Liberei o Chamado #05 no seu painel com 10 desafios avançados de matrizes. Boa sorte!",
+        "replyRestAfterMatrix": "Sem problemas! Deixei o Chamado #05 salvo no seu painel para quando quiser encarar depois — te vejo no Lobby!"
       }
     }
   },

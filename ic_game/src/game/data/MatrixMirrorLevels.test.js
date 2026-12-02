@@ -17,7 +17,7 @@ function getByPath(obj, path) {
 }
 
 test("MatrixMirror LEVELS: dimensões, grades e chaves i18n são válidas", () => {
-  assert.equal(LEVELS.length, 10);
+  assert.equal(LEVELS.length, 20);
   assert.ok(ptBr.canvas?.matrix?.select, "Rótulo canvas.matrix.select ausente");
 
   for (const level of LEVELS) {

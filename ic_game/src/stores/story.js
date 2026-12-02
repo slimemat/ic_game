@@ -274,8 +274,12 @@ export const useStoryStore = defineStore("story", () => {
    * or back to the Story Dashboard.
    */
   function concludeStageAndRoute() {
-    const shouldOpenLobby = Boolean(currentStage.value.opensLobbyOnComplete);
-    if (shouldOpenLobby) {
+    const deferredHardMatrix =
+      currentStage.value.id === "stage-4-matrix-manipulation" &&
+      storyDecisions.value?.acceptedMatrixHard === false;
+    const shouldOpenLobby =
+      Boolean(currentStage.value.opensLobbyOnComplete) || deferredHardMatrix;
+    if (currentStage.value.opensLobbyOnComplete) {
       currentDay.value = Math.max(currentDay.value, 2);
       lobbyUnlocked.value = true;
     }

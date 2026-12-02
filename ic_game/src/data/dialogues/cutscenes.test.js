@@ -65,6 +65,17 @@ test("post-matrix-mirror-1: possui cena placeholder pós-Etapa 4 e chaves i18n v
   const root = scene.nodes[scene.start];
   assert.equal(root.choices.length, 2);
 
+  const recorded = [];
+  const mockStory = {
+    recordDecision: (k, v) => recorded.push([k, v]),
+  };
+  root.choices[0].onSelect({ story: mockStory });
+  root.choices[1].onSelect({ story: mockStory });
+  assert.deepEqual(recorded, [
+    ["acceptedMatrixHard", true],
+    ["acceptedMatrixHard", false],
+  ]);
+
   const localeScene = ptBr.story?.scenes?.["post-matrix-mirror-1"];
   assert.ok(localeScene?.matrix_batch_done);
   for (const choice of root.choices) {

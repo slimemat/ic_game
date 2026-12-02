@@ -11,7 +11,7 @@ import { useI18n } from "vue-i18n";
 import { storeToRefs } from "pinia";
 import Phaser from "phaser";
 import MatrixMirrorScene from "../game/scenes/MatrixMirrorScene";
-import { LEVELS } from "../game/data/MatrixMirrorLevels";
+import { LEVELS, resolveLevelConfig } from "../game/data/MatrixMirrorLevels";
 import { VISUAL_CONCEPT_CARDS } from "../game/data/tutorialsConfig";
 import { useStoryStore } from "../stores/story";
 import { useStagePerformance } from "../composables/useStagePerformance";
@@ -65,7 +65,12 @@ const totalLevels = computed(() =>
 
 function getStartLevel() {
   if (props.storyMode) {
-    return Math.min(currentPatternCount.value + 1, LEVELS.length);
+    const startIndex = story.currentStage?.levelStartIndex || 1;
+    const offset = Math.min(
+      currentPatternCount.value,
+      Math.max(0, targetPatternCount.value - 1),
+    );
+    return Math.min(startIndex + offset, LEVELS.length);
   }
   return 1;
 }
@@ -99,14 +104,13 @@ const progressPercent = computed(() =>
   Math.min(100, Math.round((stageLevel.value / totalLevels.value) * 100)),
 );
 
-const currentLevelData = computed(() => {
-  const idx = Math.min(currentLevel.value - 1, LEVELS.length - 1);
-  return LEVELS[idx];
-});
+const currentLevelData = ref(resolveLevelConfig(currentLevel.value));
 
 const currentPromptText = computed(() => {
   const key = currentLevelData.value?.i18nKey;
-  return key ? t(`${key}.description`) : "";
+  return key
+    ? t(`${key}.description`, currentLevelData.value?.promptParams || {})
+    : "";
 });
 
 const currentLevelTitle = computed(() => {
@@ -116,7 +120,7 @@ const currentLevelTitle = computed(() => {
 
 const currentHintText = computed(() => {
   const key = currentLevelData.value?.hintKey;
-  return key ? t(key) : "";
+  return key ? t(key, currentLevelData.value?.promptParams || {}) : "";
 });
 
 const currentVisualHint = computed(() => {
@@ -184,6 +188,7 @@ function handleReplayTutorial(tutorialId) {
 
 function syncRegistry() {
   game.value?.registry.set("level", currentLevel.value);
+  game.value?.registry.set("levelData", currentLevelData.value);
   game.value?.registry.set("inputLocked", isGameInputLocked.value);
 }
 
@@ -228,8 +233,9 @@ onMounted(() => {
       hasWon.value = true;
     } else {
       currentLevel.value = props.storyMode
-        ? Math.min(currentPatternCount.value + 1, LEVELS.length)
+        ? getStartLevel()
         : currentLevel.value + 1;
+      currentLevelData.value = resolveLevelConfig(currentLevel.value);
       isHintOpen.value = false;
       shouldPulseHint.value = false;
       syncRegistry();
@@ -275,6 +281,7 @@ onMounted(() => {
       preBoot: (gameInstance) => {
         gameInstance.registry.set("inputLocked", isGameInputLocked.value);
         gameInstance.registry.set("level", currentLevel.value);
+        gameInstance.registry.set("levelData", currentLevelData.value);
       },
     },
     scene,
@@ -300,7 +307,10 @@ onBeforeUnmount(() => {
 // --- CONTROLS ---
 const resetGame = () => {
   performance.resetPerformance();
-  currentLevel.value = 1;
+  currentLevel.value = props.storyMode
+    ? story.currentStage?.levelStartIndex || 1
+    : 1;
+  currentLevelData.value = resolveLevelConfig(currentLevel.value);
   isHintOpen.value = false;
   shouldPulseHint.value = false;
   hasWon.value = false;

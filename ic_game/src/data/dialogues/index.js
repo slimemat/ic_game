@@ -437,11 +437,15 @@ export const scenes = {
             replyId: "choiceAcceptMatrixChallengeMessage",
             next: "replyAcceptMatrixChallenge",
             badges: ["challenge", "bonusXp"],
+            onSelect: ({ story }) =>
+              story.recordDecision("acceptedMatrixHard", true),
           },
           {
             id: "choiceRestAfterMatrix",
             replyId: "choiceRestAfterMatrixMessage",
             next: "replyRestAfterMatrix",
+            onSelect: ({ story }) =>
+              story.recordDecision("acceptedMatrixHard", false),
           },
         ],
       },

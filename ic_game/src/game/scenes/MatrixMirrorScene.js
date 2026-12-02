@@ -9,6 +9,7 @@ import errorAudio from "../../assets/audio/error.mp3";
 import winAudio from "../../assets/audio/success_guitar.mp3";
 import stampAudio from "../../assets/audio/stamp.mp3";
 import scene1Clean from "../../assets/images/scene1_clean.png";
+import scene1CleanNight from "../../assets/images/scene1_clean_night.png";
 import defaultCloudSprite from "../../assets/images/cloud.png";
 
 const t = i18n.global.t;
@@ -19,6 +20,7 @@ const DEPTH_DIMMER = -9;
 const DEPTH_WIN = 10;
 const BG_DIM_ALPHA = 0.2;
 const SKY_COLOR = "#87ceeb";
+const NIGHT_SKY_COLOR = "#101820";
 
 const CLOUD_CONFIG = {
   count: 3,
@@ -65,12 +67,16 @@ export default class MatrixMirrorScene extends Phaser.Scene {
     this.isAnimating = false;
     this.isShutdown = false;
     this.isInputLocked = false;
+    this.isPainting = false;
+    this.paintValue = null;
+    this.lastPaintedKey = null;
   }
 
   // --- LIFECYCLE ---------------------------------------------------------
 
   preload() {
     this.load.image("scene1_clean", scene1Clean);
+    this.load.image("scene1_clean_night", scene1CleanNight);
     this.load.image("cloud_sprite", defaultCloudSprite);
     this.load.audio("connect", connectAudio);
     this.load.audio("error", errorAudio);
@@ -84,6 +90,9 @@ export default class MatrixMirrorScene extends Phaser.Scene {
     this.setInputLocked(Boolean(this.registry.get("inputLocked")));
 
     this.scale.on("resize", this.onResize, this);
+    this.input.on("pointermove", this.handlePointerMove, this);
+    this.input.on("pointerup", this.handlePointerUp, this);
+    this.input.on("pointerupoutside", this.handlePointerUp, this);
     this.events.once("shutdown", this.onShutdown, this);
 
     this.loadLevel({ animateIn: true });
@@ -103,12 +112,19 @@ export default class MatrixMirrorScene extends Phaser.Scene {
 
   onShutdown() {
     this.isShutdown = true;
+    this.handlePointerUp();
     this.scale.off("resize", this.onResize, this);
+    this.input?.off("pointermove", this.handlePointerMove, this);
+    this.input?.off("pointerup", this.handlePointerUp, this);
+    this.input?.off("pointerupoutside", this.handlePointerUp, this);
     this.destroyLevelObjects();
   }
 
   setInputLocked(locked) {
     this.isInputLocked = Boolean(locked);
+    if (this.isInputLocked) {
+      this.handlePointerUp();
+    }
     if (this.input) {
       this.input.enabled = !this.isInputLocked;
     }
@@ -126,7 +142,8 @@ export default class MatrixMirrorScene extends Phaser.Scene {
 
   loadLevel({ animateIn = false } = {}) {
     const level = this.registry.get("level") ?? 1;
-    this.levelData = LEVELS[(level - 1) % LEVELS.length];
+    this.levelData =
+      this.registry.get("levelData") || LEVELS[(level - 1) % LEVELS.length];
 
     const { rows, cols } = this.levelData.dimensions;
     const isSelectMode = this.isSelectMode();
@@ -138,8 +155,15 @@ export default class MatrixMirrorScene extends Phaser.Scene {
     );
 
     this.isAnimating = false;
-    this.cameras.main.setBackgroundColor(SKY_COLOR);
+    this.cameras.main.setBackgroundColor(
+      this.isNightMode() ? NIGHT_SKY_COLOR : SKY_COLOR,
+    );
     this.renderLevel({ animateIn });
+  }
+
+  isNightMode() {
+    const level = this.registry.get("level") ?? 1;
+    return level >= 11;
   }
 
   isSelectMode() {
@@ -209,8 +233,8 @@ export default class MatrixMirrorScene extends Phaser.Scene {
     const sideMargin = Math.max(14, width * 0.05);
     const maxPanelW = Math.min(width - sideMargin * 2, 460);
 
-    const topSafe = Math.max(148, height * 0.22);
-    const bottomSafe = Math.min(height - 84, height * 0.865);
+    const topSafe = Math.max(138, height * 0.2);
+    const bottomSafe = Math.min(height - 78, height * 0.875);
     const availTotalH = Math.max(220, bottomSafe - topSafe);
 
     if (this.isSelectMode()) {
@@ -246,14 +270,15 @@ export default class MatrixMirrorScene extends Phaser.Scene {
       };
     }
 
-    const mirrorH = Math.max(20, Math.min(28, height * 0.036));
-    const mirrorGap = Math.max(8, height * 0.012);
+    const mirrorH = Math.max(12, Math.min(18, height * 0.022));
+    const mirrorGap = Math.max(5, height * 0.008);
 
     const availPerPanelH =
       (availTotalH - mirrorH - mirrorGap * 2 - labelH * 2) / 2;
 
+    const minSpacing = rows >= 5 ? 26 : 32;
     const spacing = Math.max(
-      34,
+      minSpacing,
       Math.min(
         (maxPanelW - 2 * pad) / cols,
         (availPerPanelH - 2 * pad) / rows,
@@ -294,7 +319,9 @@ export default class MatrixMirrorScene extends Phaser.Scene {
   }
 
   drawBackground(width, height) {
-    const texture = this.textures.get("scene1_clean");
+    const isNight = this.isNightMode();
+    const bgKey = isNight ? "scene1_clean_night" : "scene1_clean";
+    const texture = this.textures.get(bgKey);
     texture.setFilter(Phaser.Textures.FilterMode.NEAREST);
 
     if (this.textures.exists("cloud_sprite")) {
@@ -311,18 +338,19 @@ export default class MatrixMirrorScene extends Phaser.Scene {
           this.add
             .image(cx, cy, "cloud_sprite")
             .setDepth(DEPTH_CLOUDS)
-            .setAlpha(CLOUD_CONFIG.alpha)
+            .setAlpha(isNight ? 0.35 : CLOUD_CONFIG.alpha)
             .setScale(scale),
         );
+        if (isNight) {
+          cloud.setTint(0xc7d2fe);
+        }
         cloud.speed = CLOUD_CONFIG.baseSpeed * (1 + i * 0.35);
         this.clouds.push(cloud);
       }
     }
 
     const image = this.track(
-      this.add
-        .image(width / 2, height / 2, "scene1_clean")
-        .setDepth(DEPTH_BACKGROUND),
+      this.add.image(width / 2, height / 2, bgKey).setDepth(DEPTH_BACKGROUND),
     );
     image.setScale(Math.max(width / image.width, height / image.height));
 
@@ -504,7 +532,7 @@ export default class MatrixMirrorScene extends Phaser.Scene {
         container.add([slot, piece.container, label]);
         this.labels.push(label);
 
-        const cell = { r, c, slot, piece, label, isOn: false };
+        const cell = { r, c, x, y, slot, piece, label, isOn: false };
         this.setCellOn(cell, grid[r][c] === 1, {
           animate: animateIn,
           delay: (r * cols + c) * 45,
@@ -569,7 +597,53 @@ export default class MatrixMirrorScene extends Phaser.Scene {
 
     const { r, c } = cell;
     const next = this.playerGrid[r][c] === 1 ? 0 : 1;
-    this.playerGrid[r][c] = next;
+
+    this.isPainting = true;
+    this.paintValue = next;
+    this.lastPaintedKey = `${r},${c}`;
+
+    this.applyCellState(cell, next);
+  }
+
+  handlePointerMove(pointer) {
+    if (
+      !this.isPainting ||
+      !pointer.isDown ||
+      this.isAnimating ||
+      this.isInputLocked ||
+      !this.playerContainer ||
+      !this.layout
+    ) {
+      return;
+    }
+
+    const localX = pointer.x - this.playerContainer.x;
+    const localY = pointer.y - this.playerContainer.y;
+    const half = this.layout.spacing / 2;
+
+    const targetCell = this.cells.find(
+      (cell) =>
+        Math.abs(localX - cell.x) <= half && Math.abs(localY - cell.y) <= half,
+    );
+    if (!targetCell) return;
+
+    const key = `${targetCell.r},${targetCell.c}`;
+    if (key === this.lastPaintedKey) return;
+    this.lastPaintedKey = key;
+
+    if (this.playerGrid[targetCell.r][targetCell.c] !== this.paintValue) {
+      this.applyCellState(targetCell, this.paintValue);
+    }
+  }
+
+  handlePointerUp() {
+    this.isPainting = false;
+    this.paintValue = null;
+    this.lastPaintedKey = null;
+  }
+
+  applyCellState(cell, next) {
+    this.playerGrid[cell.r][cell.c] = next;
 
     AudioManager.play("connect", { volume: 0.6 });
     this.setCellOn(cell, next === 1);
