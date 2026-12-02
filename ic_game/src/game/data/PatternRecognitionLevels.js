@@ -48,6 +48,32 @@ export const COLOR_SYMBOLS = Object.freeze({
   },
 });
 
+const toCssHex = (num) => `#${Number(num).toString(16).padStart(6, "0")}`;
+
+/**
+ * Converte uma lista de cores numéricas do jogo em descritores prontos para UI Vue,
+ * garantindo fonte única de verdade entre o Canvas (Phaser) e o chat.
+ *
+ * @param {number[]} [colorKeys]
+ * @returns {Array<{ color: number, colorHex: string, symbolHex: string, symbolId: string, labelKey: string }>}
+ */
+export function getColorSwatches(
+  colorKeys = [COLORS.RED, COLORS.BLUE, COLORS.GREEN],
+) {
+  return colorKeys
+    .filter((color) => COLOR_SYMBOLS[color])
+    .map((color) => {
+      const sym = COLOR_SYMBOLS[color];
+      return {
+        color,
+        colorHex: toCssHex(color),
+        symbolHex: toCssHex(sym.symbolColor),
+        symbolId: sym.id,
+        labelKey: sym.labelKey,
+      };
+    });
+}
+
 /**
  * Cada objeto representa uma fase do jogo.
  *

@@ -4,12 +4,18 @@ import AppIcon from "./AppIcon.vue";
 defineProps({
   modelValue: { type: Number, required: true },
   tabs: { type: Array, required: true },
+  tutorialHighlight: { type: Boolean, default: false },
 });
 defineEmits(["update:modelValue"]);
 </script>
 
 <template>
-  <nav class="bottom-nav" :aria-label="$t('hub.nav_aria_label')">
+  <nav
+    class="bottom-nav"
+    data-tutorial-target="bottom-nav"
+    :class="{ 'is-tutorial-highlighted': tutorialHighlight }"
+    :aria-label="$t('hub.nav_aria_label')"
+  >
     <button
       v-for="(tab, index) in tabs"
       :key="tab.label"
@@ -46,6 +52,18 @@ defineEmits(["update:modelValue"]);
   -webkit-backdrop-filter: blur(18px);
   box-shadow:
     0 -8px 24px rgba(14, 74, 110, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+  transition:
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+
+.bottom-nav.is-tutorial-highlighted {
+  z-index: 25;
+  border-top-color: rgba(14, 165, 233, 0.75);
+  box-shadow:
+    0 -4px 28px rgba(14, 165, 233, 0.4),
+    0 0 0 2px rgba(56, 189, 248, 0.45),
     inset 0 1px 0 rgba(255, 255, 255, 1);
 }
 

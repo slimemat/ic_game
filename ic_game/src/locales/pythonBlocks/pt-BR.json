@@ -55,9 +55,19 @@
     "answerTitle": "Resposta do serviço",
     "answerLinePieces": "Peças da linha {line}, na ordem:",
     "viewOrder": "Ver pedido",
+    "orderShort": "Pedido",
     "validate": "Validar",
     "validateKey": "Validar (Enter)",
-    "clear": "Limpar"
+    "clear": "Limpar",
+    "undo": "Desfazer",
+    "stagesBtn": "Trocar chamado / dia",
+    "legendBtn": "Legenda de peças",
+    "pickerTitle": "Chamados e Dias",
+    "pickerClose": "Fechar",
+    "compactNormal": "Dia {day} · {num}/{total}",
+    "compactHard": "Hard · {num}/{total}",
+    "answerShowShort": "Mostrar gabarito",
+    "answerHideShort": "Ocultar gabarito"
   },
   "scene": {
     "availableBlocks": "Blocos disponíveis:",

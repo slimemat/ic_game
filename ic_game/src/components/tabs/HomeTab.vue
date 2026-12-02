@@ -12,7 +12,11 @@ const { summary } = useRestSummary();
 <template>
   <div class="tab-content home-hero">
     <!-- 1. Compact Top Status Card (Glass) -->
-    <AeroGlassCard padding="sm" class="status-card">
+    <AeroGlassCard
+      padding="sm"
+      class="status-card"
+      data-tutorial-target="xp-card"
+    >
       <div class="status-top-row">
         <div class="role-emblem" aria-hidden="true">
           <AppIcon name="briefcase" :size="20" />
@@ -72,7 +76,12 @@ const { summary } = useRestSummary();
     </div>
 
     <!-- 3. Bottom Floating Primary Play Card -->
-    <AeroGlassCard variant="elevated" padding="md" class="play-card">
+    <AeroGlassCard
+      variant="elevated"
+      padding="md"
+      class="play-card"
+      data-tutorial-target="play-card"
+    >
       <template v-if="summary.mission">
         <div class="mission-row">
           <div class="mission-icon-badge" aria-hidden="true">

@@ -1,4 +1,10 @@
-import { LINE_Y0 } from "../data/pythonBlocks/constants.js";
+import {
+  BLOCK_HEIGHT,
+  BLOCK_PAD,
+  INDENT_PX,
+  LINE_Y0,
+  NOTCH_R,
+} from "../data/pythonBlocks/constants.js";
 
 /**
  * Converte a definição de blocos de uma linha em string Python formatada.
@@ -71,6 +77,65 @@ export function calculateSceneLayout(lineCount) {
     passo,
     alturaSlot: passo - 6,
     paletaY: Math.max(340, LINE_Y0 + lineCount * passo + 30),
+  };
+}
+
+/**
+ * Calcula métricas responsivas de layout e tipografia para o canvas Phaser (Scale.RESIZE).
+ * @param {number} lineCount
+ * @param {number} [viewportWidth]
+ * @param {number} [viewportHeight]
+ */
+export function calculateResponsiveSceneLayout(
+  lineCount,
+  viewportWidth = 960,
+  viewportHeight = 480,
+) {
+  const w = Math.max(280, Number(viewportWidth) || 960);
+  const h = Math.max(280, Number(viewportHeight) || 480);
+  const isCompact = w < 560;
+
+  const padX = isCompact ? 12 : Math.min(36, Math.round(w * 0.04));
+  const slotW = Math.max(240, w - padX * 2);
+  const lineY0 = isCompact ? 28 : LINE_Y0;
+  const blockHeight = isCompact ? 34 : BLOCK_HEIGHT;
+  const blockPad = isCompact ? 11 : BLOCK_PAD;
+  const notchR = isCompact ? 6 : NOTCH_R;
+  const fontSize = isCompact ? 15 : 19;
+  const indentPx = isCompact ? 20 : INDENT_PX;
+  const codeStartX = padX + (isCompact ? 28 : 42);
+  const lineNumX = padX + (isCompact ? 8 : 12);
+
+  const maxLinesBudget = Math.max(160, h * 0.54 - lineY0);
+  const idealPasso = isCompact ? 42 : lineCount > 5 ? 50 : 54;
+  const passo = Math.max(
+    blockHeight + 6,
+    Math.min(idealPasso, Math.floor(maxLinesBudget / Math.max(1, lineCount))),
+  );
+  const alturaSlot = passo - 6;
+  const linesBottom = lineY0 + (lineCount - 1) * passo + alturaSlot / 2;
+  const paletaY = Math.max(
+    linesBottom + (isCompact ? 62 : 68),
+    Math.round(h * 0.6),
+  );
+
+  return {
+    width: w,
+    height: h,
+    isCompact,
+    padX,
+    slotW,
+    lineY0,
+    blockHeight,
+    blockPad,
+    notchR,
+    fontSize,
+    indentPx,
+    codeStartX,
+    lineNumX,
+    passo,
+    alturaSlot,
+    paletaY,
   };
 }
 

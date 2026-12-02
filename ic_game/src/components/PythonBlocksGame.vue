@@ -19,10 +19,6 @@ import {
   resolveDayTexts,
   resolveLevelTexts,
 } from "../game/data/pythonBlocks";
-import {
-  CANVAS_HEIGHT,
-  CANVAS_WIDTH,
-} from "../game/data/pythonBlocks/constants";
 import { isLevelUnlocked } from "../game/logic/pythonBlocksRules";
 import { PythonBlocksScene } from "../game/scenes/PythonBlocksScene";
 import { usePythonBlocksTimer } from "../composables/usePythonBlocksTimer";
@@ -43,6 +39,10 @@ import TutorialModal from "./pythonBlocks/TutorialModal.vue";
 import ConfigModal from "./pythonBlocks/ConfigModal.vue";
 import ConfirmModal from "./pythonBlocks/ConfirmModal.vue";
 import DayTransitionOverlay from "./pythonBlocks/DayTransitionOverlay.vue";
+import StagePickerModal from "./pythonBlocks/StagePickerModal.vue";
+import PauseModal from "./ui/PauseModal.vue";
+import WarningCard from "./ui/WarningCard.vue";
+import AppIcon from "./ui/AppIcon.vue";
 
 defineProps({
   storyMode: { type: Boolean, default: false },
@@ -57,6 +57,7 @@ const cron = usePythonBlocksTimer();
 const gameRoot = ref(null);
 const game = shallowRef(null);
 const sceneRef = shallowRef(null);
+let warningTimer = null;
 
 const idsFases = ALL_LEVELS.map((n) => n.id);
 const desafios = computed(() =>
@@ -115,6 +116,9 @@ const estado = reactive({
   resultado: null,
   concluidos: initialCompleted,
   emailAberto: false,
+  pausaAberta: false,
+  seletorAberto: false,
+  legendaAberta: false,
   rankingAberto: false,
   configAberta: false,
   tutorialAberto: !pythonBlocksProgress.tutorialVisto(),
@@ -146,6 +150,9 @@ const restanteMs = computed(() => limiteMs.value - cron.estado.decorrido);
 const telaAberta = computed(
   () =>
     estado.emailAberto ||
+    estado.pausaAberta ||
+    estado.seletorAberto ||
+    estado.legendaAberta ||
     estado.rankingAberto ||
     estado.configAberta ||
     estado.tutorialAberto ||
@@ -153,6 +160,9 @@ const telaAberta = computed(
 );
 const modalSobreEmail = computed(
   () =>
+    estado.pausaAberta ||
+    estado.seletorAberto ||
+    estado.legendaAberta ||
     estado.rankingAberto ||
     estado.configAberta ||
     estado.tutorialAberto ||
@@ -161,6 +171,9 @@ const modalSobreEmail = computed(
 );
 const modalSobreTransicao = computed(
   () =>
+    estado.pausaAberta ||
+    estado.seletorAberto ||
+    estado.legendaAberta ||
     estado.rankingAberto ||
     estado.configAberta ||
     estado.tutorialAberto ||
@@ -194,12 +207,9 @@ const rotuloContador = computed(() =>
 const linhasConcluidas = computed(() =>
   estado.modo === "blocos" ? estado.linha : estado.totalLinhas,
 );
-const pausaVisivel = computed(
+const acoesBloqueadas = computed(
   () =>
-    estado.hard &&
-    estado.modo === "blocos" &&
-    cron.estado.pausado &&
-    !estado.pausaPorTela,
+    estado.modo !== "blocos" || telaAberta.value || Boolean(estado.confirmacao),
 );
 const remetente = computed(() =>
   estado.cliente.contato
@@ -242,7 +252,19 @@ const irPara = (nivel) => {
 
 const validar = () => sceneRef.value?.validateLine();
 const limpar = () => sceneRef.value?.clearCurrentLine();
+const desfazer = () => sceneRef.value?.undoLastBlock();
 const digitarAutomatico = () => sceneRef.value?.startAutoTyping();
+
+const abrirPausa = () => {
+  estado.pausaAberta = true;
+};
+const fecharPausa = () => {
+  estado.pausaAberta = false;
+};
+const abrirSubModalDaPausa = (campo) => {
+  estado.pausaAberta = false;
+  estado[campo] = true;
+};
 
 const voltarAoLobby = () => {
   cron.zerar();
@@ -423,6 +445,9 @@ const aoFaseIniciada = (d) => {
     resultado: null,
     cronometroIniciado: false,
     pausaPorTela: false,
+    pausaAberta: false,
+    seletorAberto: false,
+    legendaAberta: false,
     emailAberto: true,
   });
 
@@ -447,6 +472,12 @@ const aoLinhaIniciada = (d) => {
 
 const aoMensagem = (texto) => {
   estado.mensagem = texto;
+  clearTimeout(warningTimer);
+  if (texto) {
+    warningTimer = setTimeout(() => {
+      estado.mensagem = "";
+    }, 3200);
+  }
 };
 
 const aoModo = (modo) => {
@@ -532,12 +563,15 @@ onMounted(() => {
   game.value = new Phaser.Game({
     type: Phaser.AUTO,
     parent: gameRoot.value,
-    width: CANVAS_WIDTH,
-    height: CANVAS_HEIGHT,
     backgroundColor: "#0f1722",
+    render: {
+      antialias: true,
+      roundPixels: true,
+    },
     scale: {
-      mode: Phaser.Scale.FIT,
-      autoCenter: Phaser.Scale.CENTER_BOTH,
+      mode: Phaser.Scale.RESIZE,
+      width: "100%",
+      height: "100%",
     },
     scene: [scene],
   });
@@ -546,6 +580,7 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
+  clearTimeout(warningTimer);
   window.removeEventListener("keydown", aoTecla);
   cron.zerar();
   game.value?.destroy(true);
@@ -556,107 +591,228 @@ onBeforeUnmount(() => {
 
 <template>
   <div class="pb-shell">
-    <main class="pb-app" :class="{ 'pb-app--hard': estado.hard }">
-      <p class="aviso-giro">{{ $t("pythonBlocks.rotateHint") }}</p>
+    <WarningCard
+      :isVisible="Boolean(estado.mensagem)"
+      :message="estado.mensagem"
+      type="error"
+    />
 
-      <div class="topo">
-        <PythonBlocksHud
-          :empresa="estado.empresa"
-          :titulo="estado.titulo"
-          :resumo="estado.resumo"
-          :cliente="estado.cliente"
-          :dica="estado.dica"
-          :respostas="estado.respostas"
-          :linha="estado.destaque"
-          :mensagem="estado.mensagem"
-          :modo="estado.modo"
-          :concluidas="linhasConcluidas"
-          :total="estado.totalLinhas"
+    <main class="pb-app" :class="{ 'pb-app--hard': estado.hard }">
+      <PythonBlocksHud
+        :titulo="estado.titulo"
+        :resumo="estado.resumo"
+        :cliente="estado.cliente"
+        :dica="estado.dica"
+        :respostas="estado.respostas"
+        :linha="estado.destaque"
+        :modo="estado.modo"
+        :concluidas="linhasConcluidas"
+        :total="estado.totalLinhas"
+        :nivel="estado.nivel"
+        :total-niveis="estado.totalNiveis"
+        :total-normais="estado.totalNormais"
+        :hard="estado.hard"
+        :dia-atual="estado.dia"
+        :servico-no-dia="estado.servicoNoDia"
+        :total-no-dia="estado.totalNoDia"
+        :restante-ms="restanteMs"
+        :cron-rodando="cron.estado.rodando"
+        :pausado="cron.estado.pausado"
+        @open-picker="estado.seletorAberto = true"
+        @open-pause="abrirPausa"
+        @verpedido="estado.emailAberto = true"
+        @pausa="alternarPausa"
+      />
+
+      <div class="pb-stage-row">
+        <div class="pb-workspace">
+          <div
+            ref="gameRoot"
+            class="pb-canvas"
+            :aria-label="$t('games.python-blocks.title')"
+          ></div>
+
+          <div v-if="estado.modo === 'digitando'" class="digitacao">
+            <p class="digitacao__texto">
+              {{
+                estado.digitacaoAuto
+                  ? $t("pythonBlocks.typing.auto")
+                  : $t("pythonBlocks.typing.prompt")
+              }}
+              ({{ estado.digitado }}%)
+            </p>
+            <button
+              v-if="!estado.digitacaoAuto"
+              class="digitacao__auto"
+              @click="digitarAutomatico"
+            >
+              {{ $t("pythonBlocks.typing.autoBtn") }}
+            </button>
+          </div>
+
+          <Transition name="pb-fade">
+            <VictoryOverlay
+              v-if="estado.modo === 'vitoria'"
+              :hard="estado.hard"
+              :tipo="estado.tipoFase"
+              :remetente="remetente"
+              :saida="estado.saida"
+              :agradecimento="estado.agradecimento"
+              :aprendizado="estado.aprendizado"
+              :resultado="estado.resultado"
+              :rotulo-primario="rotuloPrimario"
+              :rotulo-secundario="rotuloSecundario"
+              @continuar="continuar"
+              @secundaria="acaoSecundaria"
+            />
+          </Transition>
+        </div>
+
+        <aside class="pb-desktop-legend">
+          <BlockLegend />
+        </aside>
+      </div>
+
+      <!-- Barra de Ações Tátil Inferior (padrão MatrixMirrorGame) -->
+      <footer class="pb-bottom-actions">
+        <button
+          type="button"
+          class="btn-tactile btn-tactile--ghost-dark btn-tactile--lg pb-btn-clear"
+          :disabled="acoesBloqueadas"
+          @click="limpar"
+        >
+          {{ $t("pythonBlocks.hud.clear") }}
+        </button>
+
+        <button
+          type="button"
+          class="btn-tactile btn-tactile--ghost-dark btn-tactile--lg pb-btn-undo"
+          :disabled="acoesBloqueadas"
+          :aria-label="$t('pythonBlocks.hud.undo')"
+          @click="desfazer"
+        >
+          <AppIcon name="undo" :size="18" />
+          <span class="pb-undo-label">{{ $t("pythonBlocks.hud.undo") }}</span>
+        </button>
+
+        <button
+          type="button"
+          class="btn-tactile btn-tactile--primary btn-tactile--gloss btn-tactile--lg pb-btn-validate"
+          :disabled="acoesBloqueadas"
+          @click="validar"
+        >
+          {{
+            toque
+              ? $t("pythonBlocks.hud.validate")
+              : $t("pythonBlocks.hud.validateKey")
+          }}
+        </button>
+      </footer>
+
+      <!-- PauseModal Compartilhado com menus secundários centralizados -->
+      <PauseModal
+        :isOpen="estado.pausaAberta"
+        :description="estado.titulo"
+        @resume="fecharPausa"
+        @quit="voltarAoLobby"
+      >
+        <template #actions>
+          <button
+            type="button"
+            class="btn-tactile btn-tactile--primary btn-tactile--lg btn-tactile--block"
+            autofocus
+            @click="fecharPausa"
+          >
+            <span>{{ $t("global.buttons.continue") }}</span>
+          </button>
+
+          <button
+            type="button"
+            class="btn-tactile btn-tactile--secondary btn-tactile--lg btn-tactile--block"
+            @click="abrirSubModalDaPausa('seletorAberto')"
+          >
+            <span>{{ $t("pythonBlocks.hud.stagesBtn") }}</span>
+          </button>
+
+          <div class="pb-pause-grid">
+            <button
+              type="button"
+              class="btn-tactile btn-tactile--secondary"
+              @click="abrirSubModalDaPausa('tutorialAberto')"
+            >
+              <span>{{ $t("pythonBlocks.hud.tutorialBtn") }}</span>
+            </button>
+            <button
+              type="button"
+              class="btn-tactile btn-tactile--secondary"
+              @click="abrirSubModalDaPausa('rankingAberto')"
+            >
+              <span>{{ $t("pythonBlocks.hud.rankingTab") }}</span>
+            </button>
+            <button
+              type="button"
+              class="btn-tactile btn-tactile--secondary"
+              @click="abrirSubModalDaPausa('configAberta')"
+            >
+              <span>{{ $t("pythonBlocks.hud.configBtn") }}</span>
+            </button>
+            <button
+              type="button"
+              class="btn-tactile btn-tactile--secondary"
+              @click="abrirSubModalDaPausa('legendaAberta')"
+            >
+              <span>{{ $t("pythonBlocks.hud.legendBtn") }}</span>
+            </button>
+          </div>
+
+          <button
+            type="button"
+            class="btn-tactile btn-tactile--danger-soft btn-tactile--block"
+            @click="voltarAoLobby"
+          >
+            <span>{{ $t("global.buttons.back_to_menu") }}</span>
+          </button>
+        </template>
+      </PauseModal>
+
+      <Transition name="pb-fade">
+        <StagePickerModal
+          v-if="estado.seletorAberto"
+          :dias="diasHud"
+          :dia-atual="estado.dia"
+          :hard="estado.hard"
           :nivel="estado.nivel"
           :total-niveis="estado.totalNiveis"
           :total-normais="estado.totalNormais"
-          :hard="estado.hard"
-          :dias="diasHud"
-          :dia-atual="estado.dia"
-          :semana="estado.semana"
-          :horario="estado.horario"
-          :servico-no-dia="estado.servicoNoDia"
-          :total-no-dia="estado.totalNoDia"
           :ids-fases="idsFases"
           :concluidos="estado.concluidos"
           :trancadas="trancadas"
-          :restante-ms="restanteMs"
-          :cron-rodando="cron.estado.rodando"
-          :pausado="cron.estado.pausado"
-          :toque="toque"
-          @validar="validar"
-          @limpar="limpar"
-          @irpara="irPara"
-          @verpedido="estado.emailAberto = true"
-          @ranking="estado.rankingAberto = true"
-          @tutorial="estado.tutorialAberto = true"
-          @config="estado.configAberta = true"
-          @back="voltarAoLobby"
-          @pausa="alternarPausa"
+          @select="irPara"
+          @close="estado.seletorAberto = false"
         />
-      </div>
+      </Transition>
 
-      <div class="palco">
+      <Transition name="pb-fade">
         <div
-          ref="gameRoot"
-          class="pb-canvas"
-          :aria-label="$t('games.python-blocks.title')"
-        ></div>
-
-        <div v-if="estado.modo === 'digitando'" class="digitacao">
-          <p class="digitacao__texto">
-            {{
-              estado.digitacaoAuto
-                ? $t("pythonBlocks.typing.auto")
-                : $t("pythonBlocks.typing.prompt")
-            }}
-            ({{ estado.digitado }}%)
-          </p>
-          <button
-            v-if="!estado.digitacaoAuto"
-            class="digitacao__auto"
-            @click="digitarAutomatico"
-          >
-            {{ $t("pythonBlocks.typing.autoBtn") }}
-          </button>
-        </div>
-
-        <Transition name="pb-fade">
-          <div v-if="pausaVisivel" class="pausa">
-            <p class="pausa__titulo">{{ $t("pythonBlocks.pause.title") }}</p>
-            <p class="pausa__texto">{{ $t("pythonBlocks.pause.text") }}</p>
-            <button class="pausa__btn" @click="alternarPausa">
-              {{ $t("pythonBlocks.pause.resume") }}
+          v-if="estado.legendaAberta"
+          class="pb-legend-backdrop"
+          role="dialog"
+          aria-modal="true"
+          :aria-label="$t('pythonBlocks.legend.ariaLabel')"
+          @click.self="estado.legendaAberta = false"
+        >
+          <div class="pb-legend-modal">
+            <BlockLegend />
+            <button
+              type="button"
+              class="btn-tactile btn-tactile--secondary btn-tactile--block"
+              @click="estado.legendaAberta = false"
+            >
+              {{ $t("pythonBlocks.hud.pickerClose") }}
             </button>
           </div>
-        </Transition>
-
-        <Transition name="pb-fade">
-          <VictoryOverlay
-            v-if="estado.modo === 'vitoria'"
-            :hard="estado.hard"
-            :tipo="estado.tipoFase"
-            :remetente="remetente"
-            :saida="estado.saida"
-            :agradecimento="estado.agradecimento"
-            :aprendizado="estado.aprendizado"
-            :resultado="estado.resultado"
-            :rotulo-primario="rotuloPrimario"
-            :rotulo-secundario="rotuloSecundario"
-            @continuar="continuar"
-            @secundaria="acaoSecundaria"
-          />
-        </Transition>
-      </div>
-
-      <div class="lateral">
-        <BlockLegend />
-      </div>
+        </div>
+      </Transition>
 
       <Transition name="pb-fade">
         <EmailOrderModal
@@ -743,64 +899,129 @@ onBeforeUnmount(() => {
   --pb-fonte-codigo: var(--font-mono, "DM Mono", "Courier New", monospace);
   --pb-fonte-ui: var(--font-main, "Space Grotesk", system-ui, sans-serif);
 
-  min-height: 100vh;
+  height: 100svh;
   width: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
   background: var(--pb-bg);
   color: var(--pb-texto);
   font-family: var(--pb-fonte-ui);
 }
 
 .pb-app {
-  display: grid;
-  grid-template-columns: minmax(0, 928px) 140px;
-  justify-content: center;
-  column-gap: 14px;
-  align-items: start;
-  max-width: 1180px;
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  max-width: 900px;
   margin: 0 auto;
-  padding: 16px;
+  padding: max(10px, env(safe-area-inset-top)) 12px
+    max(12px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
+
 .pb-app--hard {
   --pb-destaque: #ff6b6b;
 }
 
-.aviso-giro {
-  display: none;
-  grid-column: 1 / -1;
-  margin: 0 0 12px;
-  padding: 8px 12px;
-  background: #2a2412;
-  border-radius: 6px;
-  color: #f3e3b3;
-  font-size: 0.85rem;
-  text-align: center;
+.pb-stage-row {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: stretch;
+  gap: 14px;
 }
 
-.topo {
-  grid-column: 1;
-  grid-row: 2;
-}
-.palco {
-  grid-column: 1;
-  grid-row: 3;
+.pb-workspace {
   position: relative;
-}
-.lateral {
-  grid-column: 2;
-  grid-row: 3;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
 }
 
 .pb-canvas {
   width: 100%;
-  aspect-ratio: 960 / 480;
-  border-radius: 10px;
+  height: 100%;
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 12px;
   overflow: hidden;
   border: 1px solid #1f2a37;
+  background: #0f1722;
 }
+
 .pb-canvas :deep(canvas) {
   display: block;
-  width: 100% !important;
-  height: 100% !important;
+}
+
+.pb-desktop-legend {
+  flex: 0 0 144px;
+  align-self: flex-start;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #0f1722;
+  border: 1px solid #1f2a37;
+}
+
+.pb-bottom-actions {
+  flex-shrink: 0;
+  width: min(100%, 560px);
+  margin: 0 auto;
+  display: flex;
+  gap: 8px;
+}
+
+.pb-btn-clear {
+  flex: 0.28;
+}
+
+.pb-btn-undo {
+  flex: 0.28;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.pb-btn-validate {
+  flex: 0.44;
+}
+
+.pb-pause-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+
+.pb-legend-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(8, 12, 20, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.pb-legend-modal {
+  width: min(340px, 100%);
+  padding: 18px;
+  border-radius: 14px;
+  background: #111927;
+  border: 1px solid #263448;
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.5);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
 }
 
 .digitacao {
@@ -809,13 +1030,15 @@ onBeforeUnmount(() => {
   justify-content: center;
   flex-wrap: wrap;
   gap: 12px;
-  margin-top: 12px;
+  margin-top: 8px;
 }
+
 .digitacao__texto {
   margin: 0;
   color: var(--pb-texto-suave);
   font-family: var(--pb-fonte-codigo);
 }
+
 .digitacao__auto {
   padding: 6px 14px;
   border: 1px solid var(--pb-ok);
@@ -826,68 +1049,37 @@ onBeforeUnmount(() => {
   cursor: pointer;
 }
 
-.pausa {
-  position: absolute;
-  inset: 0;
-  z-index: 5;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  background: #0b0f14;
-  border: 1px solid #5a2a2f;
-  border-radius: 10px;
-}
-.pausa__titulo {
-  margin: 0;
-  font-size: 1.8rem;
-  font-weight: 700;
-  color: var(--pb-destaque);
-}
-.pausa__texto {
-  margin: 0 0 8px;
-  color: var(--pb-texto-suave);
-}
-.pausa__btn {
-  padding: 10px 26px;
-  border: 0;
-  border-radius: 8px;
-  background: var(--pb-ok);
-  color: #06210f;
-  font-size: 1rem;
-  font-weight: 700;
-  cursor: pointer;
-}
-
 .pb-fade-enter-active,
 .pb-fade-leave-active {
   transition: opacity 0.22s ease;
 }
+
 .pb-fade-enter-from,
 .pb-fade-leave-to {
   opacity: 0;
 }
 
-@media (max-width: 900px) {
-  .pb-app {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .topo,
-  .palco {
-    grid-column: 1;
-  }
-  .lateral {
-    grid-column: 1;
-    grid-row: 4;
-    margin-top: 8px;
+@media (max-width: 1079px) {
+  .pb-desktop-legend {
+    display: none;
   }
 }
 
-@media (hover: none) and (pointer: coarse) and (orientation: portrait) {
-  .aviso-giro {
-    display: block;
-    grid-row: 1;
+@media (max-width: 440px) {
+  .pb-undo-label {
+    display: none;
+  }
+
+  .pb-btn-undo {
+    flex: 0.2;
+  }
+
+  .pb-btn-clear {
+    flex: 0.3;
+  }
+
+  .pb-btn-validate {
+    flex: 0.5;
   }
 }
 

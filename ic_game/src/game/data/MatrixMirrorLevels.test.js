@@ -17,33 +17,48 @@ function getByPath(obj, path) {
 }
 
 test("MatrixMirror LEVELS: dimensões, grades e chaves i18n são válidas", () => {
-  assert.ok(LEVELS.length >= 3);
+  assert.equal(LEVELS.length, 20);
+  assert.ok(ptBr.canvas?.matrix?.select, "Rótulo canvas.matrix.select ausente");
 
   for (const level of LEVELS) {
-    const input = toGrid(level.input);
+    const mode = level.mode || "mirror";
     const expected = toGrid(level.expected);
 
-    assert.equal(input.length, level.dimensions.rows);
+    assert.ok(
+      mode === "mirror" || mode === "select",
+      `Modo inválido em ${level.i18nKey}: ${mode}`,
+    );
     assert.equal(expected.length, level.dimensions.rows);
-    assert.equal(input[0].length, level.dimensions.cols);
     assert.equal(expected[0].length, level.dimensions.cols);
 
-    assert.ok(
-      level.axis === "horizontal" || level.axis === "vertical",
-      `Eixo inválido em ${level.i18nKey}`,
-    );
+    if (mode === "mirror") {
+      const input = toGrid(level.input);
+      assert.equal(input.length, level.dimensions.rows);
+      assert.equal(input[0].length, level.dimensions.cols);
 
-    if (level.axis === "vertical") {
-      assert.deepEqual(
-        expected,
-        [...input].reverse(),
-        `Espelhamento vertical incorreto em ${level.i18nKey}`,
+      assert.ok(
+        level.axis === "horizontal" || level.axis === "vertical",
+        `Eixo inválido em ${level.i18nKey}`,
       );
+
+      if (level.axis === "vertical") {
+        assert.deepEqual(
+          expected,
+          [...input].reverse(),
+          `Espelhamento vertical incorreto em ${level.i18nKey}`,
+        );
+      } else {
+        assert.deepEqual(
+          expected,
+          input.map((row) => [...row].reverse()),
+          `Espelhamento horizontal incorreto em ${level.i18nKey}`,
+        );
+      }
     } else {
-      assert.deepEqual(
-        expected,
-        input.map((row) => [...row].reverse()),
-        `Espelhamento horizontal incorreto em ${level.i18nKey}`,
+      const activeCount = expected.flat().filter((cell) => cell === 1).length;
+      assert.ok(
+        activeCount > 0,
+        `Fase select ${level.i18nKey} deve ter ao menos 1 célula marcada`,
       );
     }
 
