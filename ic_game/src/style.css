@@ -54,6 +54,12 @@
   --color-invalid-bg: #fee2e2;
   --color-invalid-shadow: #b91c1c;
 
+  /* Destaque de Desafio / Escolha Especial (Coral Suave) */
+  --color-challenge-accent: #e11d48;
+  --color-challenge-text: #be123c;
+  --color-challenge-bg: rgba(225, 29, 72, 0.1);
+  --color-challenge-border: rgba(225, 29, 72, 0.42);
+
   /* ── Frutiger Aero Lobby Design Tokens ── */
   --aero-sky-top: #7dd3fc;
   --aero-sky-mid: #bae6fd;

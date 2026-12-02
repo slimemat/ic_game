@@ -214,6 +214,7 @@ export const scenes = {
             id: "choiceContinueTask",
             replyId: "choiceContinueTaskMessage",
             next: "replyContinueTask",
+            badges: ["challenge", "bonusXp"],
             onSelect: ({ story }) => {
               story.recordDecision("stage2TimeOfDay", "night");
               story.recordDecision("workedLateDay1", true);
@@ -363,6 +364,97 @@ export const scenes = {
         next: "assistant_intro_matrix",
       },
       assistant_intro_matrix: {
+        speaker: "assistant",
+        emotion: "neutral",
+        next: null,
+      },
+    },
+  },
+  // Briefing pré-Etapa 3: intro aos Padrões Cromáticos + acessibilidade de símbolos
+  "pre-pattern-recognition-3": {
+    start: "intro_chromatic",
+    header: true,
+    nodes: {
+      intro_chromatic: {
+        speaker: "assistant",
+        emotion: "explaining",
+        header: {
+          variant: "default",
+          eyebrowKey: "story.dashboard.ticket_eyebrow",
+          titleKey: "story.stages.stage3.title",
+          participants: ["assistant"],
+        },
+        next: "intro_chromatic_attachment",
+      },
+      intro_chromatic_attachment: {
+        speaker: "assistant",
+        emotion: "neutral",
+        widget: "color_symbols_preview",
+        choices: [
+          {
+            id: "choiceEnableColorSymbols",
+            replyId: "choiceEnableColorSymbolsMessage",
+            next: "replyEnableColorSymbols",
+            onSelect: ({ settings }) => settings.setColorSymbolsEnabled(true),
+          },
+          {
+            id: "choiceKeepColorsOnly",
+            replyId: "choiceKeepColorsOnlyMessage",
+            next: "replyKeepColorsOnly",
+            onSelect: ({ settings }) => settings.setColorSymbolsEnabled(false),
+          },
+        ],
+      },
+      replyEnableColorSymbols: {
+        speaker: "assistant",
+        emotion: "explaining",
+        next: null,
+      },
+      replyKeepColorsOnly: {
+        speaker: "assistant",
+        emotion: "neutral",
+        next: null,
+      },
+    },
+  },
+  // Pós-Etapa 4 (fim do lote de 10 fases do MatrixMirror — placeholder)
+  "post-matrix-mirror-1": {
+    start: "matrix_batch_done",
+    header: true,
+    nodes: {
+      matrix_batch_done: {
+        speaker: "assistant",
+        emotion: "explaining",
+        header: {
+          variant: "default",
+          eyebrowKey: "story.dashboard.ticket_eyebrow",
+          titleKey: "story.stages.stage4.title",
+          participants: ["assistant"],
+        },
+        choices: [
+          {
+            id: "choiceAcceptMatrixChallenge",
+            replyId: "choiceAcceptMatrixChallengeMessage",
+            next: "replyAcceptMatrixChallenge",
+            badges: ["challenge", "bonusXp"],
+            onSelect: ({ story }) =>
+              story.recordDecision("acceptedMatrixHard", true),
+          },
+          {
+            id: "choiceRestAfterMatrix",
+            replyId: "choiceRestAfterMatrixMessage",
+            next: "replyRestAfterMatrix",
+            onSelect: ({ story }) =>
+              story.recordDecision("acceptedMatrixHard", false),
+          },
+        ],
+      },
+      replyAcceptMatrixChallenge: {
+        speaker: "assistant",
+        emotion: "explaining",
+        next: null,
+      },
+      replyRestAfterMatrix: {
         speaker: "assistant",
         emotion: "neutral",
         next: null,

@@ -74,6 +74,9 @@ export const useStoryStore = defineStore("story", () => {
   /** Whether the player has been introduced to the Lobby (HubShell.vue). */
   const lobbyUnlocked = ref(false);
 
+  /** Whether the player has completed or dismissed the Lobby intro tutorial. */
+  const hasSeenLobbyTutorial = ref(false);
+
   /** Completed task/game IDs. */
   const completedTasks = ref([]);
 
@@ -131,6 +134,7 @@ export const useStoryStore = defineStore("story", () => {
           storyDecisions: storyDecisions.value,
           currentDay: currentDay.value,
           lobbyUnlocked: lobbyUnlocked.value,
+          hasSeenLobbyTutorial: hasSeenLobbyTutorial.value,
           completedTasks: completedTasks.value,
         }),
       );
@@ -190,6 +194,7 @@ export const useStoryStore = defineStore("story", () => {
           : {};
       currentDay.value = Math.max(1, Math.trunc(Number(data.currentDay) || 1));
       lobbyUnlocked.value = Boolean(data.lobbyUnlocked);
+      hasSeenLobbyTutorial.value = Boolean(data.hasSeenLobbyTutorial);
       completedTasks.value = Array.isArray(data.completedTasks)
         ? data.completedTasks
         : [];
@@ -269,8 +274,12 @@ export const useStoryStore = defineStore("story", () => {
    * or back to the Story Dashboard.
    */
   function concludeStageAndRoute() {
-    const shouldOpenLobby = Boolean(currentStage.value.opensLobbyOnComplete);
-    if (shouldOpenLobby) {
+    const deferredHardMatrix =
+      currentStage.value.id === "stage-4-matrix-manipulation" &&
+      storyDecisions.value?.acceptedMatrixHard === false;
+    const shouldOpenLobby =
+      Boolean(currentStage.value.opensLobbyOnComplete) || deferredHardMatrix;
+    if (currentStage.value.opensLobbyOnComplete) {
       currentDay.value = Math.max(currentDay.value, 2);
       lobbyUnlocked.value = true;
     }
@@ -393,6 +402,12 @@ export const useStoryStore = defineStore("story", () => {
     save();
   }
 
+  function markLobbyTutorialSeen() {
+    if (hasSeenLobbyTutorial.value) return;
+    hasSeenLobbyTutorial.value = true;
+    save();
+  }
+
   function togglePause() {
     isPaused.value = !isPaused.value;
   }
@@ -413,6 +428,7 @@ export const useStoryStore = defineStore("story", () => {
     storyDecisions.value = {};
     currentDay.value = 1;
     lobbyUnlocked.value = false;
+    hasSeenLobbyTutorial.value = false;
     completedTasks.value = [];
     isPaused.value = false;
 
@@ -440,6 +456,7 @@ export const useStoryStore = defineStore("story", () => {
     storyDecisions,
     currentDay,
     lobbyUnlocked,
+    hasSeenLobbyTutorial,
     completedTasks,
     isPaused,
     // getters
@@ -458,6 +475,7 @@ export const useStoryStore = defineStore("story", () => {
     finishPromotion,
     recordDecision,
     setCurrentDay,
+    markLobbyTutorialSeen,
     setPatternProgress,
     setPaused,
     togglePause,

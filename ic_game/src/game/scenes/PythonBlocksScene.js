@@ -1,20 +1,15 @@
 import Phaser from "phaser";
 import { ALL_LEVELS, DAYS, TOTAL_NORMAL } from "../data/pythonBlocks";
 import {
-  BLOCK_HEIGHT,
-  BLOCK_PAD,
   BLOCK_TYPES,
   CANVAS_HEIGHT,
   CANVAS_WIDTH,
   CODE_FONT,
   HIGHLIGHT_COLOR,
   HIGHLIGHT_COLOR_HARD,
-  INDENT_PX,
-  LINE_Y0,
-  NOTCH_R,
 } from "../data/pythonBlocks/constants";
 import {
-  calculateSceneLayout,
+  calculateResponsiveSceneLayout,
   lineToCode,
   validateLineBlocks,
 } from "../logic/pythonBlocksRules";
@@ -66,7 +61,13 @@ export class PythonBlocksScene extends Phaser.Scene {
 
     this.nivel = ALL_LEVELS[this.nivelAtual] || ALL_LEVELS[0];
     this.codigoCompleto = this.nivel.linhas.map(lineToCode).join("\n");
-    this.layout = calculateSceneLayout(this.nivel.linhas.length);
+    const vw = this.scale?.width || CANVAS_WIDTH;
+    const vh = this.scale?.height || CANVAS_HEIGHT;
+    this.layout = calculateResponsiveSceneLayout(
+      this.nivel.linhas.length,
+      vw,
+      vh,
+    );
     this.toque = isTouchDevice();
     this.limiteClique = this.toque ? 14 : 8;
     this.movimentoReduzido = Boolean(pythonBlocksConfig.reduzirMovimento);
@@ -95,11 +96,25 @@ export class PythonBlocksScene extends Phaser.Scene {
     this.avisoDigitacao = null;
   }
 
+  getTextResolution() {
+    return typeof window !== "undefined"
+      ? Math.min(window.devicePixelRatio || 1, 2)
+      : 1;
+  }
+
   create() {
     this.cameras.main.setBackgroundColor("#0f1722");
     if (!this.movimentoReduzido) {
       this.cameras.main.fadeIn(280, 15, 23, 34);
     }
+
+    const vw = this.scale?.width || CANVAS_WIDTH;
+    const vh = this.scale?.height || CANVAS_HEIGHT;
+    this.layout = calculateResponsiveSceneLayout(
+      this.nivel.linhas.length,
+      vw,
+      vh,
+    );
 
     this.criarTexturas();
     this.criarAmbiente();
@@ -118,18 +133,22 @@ export class PythonBlocksScene extends Phaser.Scene {
       })
       .setDepth(20);
 
-    this.rotuloPaleta = this.add.text(
-      40,
-      this.layout.paletaY - 36,
-      this.translate("pythonBlocks.scene.availableBlocks"),
-      {
-        fontFamily: CODE_FONT,
-        fontSize: "16px",
-        color: "#8b98a5",
-      },
-    );
+    this.rotuloPaleta = this.add
+      .text(
+        this.layout.padX,
+        this.layout.paletaY - this.layout.blockHeight / 2 - 12,
+        this.translate("pythonBlocks.scene.availableBlocks"),
+        {
+          fontFamily: CODE_FONT,
+          fontSize: this.layout.isCompact ? "13px" : "15px",
+          color: "#8b98a5",
+          resolution: this.getTextResolution(),
+        },
+      )
+      .setOrigin(0, 1);
 
     this.configurarInputBlocos();
+    this.scale.on("resize", this.aoRedimensionar, this);
     this.registrarCleanup();
 
     this.emitCallback("onPhaseStarted", {
@@ -195,14 +214,16 @@ export class PythonBlocksScene extends Phaser.Scene {
 
   criarAmbiente() {
     const quantidade = this.toque ? 8 : 16;
+    const { width, height } = this.layout;
     for (let i = 0; i < quantidade; i++) {
-      const x = Phaser.Math.Between(20, CANVAS_WIDTH - 20);
-      const y = Phaser.Math.Between(40, CANVAS_HEIGHT);
+      const x = Phaser.Math.Between(20, Math.max(40, width - 20));
+      const y = Phaser.Math.Between(30, Math.max(60, height));
       const texto = this.add
         .text(x, y, Phaser.Utils.Array.GetRandom(BG_SYMBOLS), {
           fontFamily: CODE_FONT,
-          fontSize: `${Phaser.Math.Between(14, 28)}px`,
+          fontSize: `${Phaser.Math.Between(14, 24)}px`,
           color: "#4cc9f0",
+          resolution: this.getTextResolution(),
         })
         .setAlpha(0.06)
         .setDepth(-10);
@@ -220,8 +241,55 @@ export class PythonBlocksScene extends Phaser.Scene {
     }
   }
 
+  aoRedimensionar(gameSize) {
+    if (!this.scene || !this.scene.isActive() || !this.nivel) return;
+    this.layout = calculateResponsiveSceneLayout(
+      this.nivel.linhas.length,
+      gameSize.width,
+      gameSize.height,
+    );
+
+    if (this.rotuloPaleta?.active) {
+      this.rotuloPaleta.setPosition(
+        this.layout.padX,
+        this.layout.paletaY - this.layout.blockHeight / 2 - 12,
+      );
+    }
+
+    if (this.slotAtual?.active && !this.isTypingMode) {
+      const y = this.layout.lineY0 + this.currentLineIndex * this.layout.passo;
+      const cx = this.layout.width / 2;
+      this.slotAtual
+        .setPosition(cx, y)
+        .setSize(this.layout.slotW, this.layout.alturaSlot);
+      this.brilhoSlot
+        ?.setPosition(cx, y)
+        .setSize(this.layout.slotW + 4, this.layout.alturaSlot + 4);
+      this.areaSlot?.setTo(
+        this.layout.padX,
+        y - this.layout.passo / 2,
+        this.layout.slotW,
+        this.layout.passo,
+      );
+      this.numeroLinha?.setPosition(this.layout.lineNumX, y);
+      this.organizarMontados();
+      this.organizarPaleta(true);
+    }
+
+    if (this.painelIDE?.active) {
+      this.painelIDE.setPosition(this.layout.width / 2, this.layout.height / 2);
+    }
+    if (this.avisoDigitacao?.active) {
+      this.avisoDigitacao.setPosition(
+        this.layout.width / 2,
+        this.layout.height / 2,
+      );
+    }
+  }
+
   registrarCleanup() {
     const cleanup = () => {
+      this.scale?.off("resize", this.aoRedimensionar, this);
       if (this.input && this.input.keyboard) {
         this.input.keyboard.off("keydown", this.aoDigitar, this);
       }
@@ -251,29 +319,34 @@ export class PythonBlocksScene extends Phaser.Scene {
     });
 
     this.nivel.linhas.forEach((linha, i) => {
-      const y = LINE_Y0 + i * this.layout.passo;
+      const y = this.layout.lineY0 + i * this.layout.passo;
       const tokens = i === alvo ? blocosComBug : linha.blocos;
 
       const slot = this.add
-        .rectangle(CANVAS_WIDTH / 2, y, 880, this.layout.alturaSlot, 0x1b2a3a)
+        .rectangle(
+          this.layout.width / 2,
+          y,
+          this.layout.slotW,
+          this.layout.alturaSlot,
+          0x1b2a3a,
+        )
         .setStrokeStyle(2, 0x30363d);
       const numero = this.add
-        .text(52, y, String(i + 1), {
+        .text(this.layout.lineNumX, y, String(i + 1), {
           fontFamily: CODE_FONT,
-          fontSize: "18px",
+          fontSize: this.layout.isCompact ? "15px" : "18px",
           color: "#5c6b7a",
+          resolution: this.getTextResolution(),
         })
         .setOrigin(0, 0.5);
 
-      let x = 80 + linha.indent * INDENT_PX;
       const pecas = tokens.map((token) => {
         const peca = this.criarBloco(token);
         peca.disableInteractive();
         this.input.setDraggable(peca, false);
-        peca.setPosition(x + peca.larg / 2, y);
-        x += peca.larg;
         return peca;
       });
+      this.layoutRowBlocks(pecas, y, linha.indent, { immediate: true });
 
       slot.setInteractive({ useHandCursor: true });
       slot.on("pointerover", () => slot.setStrokeStyle(2, this.corDoSlot()));
@@ -335,8 +408,9 @@ export class PythonBlocksScene extends Phaser.Scene {
   iniciarLinha(indice) {
     this.currentLineIndex = indice;
     const linha = this.linhaAtual();
-    const y = LINE_Y0 + indice * this.layout.passo;
+    const y = this.layout.lineY0 + indice * this.layout.passo;
     const corSlot = this.corDoSlot();
+    const cx = this.layout.width / 2;
 
     this.emitCallback("onLineStarted", {
       indice: this.ehBug ? 1 : indice,
@@ -345,23 +419,24 @@ export class PythonBlocksScene extends Phaser.Scene {
     });
 
     this.slotAtual = this.add
-      .rectangle(CANVAS_WIDTH / 2, y, 880, this.layout.alturaSlot, 0x1b2a3a)
+      .rectangle(cx, y, this.layout.slotW, this.layout.alturaSlot, 0x1b2a3a)
       .setStrokeStyle(2, corSlot);
     this.brilhoSlot = this.add
-      .rectangle(CANVAS_WIDTH / 2, y, 884, this.layout.alturaSlot + 4)
+      .rectangle(cx, y, this.layout.slotW + 4, this.layout.alturaSlot + 4)
       .setStrokeStyle(2, corSlot, 1)
       .setAlpha(0.2);
     this.areaSlot = new Phaser.Geom.Rectangle(
-      40,
+      this.layout.padX,
       y - this.layout.passo / 2,
-      880,
+      this.layout.slotW,
       this.layout.passo,
     );
     this.numeroLinha = this.add
-      .text(52, y, String(indice + 1), {
+      .text(this.layout.lineNumX, y, String(indice + 1), {
         fontFamily: CODE_FONT,
-        fontSize: "18px",
+        fontSize: this.layout.isCompact ? "15px" : "18px",
         color: "#5c6b7a",
+        resolution: this.getTextResolution(),
       })
       .setOrigin(0, 0.5);
 
@@ -403,20 +478,21 @@ export class PythonBlocksScene extends Phaser.Scene {
     const t = this.add
       .text(0, 0, token.texto, {
         fontFamily: CODE_FONT,
-        fontSize: "20px",
+        fontSize: `${this.layout.fontSize}px`,
         color: "#0b0f14",
+        resolution: this.getTextResolution(),
       })
       .setOrigin(0.5);
-    const larg = Math.ceil(t.width) + BLOCK_PAD * 2;
+    const larg = Math.ceil(t.width) + this.layout.blockPad * 2;
+    const alt = this.layout.blockHeight;
 
     const forma = this.add.graphics();
-    const bloco = this.add
-      .container(0, 0, [forma, t])
-      .setSize(larg, BLOCK_HEIGHT);
+    const bloco = this.add.container(0, 0, [forma, t]).setSize(larg, alt);
 
     bloco.texto = token.texto;
     bloco.tipo = token.tipo;
     bloco.larg = larg;
+    bloco.baseScale = 1;
     bloco.noMontado = false;
     bloco.congelado = false;
     bloco.tweenPos = null;
@@ -446,8 +522,8 @@ export class PythonBlocksScene extends Phaser.Scene {
 
   desenharPeca(g, larg, cor, borda) {
     const w2 = larg / 2;
-    const h2 = BLOCK_HEIGHT / 2;
-    const r = NOTCH_R;
+    const h2 = this.layout.blockHeight / 2;
+    const r = this.layout.notchR;
     const pontos = [
       { x: -w2, y: -h2 },
       { x: w2, y: -h2 },
@@ -479,7 +555,7 @@ export class PythonBlocksScene extends Phaser.Scene {
     if (obj.tweenEscala) obj.tweenEscala.stop();
     obj.tweenEscala = this.tweens.add({
       targets: obj,
-      scale: valor,
+      scale: (obj.baseScale || 1) * valor,
       duration: 120,
       ease: "Sine.easeOut",
     });
@@ -545,12 +621,22 @@ export class PythonBlocksScene extends Phaser.Scene {
 
     const outros = this.blocosMontados.filter((b) => b !== obj);
     const indice = outros.filter((b) => b.x < obj.x).length;
-    let x = 80 + this.linhaAtual().indent * INDENT_PX;
-    for (let i = 0; i < indice; i++) x += outros[i].larg;
+    let x =
+      this.layout.codeStartX + this.linhaAtual().indent * this.layout.indentPx;
+    for (let i = 0; i < indice; i++) {
+      x += outros[i].larg * (outros[i].baseScale || 1);
+    }
 
     if (!this.indicadorInsercao) {
       this.indicadorInsercao = this.add
-        .rectangle(x, this.slotAtual.y, 4, BLOCK_HEIGHT + 4, 0xffffff, 0.9)
+        .rectangle(
+          x,
+          this.slotAtual.y,
+          4,
+          this.layout.blockHeight + 4,
+          0xffffff,
+          0.9,
+        )
         .setDepth(5);
     }
     this.indicadorInsercao.setPosition(x, this.slotAtual.y).setVisible(true);
@@ -584,6 +670,8 @@ export class PythonBlocksScene extends Phaser.Scene {
     this.blocosMontados = this.blocosMontados.filter((b) => b !== bloco);
     this.blocosPaleta.push(bloco);
     bloco.noMontado = false;
+    bloco.baseScale = 1;
+    bloco.setScale(1);
     if (!silencioso) pythonBlocksAudio.play("clique");
     this.organizarMontados();
     this.organizarPaleta();
@@ -601,25 +689,59 @@ export class PythonBlocksScene extends Phaser.Scene {
     this.removerDoSlot(this.blocosMontados[this.blocosMontados.length - 1]);
   }
 
-  organizarMontados() {
-    const y = this.slotAtual.y;
-    let x = 80 + this.linhaAtual().indent * INDENT_PX;
-    this.blocosMontados.forEach((b) => {
-      this.moverPara(b, x + b.larg / 2, y, false, "Back.easeOut");
-      x += b.larg;
+  layoutRowBlocks(blocks, y, indent = 0, { immediate = false } = {}) {
+    if (!blocks.length) return;
+    const startX = this.layout.codeStartX + indent * this.layout.indentPx;
+    const maxRight = this.layout.padX + this.layout.slotW - 10;
+    const availableW = Math.max(120, maxRight - startX);
+    const totalW = blocks.reduce((acc, b) => acc + b.larg, 0);
+    const rowScale =
+      totalW > availableW && totalW > 0
+        ? Math.max(0.58, availableW / totalW)
+        : 1;
+
+    let x = startX;
+    blocks.forEach((b) => {
+      b.baseScale = rowScale;
+      b.setScale(rowScale);
+      const stepW = b.larg * rowScale;
+      this.moverPara(
+        b,
+        x + stepW / 2,
+        y,
+        immediate,
+        immediate ? "Sine.easeOut" : "Back.easeOut",
+      );
+      x += stepW;
     });
   }
 
+  organizarMontados() {
+    if (!this.slotAtual) return;
+    this.layoutRowBlocks(
+      this.blocosMontados,
+      this.slotAtual.y,
+      this.linhaAtual().indent,
+    );
+  }
+
   organizarPaleta(imediato = false) {
-    let x = 40;
+    const startX = this.layout.padX;
+    const maxRight = this.layout.width - this.layout.padX;
+    const rowStep = this.layout.blockHeight + 10;
+    const gap = this.layout.notchR * 2 + 6;
+
+    let x = startX;
     let y = this.layout.paletaY;
     this.blocosPaleta.forEach((b) => {
-      if (x + b.larg > CANVAS_WIDTH - 40) {
-        x = 40;
-        y += BLOCK_HEIGHT + 12;
+      b.baseScale = 1;
+      b.setScale(1);
+      if (x + b.larg > maxRight && x > startX) {
+        x = startX;
+        y += rowStep;
       }
       this.moverPara(b, x + b.larg / 2, y, imediato);
-      x += b.larg + NOTCH_R * 2 + 6;
+      x += b.larg + gap;
     });
   }
 
@@ -704,11 +826,18 @@ export class PythonBlocksScene extends Phaser.Scene {
 
     const y = this.slotAtual.y;
     const varredura = this.add
-      .rectangle(40, y, 70, this.layout.alturaSlot, 0xffffff, 0.35)
+      .rectangle(
+        this.layout.padX,
+        y,
+        70,
+        this.layout.alturaSlot,
+        0xffffff,
+        0.35,
+      )
       .setDepth(15);
     this.tweens.add({
       targets: varredura,
-      x: CANVAS_WIDTH - 40,
+      x: this.layout.width - this.layout.padX,
       alpha: 0,
       duration: 520,
       ease: "Sine.easeIn",
@@ -730,7 +859,7 @@ export class PythonBlocksScene extends Phaser.Scene {
     this.blocosMontados.forEach((b) => {
       if (b.tweenAngulo) b.tweenAngulo.stop();
       if (b.tweenEscala) b.tweenEscala.stop();
-      b.setAngle(0).setScale(1);
+      b.setAngle(0).setScale(b.baseScale || 1);
       b.congelado = true;
       b.redesenhar(BLOCK_TYPES[b.tipo].cor, 0x2ecc71);
       b.setAlpha(0.6);
@@ -778,33 +907,41 @@ export class PythonBlocksScene extends Phaser.Scene {
   }
 
   criarPainelIDE() {
+    const panelW = this.layout.slotW;
+    const panelH = Math.min(this.layout.height - 24, 440);
+    const barH = 34;
+    const barY = -panelH / 2 + barH / 2;
+
     const painel = this.add
-      .container(CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2)
+      .container(this.layout.width / 2, this.layout.height / 2)
       .setAlpha(0);
 
     const corpo = this.add
-      .rectangle(0, 0, 880, 440, 0x0d1117)
+      .rectangle(0, 0, panelW, panelH, 0x0d1117)
       .setStrokeStyle(2, 0x30363d);
-    const barra = this.add.rectangle(0, -200, 880, 36, 0x161b22);
+    const barra = this.add.rectangle(0, barY, panelW, barH, 0x161b22);
     const pontos = [0xff5f56, 0xffbd2e, 0x27c93f].map((cor, i) =>
-      this.add.circle(-416 + i * 22, -200, 6, cor),
+      this.add.circle(-panelW / 2 + 20 + i * 20, barY, 5.5, cor),
     );
     const titulo = this.add
-      .text(0, -200, this.nivel.arquivo, {
+      .text(0, barY, this.nivel.arquivo, {
         fontFamily: CODE_FONT,
-        fontSize: "14px",
+        fontSize: this.layout.isCompact ? "12px" : "14px",
         color: "#8b98a5",
+        resolution: this.getTextResolution(),
       })
       .setOrigin(0.5);
 
-    this.txtIDE = this.add.text(-410, -160, "█", {
+    this.txtIDE = this.add.text(-panelW / 2 + 18, barY + barH + 14, "█", {
       fontFamily: CODE_FONT,
-      fontSize: "24px",
+      fontSize: this.layout.isCompact ? "15px" : "22px",
       color: "#3fb950",
-      lineSpacing: 10,
+      lineSpacing: this.layout.isCompact ? 6 : 10,
+      wordWrap: { width: Math.max(180, panelW - 36) },
+      resolution: this.getTextResolution(),
     });
     const linhas = this.add
-      .tileSprite(0, 0, 880, 440, "pb-scanline")
+      .tileSprite(0, 0, panelW, panelH, "pb-scanline")
       .setAlpha(0.12);
 
     painel.add([corpo, barra, ...pontos, titulo, this.txtIDE, linhas]);
@@ -899,19 +1036,23 @@ export class PythonBlocksScene extends Phaser.Scene {
   }
 
   criarAvisoDigitacao() {
+    const boxW = Math.min(this.layout.slotW, 560);
     const fundo = this.add
-      .rectangle(0, 0, 640, 72, 0x000000, 0.82)
+      .rectangle(0, 0, boxW, 64, 0x000000, 0.82)
       .setStrokeStyle(2, 0x3fb950);
     const texto = this.add
       .text(0, 0, this.translate("pythonBlocks.scene.typingPrompt"), {
         fontFamily: CODE_FONT,
-        fontSize: "20px",
+        fontSize: this.layout.isCompact ? "15px" : "20px",
         color: "#3fb950",
+        wordWrap: { width: boxW - 24 },
+        align: "center",
+        resolution: this.getTextResolution(),
       })
       .setOrigin(0.5);
 
     this.avisoDigitacao = this.add
-      .container(CANVAS_WIDTH / 2, CANVAS_HEIGHT / 2, [fundo, texto])
+      .container(this.layout.width / 2, this.layout.height / 2, [fundo, texto])
       .setDepth(30)
       .setAlpha(0);
 
