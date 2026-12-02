@@ -19,10 +19,6 @@ import {
   resolveDayTexts,
   resolveLevelTexts,
 } from "../game/data/pythonBlocks";
-import {
-  CANVAS_HEIGHT,
-  CANVAS_WIDTH,
-} from "../game/data/pythonBlocks/constants";
 import { isLevelUnlocked } from "../game/logic/pythonBlocksRules";
 import { PythonBlocksScene } from "../game/scenes/PythonBlocksScene";
 import { usePythonBlocksTimer } from "../composables/usePythonBlocksTimer";
@@ -567,12 +563,15 @@ onMounted(() => {
   game.value = new Phaser.Game({
     type: Phaser.AUTO,
     parent: gameRoot.value,
-    width: CANVAS_WIDTH,
-    height: CANVAS_HEIGHT,
     backgroundColor: "#0f1722",
+    render: {
+      antialias: true,
+      roundPixels: true,
+    },
     scale: {
-      mode: Phaser.Scale.FIT,
-      autoCenter: Phaser.Scale.CENTER_BOTH,
+      mode: Phaser.Scale.RESIZE,
+      width: "100%",
+      height: "100%",
     },
     scene: [scene],
   });
@@ -914,7 +913,7 @@ onBeforeUnmount(() => {
   flex: 1;
   min-height: 0;
   width: 100%;
-  max-width: 1120px;
+  max-width: 900px;
   margin: 0 auto;
   padding: max(10px, env(safe-area-inset-top)) 12px
     max(12px, env(safe-area-inset-bottom));
@@ -959,8 +958,6 @@ onBeforeUnmount(() => {
 
 .pb-canvas :deep(canvas) {
   display: block;
-  width: 100% !important;
-  height: 100% !important;
 }
 
 .pb-desktop-legend {
