@@ -75,9 +75,8 @@ function playGame(gameId) {
     <LobbyBackdrop :theme="lobbyTheme" />
 
     <header class="hub-header">
-      <div class="brand-pill">
-        <span class="brand-dot" aria-hidden="true"></span>
-        <h1>{{ $t("mainMenu.title") }}</h1>
+      <div class="brand">
+        <span>Tech Not Logic</span>
       </div>
 
       <button
@@ -156,37 +155,10 @@ function playGame(gameId) {
   display: flex;
   justify-content: center;
   padding: max(10px, env(safe-area-inset-top)) 16px 8px;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.72) 0%,
-    rgba(255, 255, 255, 0.36) 100%
-  );
   border-bottom: 1px solid rgba(255, 255, 255, 0.75);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
-
-.brand-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 5px 16px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.92);
-  box-shadow:
-    0 4px 12px rgba(14, 74, 110, 0.1),
-    inset 0 1px 0 rgba(255, 255, 255, 1);
-}
-
-.brand-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #38bdf8 0%, #14b8a6 100%);
-  box-shadow: 0 0 8px rgba(14, 165, 233, 0.65);
-}
-
 .hub-header h1 {
   max-width: none;
   margin: 0;

@@ -16,14 +16,17 @@ export const LOBBY_THEMES = Object.freeze({
   chapter1: Object.freeze({
     id: "chapter-1",
     chapterNumber: 1,
-    skyTop: "#67c8f8",
-    skyMid: "#bae6fd",
-    skyBottom: "#f0f9ff",
-    sunGlow: "rgba(255, 250, 214, 0.85)",
-    horizonGlow: "rgba(160, 236, 208, 0.42)",
-    cloudSprite: chapter1CloudSprite,
-    cloudOpacity: 0.9,
-    orbColor: "rgba(255, 255, 255, 0.45)",
+
+    skyTop: "#1B1B1B",
+    skyMid: "#323131",
+    skyBottom: "#323131",
+
+    sunGlow: "rgba(255, 255, 255, 0.035)",
+    horizonGlow: "rgba(120, 140, 170, 0.06)",
+
+    cloudSprite: null,
+    cloudOpacity: 0,
+    orbColor: "rgba(180, 190, 210, 0.08)",
   }),
   chapter1Night: Object.freeze({
     id: "chapter-1-night",
