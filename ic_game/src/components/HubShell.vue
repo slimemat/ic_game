@@ -76,7 +76,7 @@ function playGame(gameId) {
 
     <header class="hub-header">
       <div class="brand">
-        <span>Tech Not Logic</span>
+        <span class="logotype">Tech No Logic</span>
       </div>
 
       <button
@@ -154,7 +154,7 @@ function playGame(gameId) {
   flex-shrink: 0;
   display: flex;
   justify-content: center;
-  padding: max(10px, env(safe-area-inset-top)) 16px 8px;
+  padding: max(10px, env(safe-area-inset-top)) 16px 10px;
   border-bottom: 1px solid rgba(255, 255, 255, 0.75);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -194,8 +194,14 @@ function playGame(gameId) {
 
 .header-settings-btn:hover {
   background: rgba(255, 255, 255, 0.94);
-  color: var(--aero-accent, #0284c7);
+  color: #f51161;
   transform: translateY(-50%) rotate(20deg);
+}
+
+.logotype {
+  font-family: var(--font-title);
+  font-size: 2rem;
+  color: var(--text-lobby);
 }
 
 .tab-viewport {

@@ -118,7 +118,7 @@ onUnmounted(() => {
   display: grid;
   place-items: center;
   color: #ffffff;
-  background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+  background: #12f423;
   box-shadow: 0 3px 8px rgba(14, 165, 233, 0.28);
 }
 
@@ -126,7 +126,7 @@ onUnmounted(() => {
   margin: 0;
   font-size: 1.05rem;
   font-weight: 700;
-  color: var(--aero-text-primary, #0f172a);
+  color: var(--text-lobby);
 }
 
 .settings-close-btn {
@@ -203,7 +203,7 @@ onUnmounted(() => {
 }
 
 .aero-switch.is-on {
-  background: linear-gradient(135deg, #38bdf8 0%, #0d9488 100%);
+  background: #12f423;
   border-color: rgba(13, 148, 136, 0.6);
 }
 

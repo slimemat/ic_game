@@ -42,11 +42,6 @@ defineEmits(["update:modelValue"]);
   flex-shrink: 0;
   display: flex;
   padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.86) 0%,
-    rgba(240, 249, 255, 0.92) 100%
-  );
   border-top: 1.5px solid rgba(255, 255, 255, 0.95);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
@@ -110,30 +105,17 @@ defineEmits(["update:modelValue"]);
   left: 28%;
   width: 44%;
   height: 3px;
-  border-radius: 0 0 4px 4px;
-  background: linear-gradient(90deg, #0ea5e9, #14b8a6);
+  background: #12f423;
   transform: scaleX(0);
   transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .nav-item.active {
-  color: var(--aero-accent, #0284c7);
+  color: #12f423;
 }
 
 .nav-item.active::before {
   transform: scaleX(1);
-}
-
-.nav-item.active .nav-pill {
-  background: linear-gradient(
-    180deg,
-    rgba(224, 242, 254, 0.95) 0%,
-    rgba(204, 251, 241, 0.78) 100%
-  );
-  border-color: rgba(14, 165, 233, 0.35);
-  box-shadow:
-    0 4px 12px rgba(14, 165, 233, 0.16),
-    inset 0 1px 0 rgba(255, 255, 255, 0.95);
 }
 
 .nav-item:hover:not(.active) .nav-pill {

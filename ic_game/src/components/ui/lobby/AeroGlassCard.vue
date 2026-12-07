@@ -40,36 +40,15 @@ defineProps({
 <style scoped>
 .aero-glass-card {
   position: relative;
-  border-radius: 18px;
   border: 1.5px solid var(--aero-glass-border, rgba(255, 255, 255, 0.85));
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.84) 0%,
-    var(--aero-glass-bg, rgba(255, 255, 255, 0.72)) 100%
-  );
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  box-shadow:
-    var(--aero-glass-shadow),
-    var(--aero-glass-highlight, inset 0 1px 0 rgba(255, 255, 255, 0.95));
   color: var(--aero-text-primary, #0f172a);
   text-align: left;
   transition:
     transform 0.18s ease,
     border-color 0.18s ease,
     box-shadow 0.18s ease;
-}
-
-.aero-glass-card--elevated {
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.94) 0%,
-    rgba(240, 249, 255, 0.84) 100%
-  );
-  box-shadow:
-    0 16px 36px rgba(14, 74, 110, 0.18),
-    0 4px 10px rgba(14, 74, 110, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.98);
 }
 
 .aero-glass-card--accent {

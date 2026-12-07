@@ -173,11 +173,8 @@ const { summary } = useRestSummary();
   display: grid;
   place-items: center;
   color: #ffffff;
-  background: linear-gradient(135deg, #38bdf8 0%, #0d9488 100%);
-  border: 1px solid rgba(255, 255, 255, 0.75);
-  box-shadow:
-    0 4px 10px rgba(14, 165, 233, 0.25),
-    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  background: #12f423;
+  box-shadow: 0 1px 10px #12f423;
 }
 
 .role-meta {
@@ -194,26 +191,26 @@ const { summary } = useRestSummary();
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--aero-text-muted, #475569);
+  color: var(--text-lobby);
 }
 
 .role-title {
   font-size: 1.05rem;
   font-weight: 700;
   line-height: 1.2;
-  color: var(--aero-text-primary, #0f172a);
+  color: var(--text-lobby);
 }
 
 .xp-total-pill {
   flex-shrink: 0;
+  border-radius: 20px;
   padding: 5px 10px;
-  border-radius: 999px;
-  background: rgba(14, 165, 233, 0.14);
-  border: 1px solid rgba(14, 165, 233, 0.32);
+  background: #f5116126;
+  border: 1px solid #f51161;
   font-family: var(--font-mono);
   font-size: 0.74rem;
   font-weight: 700;
-  color: #0369a1;
+  color: #c50e4e;
 }
 
 .xp-progress-block {
@@ -234,7 +231,7 @@ const { summary } = useRestSummary();
 .aero-xp-fill {
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #38bdf8 0%, #14b8a6 100%);
+  background: #f51161;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
   transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
@@ -243,8 +240,8 @@ const { summary } = useRestSummary();
   margin: 0;
   font-family: var(--font-mono);
   font-size: 0.72rem;
-  font-weight: 600;
-  color: var(--aero-text-secondary, #334155);
+  font-weight: 300;
+  color: var(--text-lobby);
 }
 
 /* ── Airy Center Hero Space ── */
@@ -261,16 +258,14 @@ const { summary } = useRestSummary();
   align-items: center;
   gap: 6px;
   padding: 6px 14px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.65);
-  border: 1px solid rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(255, 255, 255, 0.75);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   box-shadow: 0 6px 18px rgba(14, 74, 110, 0.12);
   font-family: var(--font-mono);
   font-size: 0.74rem;
   font-weight: 700;
-  color: #0369a1;
+  color: var(--text-lobby);
 }
 
 /* ── Bottom Floating Play Card ── */
@@ -294,11 +289,8 @@ const { summary } = useRestSummary();
   display: grid;
   place-items: center;
   color: #ffffff;
-  background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
-  border: 1px solid rgba(255, 255, 255, 0.75);
-  box-shadow:
-    0 5px 12px rgba(2, 132, 199, 0.28),
-    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  background: #12f423;
+  box-shadow: 0 1px 10px #12f423;
 }
 
 .mission-copy {
@@ -323,18 +315,18 @@ const { summary } = useRestSummary();
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--aero-accent, #0284c7);
+  color: var(--text-lobby);
 }
 
 .reward-pill {
   padding: 2px 8px;
-  border-radius: 999px;
-  background: rgba(20, 184, 166, 0.16);
-  border: 1px solid rgba(15, 118, 110, 0.25);
+  border-radius: 20px;
   font-family: var(--font-mono);
   font-size: 0.68rem;
   font-weight: 700;
-  color: var(--aero-teal-deep, #0f766e);
+  color: #f51161;
+  background: #f5116126;
+  border: 1px solid #f51161;
 }
 
 .mission-title {
@@ -342,7 +334,7 @@ const { summary } = useRestSummary();
   font-size: 1.08rem;
   font-weight: 700;
   line-height: 1.25;
-  color: var(--aero-text-primary, #0f172a);
+  color: var(--text-lobby);
 }
 
 .all-done-block {
