@@ -92,8 +92,8 @@
     "home": {
       "chapter_badge": "Capítulo {chapter} • Dia {day}",
       "active_ticket": "Chamado Ativo",
-      "btn_start": "Iniciar Jogo",
-      "btn_continue": "Continuar Jogo",
+      "btn_start": "Iniciar o Jogo",
+      "btn_continue": "Continuar o Jogo",
       "all_done": "Você concluiu todos os chamados desta versão. Aproveite o café! ☕"
     },
     "challenges": {

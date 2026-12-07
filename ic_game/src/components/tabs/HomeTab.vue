@@ -115,18 +115,17 @@ const { summary } = useRestSummary();
         </div>
 
         <AeroActionButton
-          variant="primary"
+          variant="tech"
           size="lg"
           block
           icon="play"
-          @click="$emit('start-story')"
-        >
-          {{
+          :label="
             summary.hasProgress
-              ? $t("hub.home.btn_continue")
-              : $t("hub.home.btn_start")
-          }}
-        </AeroActionButton>
+              ? $t('hub.home.btn_continue')
+              : $t('hub.home.btn_start')
+          "
+          @click="$emit('start-story')"
+        />
       </template>
 
       <div v-else class="all-done-block">
