@@ -346,6 +346,8 @@ onUnmounted(() => {
   align-items: center;
   justify-content: center;
   padding: 16px;
+  font-family: var(--font-main);
+  -webkit-font-smoothing: antialiased;
   background: var(--lobby-modal-backdrop-bg, rgba(15, 23, 42, 0.45));
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
