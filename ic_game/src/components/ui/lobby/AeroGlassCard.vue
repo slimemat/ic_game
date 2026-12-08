@@ -40,10 +40,13 @@ defineProps({
 <style scoped>
 .aero-glass-card {
   position: relative;
-  border: 1.5px solid var(--aero-glass-border, rgba(255, 255, 255, 0.85));
+  border-radius: var(--lobby-card-radius, 18px);
+  border: 1.5px solid var(--lobby-card-border, rgba(255, 255, 255, 0.85));
+  background: var(--lobby-card-bg);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  color: var(--aero-text-primary, #0f172a);
+  box-shadow: var(--lobby-card-shadow);
+  color: var(--lobby-text-primary, #0f172a);
   text-align: left;
   transition:
     transform 0.18s ease,
@@ -51,24 +54,21 @@ defineProps({
     box-shadow 0.18s ease;
 }
 
+.aero-glass-card--elevated {
+  background: var(--lobby-card-elevated-bg);
+  box-shadow: var(--lobby-card-elevated-shadow);
+}
+
 .aero-glass-card--accent {
-  border-color: rgba(14, 165, 233, 0.58);
-  background: linear-gradient(
-    180deg,
-    rgba(224, 242, 254, 0.92) 0%,
-    rgba(240, 253, 250, 0.82) 100%
-  );
-  box-shadow:
-    0 12px 28px rgba(2, 132, 199, 0.18),
-    inset 0 1px 0 rgba(255, 255, 255, 0.98);
+  border-color: var(--lobby-card-accent-border);
+  background: var(--lobby-card-accent-bg);
+  box-shadow: var(--lobby-card-accent-shadow);
 }
 
 .aero-glass-card--subtle {
-  background: var(--aero-glass-bg-subtle, rgba(255, 255, 255, 0.54));
-  border-color: rgba(255, 255, 255, 0.68);
-  box-shadow:
-    0 6px 18px rgba(14, 74, 110, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  background: var(--lobby-card-subtle-bg);
+  border-color: var(--lobby-card-subtle-border);
+  box-shadow: var(--lobby-card-subtle-shadow);
 }
 
 .aero-glass-card--pad-none {
@@ -93,15 +93,13 @@ defineProps({
 
 .aero-glass-card.is-interactive:hover,
 .aero-glass-card.is-interactive:focus-visible {
-  border-color: rgba(14, 165, 233, 0.68);
+  border-color: var(--lobby-card-hover-border);
   transform: translateY(-2px);
-  box-shadow:
-    0 14px 32px rgba(2, 132, 199, 0.2),
-    inset 0 1px 0 rgba(255, 255, 255, 0.98);
+  box-shadow: var(--lobby-card-hover-shadow);
 }
 
 .aero-glass-card.is-interactive:focus-visible {
-  outline: 2px solid var(--aero-accent, #0284c7);
+  outline: 2px solid var(--lobby-accent, #0284c7);
   outline-offset: 2px;
 }
 

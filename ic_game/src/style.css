@@ -1,10 +1,5 @@
 @import url("https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=DM+Mono:wght@400;500&family=Kalam:wght@400;700&family=Patrick+Hand&family=Space+Grotesk:wght@400;500;600;700&display=swap");
-
-@font-face {
-  font-family: "No Continue";
-  src: url("assets\font\gomarice_no_continue") format("ttf");
-  font-style: normal;
-}
+@import "./styles/themes/index.css";
 
 :root {
   /* Brand Colors */
@@ -22,7 +17,6 @@
   --bg-header: #1e293b;
 
   --text-main: #edf2f4;
-  --text-lobby: #f4f4f4;
   --text-muted: #a8bcc2;
   --text-dim: #9ab0b7;
 
@@ -37,7 +31,6 @@
 
   --font-main: "Space Grotesk", sans-serif;
   --font-mono: "DM Mono", monospace;
-  --font-title: "No Continue", sans-serif;
   --font-handwritten:
     "Caveat", "Kalam", "Patrick Hand", "Comic Sans MS", cursive; /* post-its / anotações */
 
@@ -67,28 +60,6 @@
   --color-challenge-text: #be123c;
   --color-challenge-bg: rgba(225, 29, 72, 0.1);
   --color-challenge-border: rgba(225, 29, 72, 0.42);
-
-  /* ── Frutiger Aero Lobby Design Tokens ── */
-  --aero-sky-top: #7dd3fc;
-  --aero-sky-mid: #bae6fd;
-  --aero-sky-bottom: #f0f9ff;
-  --aero-accent: #0284c7;
-  --aero-accent-bright: #0ea5e9;
-  --aero-teal: #14b8a6;
-  --aero-teal-deep: #0f766e;
-
-  --aero-glass-bg: rgba(255, 255, 255, 0.72);
-  --aero-glass-bg-strong: rgba(255, 255, 255, 0.88);
-  --aero-glass-bg-subtle: rgba(255, 255, 255, 0.52);
-  --aero-glass-border: rgba(255, 255, 255, 0.82);
-  --aero-glass-border-soft: rgba(14, 165, 233, 0.22);
-  --aero-glass-shadow:
-    0 10px 28px rgba(14, 74, 110, 0.14), 0 2px 6px rgba(14, 74, 110, 0.08);
-  --aero-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.95);
-
-  --aero-text-primary: #0f172a;
-  --aero-text-secondary: #334155;
-  --aero-text-muted: #475569;
 }
 
 * {
@@ -527,9 +498,10 @@ h1 {
 }
 
 .btn-tactile {
-  --btn-bg: #12f423;
-  --btn-bg-hover: #0eca1e;
+  --btn-bg: #14b8a6;
+  --btn-bg-hover: #0d9488;
   --btn-border: #0f766e;
+  --btn-shadow: #0f766e;
   --btn-color: #ffffff;
 
   display: inline-flex;
@@ -539,7 +511,7 @@ h1 {
   min-height: 44px;
   padding: 8px 16px;
   border-radius: 8px;
-  border: none;
+  border: 2px solid var(--btn-border);
   background-color: var(--btn-bg);
   color: var(--btn-color);
   font-family: var(--font-main);
@@ -550,7 +522,7 @@ h1 {
   cursor: pointer;
   user-select: none;
   touch-action: manipulation;
-  box-shadow: 0 1px 10px #12f423;
+  box-shadow: 0 4px 0 var(--btn-shadow);
   transition:
     transform 0.12s ease,
     background-color 0.15s ease,
@@ -579,9 +551,10 @@ h1 {
 }
 
 .btn-tactile--primary {
-  --btn-bg: #12f423;
-  --btn-bg-hover: #0eca1e;
-  --btn-shadow: #12f423;
+  --btn-bg: #14b8a6;
+  --btn-bg-hover: #0d9488;
+  --btn-border: #0f766e;
+  --btn-shadow: #0f766e;
   --btn-color: #ffffff;
 }
 

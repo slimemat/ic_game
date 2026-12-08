@@ -53,6 +53,21 @@
       "open_aria": "Abrir configurações",
       "title": "Configurações",
       "close": "Fechar configurações",
+      "section_display": "Aparência e Exibição",
+      "section_accessibility": "Acessibilidade",
+      "theme_label": "Tema do Lobby",
+      "theme_desc": "Altera o visual, cores e efeitos da área de descanso.",
+      "theme_active": "Ativo",
+      "themes": {
+        "frutiger_aero": {
+          "name": "Frutiger Aero",
+          "desc": "Visual clássico translúcido com céu azul e nuvens."
+        },
+        "tech_no_logic": {
+          "name": "Tech No Logic",
+          "desc": "Modo noturno neon com céu estrelado e terminal retrô."
+        }
+      },
       "color_symbols_label": "Símbolos nas cores",
       "color_symbols_desc": "Exibe símbolos geométricos sobre os círculos coloridos nos padrões cromáticos (acessibilidade)."
     },
@@ -92,8 +107,8 @@
     "home": {
       "chapter_badge": "Capítulo {chapter} • Dia {day}",
       "active_ticket": "Chamado Ativo",
-      "btn_start": "Iniciar o Jogo",
-      "btn_continue": "Continuar o Jogo",
+      "btn_start": "Iniciar Jogo",
+      "btn_continue": "Continuar Jogo",
       "all_done": "Você concluiu todos os chamados desta versão. Aproveite o café! ☕"
     },
     "challenges": {
@@ -436,6 +451,10 @@
     "jump": "Pular"
   },
   "story": {
+    "companies": {
+      "logicompany": "Logicompany",
+      "techNoLogic": "Tech No Logic"
+    },
     "variables": {
       "assistantName": "Malu",
       "managerName": "Sérgio W.",

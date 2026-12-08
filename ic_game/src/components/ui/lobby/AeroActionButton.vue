@@ -1,5 +1,7 @@
 <script setup>
-import { computed, ref, watch, onBeforeUnmount } from "vue";
+import { computed, onBeforeUnmount, ref, watch } from "vue";
+import { useSettingsStore } from "../../../stores/settings";
+import { getUiTheme } from "../../../game/data/uiThemes";
 import AppIcon from "../AppIcon.vue";
 
 const props = defineProps({
@@ -7,14 +9,9 @@ const props = defineProps({
     type: String,
     default: "primary",
     validator: (value) =>
-      [
-        "primary",
-        "secondary",
-        "danger",
-        "danger-soft",
-        "ghost-link",
-        "tech",
-      ].includes(value),
+      ["primary", "secondary", "danger", "danger-soft", "ghost-link"].includes(
+        value,
+      ),
   },
   size: {
     type: String,
@@ -43,6 +40,14 @@ const props = defineProps({
   },
 });
 
+const settings = useSettingsStore();
+const activeTheme = computed(() => getUiTheme(settings.uiThemeId));
+const isTechButton = computed(
+  () =>
+    activeTheme.value.buttonEffect === "scramble" &&
+    props.variant === "primary",
+);
+
 const iconSize = computed(() => {
   if (props.size === "sm") return 15;
   if (props.size === "lg") return 19;
@@ -52,36 +57,46 @@ const iconSize = computed(() => {
 const buttonClasses = computed(() => [
   "btn-tactile",
   `btn-tactile--${props.variant}`,
-  props.variant !== "ghost-link" && props.variant !== "tech"
+  props.variant !== "ghost-link" && !isTechButton.value
     ? "btn-tactile--gloss"
     : "",
+  isTechButton.value ? "aero-btn--tech" : "",
   props.size !== "md" ? `btn-tactile--${props.size}` : "",
   props.block ? "btn-tactile--block" : "",
 ]);
 
-const animatedLabel = ref("");
+const SCRAMBLE_CHARS = "!<>-_\\/[]{}—=+*^?#";
+const animatedLabel = ref(props.label ?? "");
 const isAnimating = ref(false);
-
 let animationInterval = null;
 
-const scrambleCharacters = "!<>-_\\/[]{}—=+*^?#";
+function stopScramble() {
+  if (animationInterval !== null) {
+    clearInterval(animationInterval);
+    animationInterval = null;
+  }
+}
+
+function prefersReducedMotion() {
+  return (
+    typeof window !== "undefined" &&
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches
+  );
+}
 
 function randomCharacters(text) {
   return Array.from(text)
-    .map((character) => {
-      // Preserva os espaços entre as palavras
-      if (character === " ") return " ";
-
-      return scrambleCharacters[
-        Math.floor(Math.random() * scrambleCharacters.length)
-      ];
-    })
+    .map((character) =>
+      character === " "
+        ? " "
+        : SCRAMBLE_CHARS[Math.floor(Math.random() * SCRAMBLE_CHARS.length)],
+    )
     .join("");
 }
 
 function animateLabel(text) {
-  // Interrompe uma animação anterior, caso exista
-  clearInterval(animationInterval);
+  stopScramble();
 
   if (!text) {
     animatedLabel.value = "";
@@ -89,21 +104,23 @@ function animateLabel(text) {
     return;
   }
 
+  if (!isTechButton.value || prefersReducedMotion()) {
+    animatedLabel.value = text;
+    isAnimating.value = false;
+    return;
+  }
+
   const characters = Array.from(text);
-
-  isAnimating.value = true;
-
   const duration = 1200;
   const interval = 35;
   const startTime = Date.now();
 
+  isAnimating.value = true;
   animatedLabel.value = randomCharacters(text);
 
   animationInterval = setInterval(() => {
     const elapsed = Date.now() - startTime;
     const progress = Math.min(elapsed / duration, 1);
-
-    // Revela os caracteres gradualmente, da esquerda para a direita
     const revealed = Math.floor(progress * characters.length);
 
     const remainingText = characters
@@ -111,9 +128,7 @@ function animateLabel(text) {
       .map((character) =>
         character === " "
           ? " "
-          : scrambleCharacters[
-              Math.floor(Math.random() * scrambleCharacters.length)
-            ],
+          : SCRAMBLE_CHARS[Math.floor(Math.random() * SCRAMBLE_CHARS.length)],
       )
       .join("");
 
@@ -121,8 +136,7 @@ function animateLabel(text) {
       characters.slice(0, revealed).join("") + remainingText;
 
     if (progress >= 1) {
-      clearInterval(animationInterval);
-
+      stopScramble();
       animatedLabel.value = text;
       isAnimating.value = false;
     }
@@ -130,17 +144,20 @@ function animateLabel(text) {
 }
 
 watch(
-  () => props.label,
-  (newLabel) => {
+  [() => props.label, isTechButton],
+  ([newLabel]) => {
     if (newLabel !== null) {
       animateLabel(newLabel);
+    } else {
+      stopScramble();
+      isAnimating.value = false;
     }
   },
   { immediate: true },
 );
 
 onBeforeUnmount(() => {
-  clearInterval(animationInterval);
+  stopScramble();
 });
 </script>
 
@@ -152,7 +169,6 @@ onBeforeUnmount(() => {
     :aria-label="label !== null ? label : undefined"
   >
     <AppIcon v-if="icon" :name="icon" :size="iconSize" class="aero-btn-icon" />
-
     <span
       class="aero-btn-label"
       :class="{ 'is-scrambling': isAnimating }"
@@ -161,13 +177,32 @@ onBeforeUnmount(() => {
       <template v-if="label !== null">
         {{ animatedLabel }}
       </template>
-
       <slot v-else />
     </span>
   </button>
 </template>
 
 <style scoped>
+.btn-tactile--primary {
+  --btn-bg: var(--lobby-btn-primary-bg, #14b8a6);
+  --btn-bg-hover: var(--lobby-btn-primary-bg-hover, #0d9488);
+  --btn-border: var(--lobby-btn-primary-border, #0f766e);
+  --btn-shadow: var(--lobby-btn-primary-shadow, #0f766e);
+  --btn-color: var(--lobby-btn-primary-color, #ffffff);
+}
+
+.btn-tactile--secondary {
+  --btn-bg: var(--lobby-btn-secondary-bg, #f1f5f9);
+  --btn-bg-hover: var(--lobby-btn-secondary-bg-hover, #e2e8f0);
+  --btn-border: var(--lobby-btn-secondary-border, #94a3b8);
+  --btn-shadow: var(--lobby-btn-secondary-shadow, #94a3b8);
+  --btn-color: var(--lobby-btn-secondary-color, #1e293b);
+}
+
+.btn-tactile--ghost-link {
+  --btn-color: var(--lobby-btn-ghost-link-color, #b91c1c);
+}
+
 .aero-btn-icon,
 .aero-btn-label {
   position: relative;
@@ -178,56 +213,37 @@ onBeforeUnmount(() => {
   flex-shrink: 0;
 }
 
-.btn-tactile--tech {
-  --btn-default-bg: rgb(41, 41, 41);
-  --btn-hover-bg: rgb(51, 51, 51);
-
-  box-sizing: border-box;
-  padding: 15px 20px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-
-  color: #fff;
-  background: var(--btn-default-bg);
-
-  border: 1px solid rgba(255, 255, 255, 0.08);
+.aero-btn--tech {
+  border-width: 1px;
   border-radius: 6px;
-
-  font-family: var(--font-main);
-  font-size: 16px;
-  font-weight: 600;
-
-  cursor: pointer;
-  overflow: hidden;
-
-  transition: background 0.3s;
+  box-shadow: none;
+  gap: 10px;
+  transition: background-color 0.25s ease;
 }
 
-.btn-tactile--tech:hover,
-.btn-tactile--tech:focus-visible {
-  background: var(--btn-hover-bg);
+.aero-btn--tech:hover:not(:disabled) {
+  transform: none;
+  box-shadow: none;
 }
 
-.btn-tactile--tech .aero-btn-label {
-  letter-spacing: 0.1rem;
+.aero-btn--tech:active:not(:disabled) {
+  transform: scale(0.99);
+  box-shadow: none;
+}
+
+.aero-btn--tech .aero-btn-label {
+  letter-spacing: 0.08rem;
   white-space: nowrap;
-  transition: color 0.2s;
+  transition: color 0.2s ease;
 }
 
-.btn-tactile--tech .aero-btn-label.is-scrambling {
-  color: #12f423;
-}
-
-.btn-tactile--tech:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
+.aero-btn--tech .aero-btn-label.is-scrambling {
+  color: var(--lobby-btn-scramble-color, #12f423);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .btn-tactile--tech {
+  .aero-btn--tech,
+  .aero-btn--tech .aero-btn-label {
     transition: none;
   }
 }

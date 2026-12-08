@@ -1,0 +1,206 @@
+/**
+ * Tech No Logic Lobby Theme
+ *
+ * Dark retro-terminal prototype adapted from PR #78 (style/001-color) with
+ * high-contrast semantic tokens covering all 5 Lobby tabs and settings modal.
+ */
+
+@font-face {
+  font-family: "No Continue";
+  src: url("../../assets/font/gomarice_no_continue.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+[data-lobby-theme="tech-no-logic"] {
+  /* Override legacy aliases inside Lobby scope */
+  --aero-accent: #12f423;
+  --aero-accent-bright: #12f423;
+  --aero-teal: #12f423;
+  --aero-teal-deep: #ff4d88;
+  --aero-text-primary: #f4f4f4;
+  --aero-text-secondary: #d4d4d8;
+  --aero-text-muted: #a1a1aa;
+
+  /* ── Semantic Lobby Tokens ── */
+  --lobby-text-primary: #f4f4f4;
+  --lobby-text-secondary: #d4d4d8;
+  --lobby-text-muted: #a1a1aa;
+  --lobby-accent: #12f423;
+  --lobby-accent-bright: #12f423;
+  --lobby-teal-deep: #ff4d88;
+  --lobby-font-brand: "No Continue", var(--font-main);
+
+  /* Header */
+  --lobby-header-bg: rgba(27, 27, 27, 0.45);
+  --lobby-header-border: rgba(255, 255, 255, 0.25);
+  --lobby-brand-bg: transparent;
+  --lobby-brand-border: transparent;
+  --lobby-brand-shadow: none;
+  --lobby-brand-dot-bg: #12f423;
+  --lobby-brand-dot-shadow: 0 0 10px rgba(18, 244, 35, 0.85);
+  --lobby-settings-btn-bg: rgba(255, 255, 255, 0.12);
+  --lobby-settings-btn-bg-hover: rgba(255, 255, 255, 0.22);
+  --lobby-settings-btn-border: rgba(255, 255, 255, 0.28);
+  --lobby-settings-btn-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  --lobby-settings-btn-color: #f4f4f4;
+  --lobby-settings-btn-hover-color: #f51161;
+
+  /* Cards */
+  --lobby-card-radius: 10px;
+  --lobby-card-border: rgba(255, 255, 255, 0.24);
+  --lobby-card-bg: linear-gradient(
+    180deg,
+    rgba(36, 36, 40, 0.72) 0%,
+    rgba(24, 24, 28, 0.68) 100%
+  );
+  --lobby-card-shadow:
+    0 12px 28px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --lobby-card-elevated-bg: linear-gradient(
+    180deg,
+    rgba(34, 34, 38, 0.88) 0%,
+    rgba(22, 22, 26, 0.84) 100%
+  );
+  --lobby-card-elevated-shadow:
+    0 16px 36px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  --lobby-card-accent-border: rgba(18, 244, 35, 0.45);
+  --lobby-card-accent-bg: linear-gradient(
+    180deg,
+    rgba(32, 38, 36, 0.84) 0%,
+    rgba(24, 26, 30, 0.82) 100%
+  );
+  --lobby-card-accent-shadow:
+    0 10px 26px rgba(18, 244, 35, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  --lobby-card-subtle-bg: rgba(30, 30, 34, 0.62);
+  --lobby-card-subtle-border: rgba(255, 255, 255, 0.18);
+  --lobby-card-subtle-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+  --lobby-card-hover-border: rgba(18, 244, 35, 0.75);
+  --lobby-card-hover-shadow: 0 12px 28px rgba(18, 244, 35, 0.18);
+
+  /* Bottom Navigation */
+  --lobby-nav-bg: rgba(20, 20, 24, 0.72);
+  --lobby-nav-border: rgba(255, 255, 255, 0.32);
+  --lobby-nav-shadow: 0 -8px 24px rgba(0, 0, 0, 0.45);
+  --lobby-nav-indicator-bg: #12f423;
+  --lobby-nav-indicator-radius: 0;
+  --lobby-nav-active-color: #12f423;
+  --lobby-nav-active-pill-bg: rgba(18, 244, 35, 0.12);
+  --lobby-nav-active-pill-border: rgba(18, 244, 35, 0.32);
+  --lobby-nav-active-pill-shadow: 0 0 12px rgba(18, 244, 35, 0.15);
+  --lobby-nav-hover-pill-bg: rgba(255, 255, 255, 0.08);
+  --lobby-nav-active-icon-filter: drop-shadow(0 0 8px rgba(18, 244, 35, 0.55));
+  --lobby-nav-highlight-border: rgba(18, 244, 35, 0.8);
+  --lobby-nav-highlight-shadow:
+    0 -4px 28px rgba(18, 244, 35, 0.35), 0 0 0 2px rgba(18, 244, 35, 0.4);
+
+  /* Badges, Pills & Progress */
+  --lobby-badge-color: #071609;
+  --lobby-badge-primary-bg: #12f423;
+  --lobby-badge-primary-border: 1px solid rgba(18, 244, 35, 0.8);
+  --lobby-badge-primary-shadow: 0 1px 12px rgba(18, 244, 35, 0.65);
+  --lobby-badge-secondary-bg: #12f423;
+  --lobby-badge-secondary-border: 1px solid rgba(18, 244, 35, 0.8);
+  --lobby-badge-secondary-shadow: 0 1px 10px rgba(18, 244, 35, 0.55);
+
+  --lobby-pill-accent-bg: rgba(245, 17, 97, 0.16);
+  --lobby-pill-accent-border: #f51161;
+  --lobby-pill-accent-color: #ff669c;
+  --lobby-pill-accent-radius: 20px;
+
+  --lobby-pill-reward-bg: rgba(245, 17, 97, 0.16);
+  --lobby-pill-reward-border: #f51161;
+  --lobby-pill-reward-color: #ff669c;
+  --lobby-pill-reward-radius: 20px;
+
+  --lobby-chapter-pill-bg: rgba(27, 27, 30, 0.72);
+  --lobby-chapter-pill-border: rgba(255, 255, 255, 0.45);
+  --lobby-chapter-pill-shadow: 0 6px 18px rgba(0, 0, 0, 0.42);
+  --lobby-chapter-pill-color: #f4f4f4;
+  --lobby-chapter-pill-radius: 6px;
+
+  --lobby-progress-track-bg: rgba(255, 255, 255, 0.12);
+  --lobby-progress-track-border: rgba(255, 255, 255, 0.2);
+  --lobby-progress-track-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
+  --lobby-progress-fill-bg: #f51161;
+  --lobby-progress-fill-shadow: 0 0 10px rgba(245, 17, 97, 0.55);
+
+  /* Sub-surfaces & Modals */
+  --lobby-modal-backdrop-bg: rgba(0, 0, 0, 0.68);
+  --lobby-surface-soft-bg: rgba(255, 255, 255, 0.06);
+  --lobby-surface-soft-border: rgba(255, 255, 255, 0.16);
+  --lobby-surface-soft-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  --lobby-surface-locked-bg: rgba(255, 255, 255, 0.03);
+
+  --lobby-close-btn-bg: rgba(255, 255, 255, 0.1);
+  --lobby-close-btn-bg-hover: rgba(245, 17, 97, 0.25);
+  --lobby-close-btn-border: rgba(255, 255, 255, 0.24);
+
+  --lobby-switch-bg: rgba(255, 255, 255, 0.18);
+  --lobby-switch-border: rgba(255, 255, 255, 0.28);
+  --lobby-switch-on-bg: #12f423;
+  --lobby-switch-on-border: rgba(18, 244, 35, 0.85);
+
+  --lobby-status-circle-bg: rgba(255, 255, 255, 0.08);
+  --lobby-status-circle-border: rgba(255, 255, 255, 0.24);
+  --lobby-status-done-bg: rgba(18, 244, 35, 0.18);
+  --lobby-status-done-border: rgba(18, 244, 35, 0.55);
+  --lobby-status-done-color: #4ade80;
+  --lobby-status-current-border: rgba(18, 244, 35, 0.9);
+  --lobby-divider-color: rgba(255, 255, 255, 0.14);
+
+  /* Lobby Buttons (scoped to AeroActionButton) */
+  --lobby-btn-primary-bg: rgb(41, 41, 41);
+  --lobby-btn-primary-bg-hover: rgb(51, 51, 51);
+  --lobby-btn-primary-border: rgba(255, 255, 255, 0.16);
+  --lobby-btn-primary-shadow: transparent;
+  --lobby-btn-primary-color: #ffffff;
+  --lobby-btn-secondary-bg: rgba(255, 255, 255, 0.1);
+  --lobby-btn-secondary-bg-hover: rgba(255, 255, 255, 0.18);
+  --lobby-btn-secondary-border: rgba(255, 255, 255, 0.25);
+  --lobby-btn-secondary-shadow: rgba(0, 0, 0, 0.45);
+  --lobby-btn-secondary-color: #f4f4f4;
+  --lobby-btn-ghost-link-color: #fb7185;
+  --lobby-btn-scramble-color: #12f423;
+
+  /* Profile / Ranking / Story / Customizer specifics */
+  --lobby-avatar-start: #12f423;
+  --lobby-avatar-border: rgba(255, 255, 255, 0.35);
+  --lobby-avatar-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+  --lobby-rank-me-border: rgba(18, 244, 35, 0.72);
+  --lobby-rank-me-shadow: 0 8px 24px rgba(18, 244, 35, 0.16);
+  --lobby-rank-pos-bg: rgba(255, 255, 255, 0.08);
+  --lobby-podium-gold-bg: rgba(250, 204, 21, 0.2);
+  --lobby-podium-gold-color: #fde047;
+  --lobby-podium-gold-border: rgba(250, 204, 21, 0.5);
+  --lobby-podium-silver-bg: rgba(148, 163, 184, 0.2);
+  --lobby-podium-silver-color: #e2e8f0;
+  --lobby-podium-silver-border: rgba(148, 163, 184, 0.45);
+  --lobby-podium-bronze-bg: rgba(251, 146, 60, 0.2);
+  --lobby-podium-bronze-color: #fdba74;
+  --lobby-podium-bronze-border: rgba(251, 146, 60, 0.45);
+  --lobby-rank-avatar-bg: rgba(255, 255, 255, 0.1);
+  --lobby-rank-avatar-border: rgba(255, 255, 255, 0.3);
+  --lobby-rank-avatar-color: #12f423;
+  --lobby-rank-you-bg: #12f423;
+
+  --lobby-arm-equipped-border: rgba(18, 244, 35, 0.75);
+  --lobby-arm-equipped-bg: linear-gradient(
+    180deg,
+    rgba(18, 244, 35, 0.14) 0%,
+    rgba(24, 24, 28, 0.85) 100%
+  );
+  --lobby-arm-equipped-shadow: 0 6px 18px rgba(18, 244, 35, 0.18);
+  --lobby-arm-stage-bg: linear-gradient(180deg, #27272a 0%, #18181b 100%);
+  --lobby-arm-stage-border: rgba(255, 255, 255, 0.18);
+  --lobby-arm-equipped-pill-bg: #12f423;
+
+  --lobby-feedback-bg: rgba(18, 244, 35, 0.16);
+  --lobby-feedback-border: rgba(18, 244, 35, 0.45);
+  --lobby-feedback-color: #86efac;
+  --lobby-danger-title-color: #fda4af;
+  --lobby-debug-btn-bg: rgba(245, 17, 97, 0.12);
+  --lobby-debug-btn-bg-hover: rgba(245, 17, 97, 0.25);
+  --lobby-debug-btn-border: rgba(245, 17, 97, 0.65);
+  --lobby-debug-btn-color: #ff669c;
+}

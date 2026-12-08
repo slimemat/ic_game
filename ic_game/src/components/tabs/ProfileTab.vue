@@ -119,13 +119,11 @@ const stats = computed(() => [
   color: #ffffff;
   background: linear-gradient(
     135deg,
-    #38bdf8 0%,
+    var(--lobby-avatar-start, #38bdf8) 0%,
     var(--rank-color, #0d9488) 100%
   );
-  border: 2px solid rgba(255, 255, 255, 0.9);
-  box-shadow:
-    0 6px 14px rgba(14, 74, 110, 0.2),
-    inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  border: 2px solid var(--lobby-avatar-border);
+  box-shadow: var(--lobby-avatar-shadow);
 }
 
 .profile-info {
@@ -139,16 +137,16 @@ const stats = computed(() => [
 .profile-name {
   font-size: 1.18rem;
   font-weight: 700;
-  color: var(--aero-text-primary, #0f172a);
+  color: var(--lobby-text-primary, #0f172a);
   overflow-wrap: anywhere;
 }
 
 .profile-rank-pill {
   padding: 2px 10px;
-  border-radius: 999px;
-  background: rgba(20, 184, 166, 0.16);
-  border: 1px solid rgba(15, 118, 110, 0.25);
-  color: var(--aero-teal-deep, #0f766e);
+  border-radius: var(--lobby-pill-reward-radius, 999px);
+  background: var(--lobby-pill-reward-bg);
+  border: 1px solid var(--lobby-pill-reward-border);
+  color: var(--lobby-pill-reward-color);
   font-size: 0.78rem;
   font-weight: 700;
 }
@@ -157,23 +155,23 @@ const stats = computed(() => [
   font-family: var(--font-mono);
   font-size: 0.74rem;
   font-weight: 600;
-  color: var(--aero-text-muted, #475569);
+  color: var(--lobby-text-muted, #475569);
 }
 
 .profile-xp-bar {
   height: 10px;
   border-radius: 999px;
-  background: rgba(15, 23, 42, 0.09);
-  border: 1px solid rgba(255, 255, 255, 0.8);
-  box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.14);
+  background: var(--lobby-progress-track-bg);
+  border: 1px solid var(--lobby-progress-track-border);
+  box-shadow: var(--lobby-progress-track-shadow);
   overflow: hidden;
 }
 
 .profile-xp-fill {
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #38bdf8 0%, #14b8a6 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  background: var(--lobby-progress-fill-bg);
+  box-shadow: var(--lobby-progress-fill-shadow);
   transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -194,14 +192,14 @@ const stats = computed(() => [
   font-weight: 700;
   letter-spacing: 0.05em;
   text-transform: uppercase;
-  color: var(--aero-text-muted, #475569);
+  color: var(--lobby-text-muted, #475569);
 }
 
 .stat dd {
   margin: 4px 0 0;
   font-size: 1.32rem;
   font-weight: 700;
-  color: var(--aero-accent, #0284c7);
+  color: var(--lobby-accent, #0284c7);
 }
 
 @media (prefers-reduced-motion: reduce) {

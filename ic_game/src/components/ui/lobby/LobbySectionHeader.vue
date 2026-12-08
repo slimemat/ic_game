@@ -49,7 +49,7 @@ defineProps({
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--aero-accent, #0284c7);
+  color: var(--lobby-accent, #0284c7);
 }
 
 .header-title {
@@ -58,14 +58,14 @@ defineProps({
   font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.02em;
-  color: var(--aero-text-primary, #0f172a);
+  color: var(--lobby-text-primary, #0f172a);
 }
 
 .header-subtitle {
   margin: 0;
   font-size: 0.9rem;
   line-height: 1.35;
-  color: var(--aero-text-secondary, #334155);
+  color: var(--lobby-text-secondary, #334155);
 }
 
 .header-action {
