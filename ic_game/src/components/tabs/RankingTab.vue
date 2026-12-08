@@ -87,10 +87,8 @@ function podiumClass(position) {
 }
 
 .ranking-item.is-me {
-  border-color: rgba(14, 165, 233, 0.72);
-  box-shadow:
-    0 10px 26px rgba(2, 132, 199, 0.22),
-    inset 0 1px 0 rgba(255, 255, 255, 0.98);
+  border-color: var(--lobby-rank-me-border);
+  box-shadow: var(--lobby-rank-me-shadow);
 }
 
 .rank-pos {
@@ -103,26 +101,26 @@ function podiumClass(position) {
   font-family: var(--font-mono);
   font-size: 0.85rem;
   font-weight: 700;
-  color: var(--aero-text-secondary, #334155);
-  background: rgba(15, 23, 42, 0.06);
+  color: var(--lobby-text-secondary, #334155);
+  background: var(--lobby-rank-pos-bg);
 }
 
 .rank-pos.is-gold {
-  background: rgba(250, 204, 21, 0.24);
-  color: #b45309;
-  border: 1px solid rgba(234, 179, 8, 0.45);
+  background: var(--lobby-podium-gold-bg);
+  color: var(--lobby-podium-gold-color);
+  border: 1px solid var(--lobby-podium-gold-border);
 }
 
 .rank-pos.is-silver {
-  background: rgba(148, 163, 184, 0.22);
-  color: #475569;
-  border: 1px solid rgba(148, 163, 184, 0.45);
+  background: var(--lobby-podium-silver-bg);
+  color: var(--lobby-podium-silver-color);
+  border: 1px solid var(--lobby-podium-silver-border);
 }
 
 .rank-pos.is-bronze {
-  background: rgba(217, 119, 6, 0.18);
-  color: #9a3412;
-  border: 1px solid rgba(217, 119, 6, 0.35);
+  background: var(--lobby-podium-bronze-bg);
+  color: var(--lobby-podium-bronze-color);
+  border: 1px solid var(--lobby-podium-bronze-border);
 }
 
 .rank-avatar {
@@ -133,9 +131,9 @@ function podiumClass(position) {
   display: grid;
   place-items: center;
   overflow: hidden;
-  background: linear-gradient(135deg, #e0f2fe 0%, #ccfbf1 100%);
-  border: 1.5px solid rgba(255, 255, 255, 0.92);
-  color: #0369a1;
+  background: var(--lobby-rank-avatar-bg);
+  border: 1.5px solid var(--lobby-rank-avatar-border);
+  color: var(--lobby-rank-avatar-color);
   box-shadow: 0 3px 8px rgba(14, 74, 110, 0.12);
 }
 
@@ -164,15 +162,15 @@ function podiumClass(position) {
 .rank-name {
   font-size: 0.96rem;
   font-weight: 700;
-  color: var(--aero-text-primary, #0f172a);
+  color: var(--lobby-text-primary, #0f172a);
   overflow-wrap: anywhere;
 }
 
 .rank-you-pill {
   padding: 2px 7px;
   border-radius: 999px;
-  background: linear-gradient(135deg, #0ea5e9 0%, #14b8a6 100%);
-  color: #ffffff;
+  background: var(--lobby-rank-you-bg);
+  color: var(--lobby-badge-color, #ffffff);
   font-family: var(--font-mono);
   font-size: 0.64rem;
   font-weight: 700;
@@ -183,18 +181,18 @@ function podiumClass(position) {
 .rank-role {
   font-family: var(--font-mono);
   font-size: 0.7rem;
-  color: var(--aero-text-muted, #475569);
+  color: var(--lobby-text-muted, #475569);
 }
 
 .rank-score-pill {
   flex-shrink: 0;
   padding: 5px 10px;
-  border-radius: 999px;
-  background: rgba(20, 184, 166, 0.14);
-  border: 1px solid rgba(15, 118, 110, 0.24);
+  border-radius: var(--lobby-pill-reward-radius, 999px);
+  background: var(--lobby-pill-reward-bg);
+  border: 1px solid var(--lobby-pill-reward-border);
   font-family: var(--font-mono);
   font-size: 0.76rem;
   font-weight: 700;
-  color: var(--aero-teal-deep, #0f766e);
+  color: var(--lobby-pill-reward-color);
 }
 </style>

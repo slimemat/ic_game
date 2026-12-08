@@ -154,10 +154,10 @@ defineEmits(["toggle-hint", "pause"]);
   gap: 10px;
   padding: 6px 12px;
   border-radius: 999px;
-  background: rgba(15, 23, 42, 0.78);
+  background: var(--hud-surface-bg, rgba(15, 23, 42, 0.78));
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgba(148, 163, 184, 0.28);
+  border: 1px solid var(--hud-border, rgba(148, 163, 184, 0.28));
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.22);
 }
 
@@ -165,7 +165,7 @@ defineEmits(["toggle-hint", "pause"]);
   font-family: var(--font-main);
   font-size: clamp(0.8rem, 2.4vw, 0.92rem);
   font-weight: 700;
-  color: #e2e8f0;
+  color: var(--hud-text-muted, #e2e8f0);
   white-space: nowrap;
 }
 
@@ -173,14 +173,17 @@ defineEmits(["toggle-hint", "pause"]);
   width: clamp(68px, 22vw, 130px);
   height: 8px;
   border-radius: 999px;
-  background: rgba(51, 65, 85, 0.85);
+  background: var(--hud-progress-track, rgba(51, 65, 85, 0.85));
   overflow: hidden;
 }
 
 .progress-fill {
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #38bdf8, #0ea5e9);
+  background: var(
+    --hud-progress-fill,
+    linear-gradient(90deg, #38bdf8, #0ea5e9)
+  );
   transition: width 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -198,11 +201,11 @@ defineEmits(["toggle-hint", "pause"]);
   height: 44px;
   padding: 0 13px;
   border-radius: 10px;
-  border: 1px solid rgba(148, 163, 184, 0.35);
-  background: rgba(15, 23, 42, 0.78);
+  border: 1px solid var(--hud-border, rgba(148, 163, 184, 0.35));
+  background: var(--hud-surface-bg, rgba(15, 23, 42, 0.78));
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  color: #f8fafc;
+  color: var(--hud-text, #f8fafc);
   font-family: var(--font-main);
   font-size: 0.9rem;
   font-weight: 600;
@@ -215,14 +218,14 @@ defineEmits(["toggle-hint", "pause"]);
 }
 
 .hint-toggle-btn:hover {
-  border-color: #38bdf8;
+  border-color: var(--hud-accent, #38bdf8);
   transform: translateY(-1px);
 }
 
 .hint-toggle-btn.is-open {
-  background: rgba(14, 165, 233, 0.25);
-  border-color: #38bdf8;
-  color: #bae6fd;
+  background: var(--hud-step-active-bg, rgba(14, 165, 233, 0.25));
+  border-color: var(--hud-accent, #38bdf8);
+  color: var(--hud-text, #bae6fd);
 }
 
 .hint-toggle-btn.is-pulsing {
@@ -236,8 +239,8 @@ defineEmits(["toggle-hint", "pause"]);
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: rgba(56, 189, 248, 0.22);
-  color: #38bdf8;
+  background: var(--hud-accent-bg, rgba(56, 189, 248, 0.22));
+  color: var(--hud-accent, #38bdf8);
   font-weight: 700;
   font-size: 0.85rem;
 }
@@ -252,10 +255,10 @@ defineEmits(["toggle-hint", "pause"]);
   max-width: min(94vw, 520px);
   padding: 10px 16px;
   border-radius: 14px;
-  background: rgba(15, 23, 42, 0.84);
+  background: var(--hud-prompt-bg, rgba(15, 23, 42, 0.84));
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgba(148, 163, 184, 0.28);
+  border: 1px solid var(--hud-border, rgba(148, 163, 184, 0.28));
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.3);
   display: flex;
   flex-direction: column;
@@ -273,7 +276,7 @@ defineEmits(["toggle-hint", "pause"]);
   font-weight: 700;
   line-height: 1.25;
   letter-spacing: -0.01em;
-  color: #f8fafc;
+  color: var(--hud-text, #f8fafc);
 }
 
 .game-steps-list {
@@ -292,8 +295,8 @@ defineEmits(["toggle-hint", "pause"]);
   gap: 10px;
   padding: 7px 12px;
   border-radius: 10px;
-  border: 1px solid rgba(148, 163, 184, 0.2);
-  background: rgba(30, 41, 59, 0.55);
+  border: 1px solid var(--hud-step-border, rgba(148, 163, 184, 0.2));
+  background: var(--hud-step-bg, rgba(30, 41, 59, 0.55));
   font-family: var(--font-main);
   font-size: clamp(0.95rem, 3vw, 1.15rem);
   font-weight: 600;
@@ -308,16 +311,16 @@ defineEmits(["toggle-hint", "pause"]);
 }
 
 .game-step-item.is-active {
-  border-color: rgba(56, 189, 248, 0.65);
-  background: rgba(14, 165, 233, 0.16);
-  color: #f8fafc;
+  border-color: var(--hud-step-active-border, rgba(56, 189, 248, 0.65));
+  background: var(--hud-step-active-bg, rgba(14, 165, 233, 0.16));
+  color: var(--hud-text, #f8fafc);
   font-weight: 700;
 }
 
 .game-step-item.is-done {
-  border-color: rgba(16, 185, 129, 0.65);
-  background: rgba(16, 185, 129, 0.18);
-  color: #34d399;
+  border-color: var(--hud-step-done-border, rgba(16, 185, 129, 0.65));
+  background: var(--hud-step-done-bg, rgba(16, 185, 129, 0.18));
+  color: var(--hud-step-done-color, #34d399);
 }
 
 .game-step-item.is-pending {
@@ -335,17 +338,17 @@ defineEmits(["toggle-hint", "pause"]);
   font-size: 0.82rem;
   font-weight: 700;
   background: rgba(148, 163, 184, 0.2);
-  color: #cbd5e1;
+  color: var(--hud-text-muted, #cbd5e1);
 }
 
 .game-step-item.is-active .step-badge {
-  background: #38bdf8;
+  background: var(--hud-accent, #38bdf8);
   color: #0f172a;
 }
 
 .game-step-item.is-done .step-badge {
-  background: #10b981;
-  color: #064e3b;
+  background: var(--hud-step-done-badge-bg, #10b981);
+  color: var(--hud-step-done-badge-color, #064e3b);
 }
 
 .step-text {

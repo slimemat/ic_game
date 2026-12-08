@@ -78,29 +78,29 @@ defineEmits(["select-game"]);
 .game-category-pill {
   align-self: flex-start;
   padding: 2px 8px;
-  border-radius: 999px;
-  background: rgba(14, 165, 233, 0.14);
-  border: 1px solid rgba(14, 165, 233, 0.25);
+  border-radius: var(--lobby-pill-accent-radius, 999px);
+  background: var(--lobby-pill-accent-bg);
+  border: 1px solid var(--lobby-pill-accent-border);
   font-family: var(--font-mono);
   font-size: 0.64rem;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #0369a1;
+  color: var(--lobby-pill-accent-color);
 }
 
 .game-title {
   font-size: 1rem;
   font-weight: 700;
   line-height: 1.2;
-  color: var(--aero-text-primary, #0f172a);
+  color: var(--lobby-text-primary, #0f172a);
 }
 
 .game-desc {
   margin: 0;
   font-size: 0.82rem;
   line-height: 1.3;
-  color: var(--aero-text-secondary, #334155);
+  color: var(--lobby-text-secondary, #334155);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   line-clamp: 2;

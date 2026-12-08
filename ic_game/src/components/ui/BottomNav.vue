@@ -42,17 +42,11 @@ defineEmits(["update:modelValue"]);
   flex-shrink: 0;
   display: flex;
   padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.86) 0%,
-    rgba(240, 249, 255, 0.92) 100%
-  );
-  border-top: 1.5px solid rgba(255, 255, 255, 0.95);
+  background: var(--lobby-nav-bg);
+  border-top: 1.5px solid var(--lobby-nav-border);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
-  box-shadow:
-    0 -8px 24px rgba(14, 74, 110, 0.12),
-    inset 0 1px 0 rgba(255, 255, 255, 1);
+  box-shadow: var(--lobby-nav-shadow);
   transition:
     box-shadow 0.25s ease,
     border-color 0.25s ease;
@@ -60,11 +54,8 @@ defineEmits(["update:modelValue"]);
 
 .bottom-nav.is-tutorial-highlighted {
   z-index: 25;
-  border-top-color: rgba(14, 165, 233, 0.75);
-  box-shadow:
-    0 -4px 28px rgba(14, 165, 233, 0.4),
-    0 0 0 2px rgba(56, 189, 248, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 1);
+  border-top-color: var(--lobby-nav-highlight-border);
+  box-shadow: var(--lobby-nav-highlight-shadow);
 }
 
 .nav-item {
@@ -77,7 +68,7 @@ defineEmits(["update:modelValue"]);
   padding: 2px;
   background: none;
   border: none;
-  color: var(--aero-text-muted, #475569);
+  color: var(--lobby-text-muted, #475569);
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
   transition: color 0.2s ease;
@@ -110,14 +101,14 @@ defineEmits(["update:modelValue"]);
   left: 28%;
   width: 44%;
   height: 3px;
-  border-radius: 0 0 4px 4px;
-  background: linear-gradient(90deg, #0ea5e9, #14b8a6);
+  border-radius: var(--lobby-nav-indicator-radius, 0 0 4px 4px);
+  background: var(--lobby-nav-indicator-bg);
   transform: scaleX(0);
   transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .nav-item.active {
-  color: var(--aero-accent, #0284c7);
+  color: var(--lobby-nav-active-color, #0284c7);
 }
 
 .nav-item.active::before {
@@ -125,19 +116,13 @@ defineEmits(["update:modelValue"]);
 }
 
 .nav-item.active .nav-pill {
-  background: linear-gradient(
-    180deg,
-    rgba(224, 242, 254, 0.95) 0%,
-    rgba(204, 251, 241, 0.78) 100%
-  );
-  border-color: rgba(14, 165, 233, 0.35);
-  box-shadow:
-    0 4px 12px rgba(14, 165, 233, 0.16),
-    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  background: var(--lobby-nav-active-pill-bg);
+  border-color: var(--lobby-nav-active-pill-border);
+  box-shadow: var(--lobby-nav-active-pill-shadow);
 }
 
 .nav-item:hover:not(.active) .nav-pill {
-  background: rgba(255, 255, 255, 0.55);
+  background: var(--lobby-nav-hover-pill-bg);
 }
 
 .nav-icon {
@@ -148,7 +133,7 @@ defineEmits(["update:modelValue"]);
 
 .nav-item.active .nav-icon {
   transform: translateY(-1px) scale(1.08);
-  filter: drop-shadow(0 2px 6px rgba(14, 165, 233, 0.35));
+  filter: var(--lobby-nav-active-icon-filter);
 }
 
 .nav-item:active .nav-pill {
@@ -164,7 +149,7 @@ defineEmits(["update:modelValue"]);
 }
 
 .nav-item:focus-visible {
-  outline: 2px solid var(--aero-accent, #0284c7);
+  outline: 2px solid var(--lobby-accent, #0284c7);
   outline-offset: -3px;
   border-radius: 14px;
 }

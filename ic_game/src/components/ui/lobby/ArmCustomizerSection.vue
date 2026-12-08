@@ -135,11 +135,10 @@ function handleSkinClick(skin) {
   border-radius: 10px;
   display: grid;
   place-items: center;
-  color: #ffffff;
-  background: linear-gradient(135deg, #0ea5e9 0%, #14b8a6 100%);
-  box-shadow:
-    0 4px 10px rgba(14, 165, 233, 0.24),
-    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  color: var(--lobby-badge-color, #ffffff);
+  background: var(--lobby-badge-primary-bg);
+  border: var(--lobby-badge-primary-border);
+  box-shadow: var(--lobby-badge-primary-shadow);
 }
 
 .arms-title {
@@ -147,14 +146,14 @@ function handleSkinClick(skin) {
   font-size: 1.04rem;
   font-weight: 700;
   line-height: 1.2;
-  color: var(--aero-text-primary, #0f172a);
+  color: var(--lobby-text-primary, #0f172a);
 }
 
 .arms-subtitle {
   margin: 2px 0 0;
   font-size: 0.8rem;
   line-height: 1.3;
-  color: var(--aero-text-secondary, #334155);
+  color: var(--lobby-text-secondary, #334155);
 }
 
 .arms-grid {
@@ -177,12 +176,10 @@ function handleSkinClick(skin) {
   gap: 7px;
   padding: 10px 8px;
   border-radius: 14px;
-  border: 1.5px solid rgba(255, 255, 255, 0.88);
-  background: rgba(255, 255, 255, 0.66);
-  box-shadow:
-    0 4px 12px rgba(14, 74, 110, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.95);
-  color: var(--aero-text-primary, #0f172a);
+  border: 1.5px solid var(--lobby-surface-soft-border);
+  background: var(--lobby-surface-soft-bg);
+  box-shadow: var(--lobby-surface-soft-shadow);
+  color: var(--lobby-text-primary, #0f172a);
   cursor: pointer;
   transition:
     transform 0.16s ease,
@@ -192,32 +189,26 @@ function handleSkinClick(skin) {
 
 .arm-card.is-unlocked:hover,
 .arm-card.is-unlocked:focus-visible {
-  border-color: rgba(14, 165, 233, 0.65);
+  border-color: var(--lobby-card-hover-border);
   transform: translateY(-2px);
-  box-shadow: 0 8px 18px rgba(2, 132, 199, 0.16);
+  box-shadow: var(--lobby-card-hover-shadow);
 }
 
 .arm-card.is-equipped {
-  border-color: rgba(20, 184, 166, 0.8);
-  background: linear-gradient(
-    180deg,
-    rgba(240, 253, 250, 0.96) 0%,
-    rgba(224, 242, 254, 0.88) 100%
-  );
-  box-shadow:
-    0 6px 16px rgba(13, 148, 136, 0.18),
-    inset 0 1px 0 rgba(255, 255, 255, 0.98);
+  border-color: var(--lobby-arm-equipped-border);
+  background: var(--lobby-arm-equipped-bg);
+  box-shadow: var(--lobby-arm-equipped-shadow);
   cursor: default;
 }
 
 .arm-card.is-locked {
   opacity: 0.78;
   cursor: not-allowed;
-  background: rgba(241, 245, 249, 0.62);
+  background: var(--lobby-surface-locked-bg);
 }
 
 .arm-card:focus-visible {
-  outline: 2px solid var(--aero-accent, #0284c7);
+  outline: 2px solid var(--lobby-accent, #0284c7);
   outline-offset: 2px;
 }
 
@@ -228,8 +219,8 @@ function handleSkinClick(skin) {
   height: 72px;
   border-radius: 12px;
   overflow: hidden;
-  background: linear-gradient(180deg, #e0f2fe 0%, #f8fafc 100%);
-  border: 1px solid rgba(14, 165, 233, 0.22);
+  background: var(--lobby-arm-stage-bg);
+  border: 1px solid var(--lobby-arm-stage-border);
   box-shadow: inset 0 2px 6px rgba(14, 74, 110, 0.08);
 }
 
@@ -315,19 +306,19 @@ function handleSkinClick(skin) {
 }
 
 .status-pill.is-equipped {
-  background: #0d9488;
-  color: #ffffff;
+  background: var(--lobby-arm-equipped-pill-bg);
+  color: var(--lobby-badge-color, #ffffff);
 }
 
 .status-pill.is-available {
-  background: rgba(14, 165, 233, 0.14);
-  border: 1px solid rgba(14, 165, 233, 0.32);
-  color: #0369a1;
+  background: var(--lobby-pill-accent-bg);
+  border: 1px solid var(--lobby-pill-accent-border);
+  color: var(--lobby-pill-accent-color);
 }
 
 .status-pill.is-locked {
-  background: rgba(100, 116, 139, 0.14);
-  color: var(--aero-text-muted, #475569);
+  background: var(--lobby-rank-pos-bg);
+  color: var(--lobby-text-muted, #475569);
 }
 
 .unlock-progress-wrap {
@@ -340,14 +331,14 @@ function handleSkinClick(skin) {
 .unlock-bar {
   height: 6px;
   border-radius: 999px;
-  background: rgba(15, 23, 42, 0.1);
+  background: var(--lobby-progress-track-bg);
   overflow: hidden;
 }
 
 .unlock-bar-fill {
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #38bdf8 0%, #14b8a6 100%);
+  background: var(--lobby-progress-fill-bg);
 }
 
 .unlock-bar-caption {
@@ -355,7 +346,7 @@ function handleSkinClick(skin) {
   font-size: 0.64rem;
   font-weight: 600;
   text-align: center;
-  color: var(--aero-text-muted, #475569);
+  color: var(--lobby-text-muted, #475569);
 }
 
 @media (prefers-reduced-motion: reduce) {

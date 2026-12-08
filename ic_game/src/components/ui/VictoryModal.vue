@@ -235,26 +235,32 @@ const stampText = computed(() => {
   width: 100%;
   max-width: 390px;
   max-height: 92vh;
-  background-color: #f8fafc;
+  background-color: var(--os-paper-bg, #f8fafc);
   /* Textura de papel pautado corporativo */
   background-image: linear-gradient(
     transparent,
     transparent 27px,
-    rgba(168, 188, 194, 0.22) 27px,
-    rgba(168, 188, 194, 0.22) 28px
+    var(--os-paper-line, rgba(168, 188, 194, 0.22)) 27px,
+    var(--os-paper-line, rgba(168, 188, 194, 0.22)) 28px
   );
   background-size: 100% 28px;
   border-radius: 14px;
   border-left: 5px solid var(--theme-accent);
   box-shadow:
     0 20px 45px -10px rgba(0, 0, 0, 0.5),
-    0 0 0 1px rgba(255, 255, 255, 0.35),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    0 0 0 1px var(--os-window-border, rgba(255, 255, 255, 0.35));
   overflow: visible;
   font-family: var(--font-main);
   animation: modal-pop 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   display: flex;
   flex-direction: column;
+}
+
+:global([data-ui-theme="tech-no-logic"]) .victory-card.theme-default {
+  --theme-accent: #12f423;
+  --theme-accent-hover: #0ed41d;
+  --theme-accent-glow: rgba(18, 244, 35, 0.4);
+  --theme-accent-subtle: rgba(18, 244, 35, 0.14);
 }
 
 /* Variantes de Tema */
@@ -312,20 +318,22 @@ const stampText = computed(() => {
 /* ── Cabeçalho Frutiger Aero OS Window ── */
 .card-header {
   height: 38px;
-  background: linear-gradient(
-    to bottom,
-    rgba(255, 255, 255, 0.98) 0%,
-    rgba(235, 240, 246, 0.92) 50%,
-    rgba(220, 228, 236, 0.95) 100%
+  background: var(
+    --os-window-bar-gloss,
+    linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0.98) 0%,
+      rgba(235, 240, 246, 0.92) 50%,
+      rgba(220, 228, 236, 0.95) 100%
+    )
   );
   border-top-left-radius: 9px;
   border-top-right-radius: 14px;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  border-bottom: 1px solid var(--os-window-bar-border, rgba(0, 0, 0, 0.08));
   display: flex;
   align-items: center;
   padding: 0 14px;
   position: relative;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1);
   flex-shrink: 0;
 }
 
@@ -365,8 +373,8 @@ const stampText = computed(() => {
   font-family: var(--font-mono);
   font-size: 0.74rem;
   font-weight: 600;
-  color: #334155;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
+  color: var(--os-window-title-color, #334155);
+  text-shadow: var(--os-window-title-shadow, 0 1px 0 rgba(255, 255, 255, 0.9));
   letter-spacing: 0.04em;
   white-space: nowrap;
   pointer-events: none;
@@ -412,7 +420,7 @@ const stampText = computed(() => {
   gap: 6px;
   padding: 5px 14px;
   border-radius: 6px;
-  background: rgba(255, 255, 255, 0.92);
+  background: var(--os-stamp-bg, rgba(255, 255, 255, 0.92));
   border: 2px solid var(--theme-accent);
   color: var(--theme-accent);
   box-shadow:
@@ -445,7 +453,7 @@ const stampText = computed(() => {
   margin: 0 0 0.25rem 0;
   font-size: 1.45rem;
   font-weight: 700;
-  color: #1e293b;
+  color: var(--os-text-primary, #1e293b);
   letter-spacing: -0.02em;
   line-height: 1.2;
 }
@@ -453,22 +461,22 @@ const stampText = computed(() => {
 .modal-description {
   margin: 0 0 1rem 0;
   font-size: 0.88rem;
-  color: #64748b;
+  color: var(--os-text-muted, #64748b);
   font-family: var(--font-mono);
   line-height: 1.35;
 }
 
 /* Painel de Estatísticas Ficha Técnica */
 .modal-stats-panel {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
+  background: var(--os-stats-bg, #ffffff);
+  border: 1px solid var(--os-stats-border, #e2e8f0);
   border-radius: 10px;
   padding: 0.75rem 1rem;
   margin-bottom: 1.1rem;
   box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.03);
   font-family: var(--font-mono);
   font-size: 0.85rem;
-  color: #334155;
+  color: var(--os-text-secondary, #334155);
   text-align: left;
 }
 

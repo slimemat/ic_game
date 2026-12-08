@@ -3,7 +3,9 @@ import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useGameSessionStore } from "../stores/gameSession";
 import { useStoryStore } from "../stores/story";
+import { useSettingsStore } from "../stores/settings";
 import { resolveLobbyTheme } from "../game/data/lobbyThemes";
+import { getUiTheme } from "../game/data/uiThemes";
 import LobbyBackdrop from "./ui/lobby/LobbyBackdrop.vue";
 import LobbyTutorialOverlay from "./ui/lobby/LobbyTutorialOverlay.vue";
 import LobbySettingsModal from "./ui/lobby/LobbySettingsModal.vue";
@@ -15,12 +17,15 @@ import HomeTab from "./tabs/HomeTab.vue";
 import ProfileTab from "./tabs/ProfileTab.vue";
 import RankingTab from "./tabs/RankingTab.vue";
 import { useSwipe } from "../composables/useSwipe";
+import { useFullscreen } from "../composables/useFullscreen";
 
 const emit = defineEmits(["mode-selected", "play"]);
 
 const { t } = useI18n();
 const session = useGameSessionStore();
 const story = useStoryStore();
+const settings = useSettingsStore();
+const fullscreen = useFullscreen();
 
 const TABS = [
   { id: "challenges", icon: "challenges", component: ChallengesTab },
@@ -36,8 +41,12 @@ const navTabs = computed(() =>
   TABS.map(({ id, icon }) => ({ icon, label: t(`hub.tabs.${id}`) })),
 );
 
-const lobbyTheme = computed(() =>
-  resolveLobbyTheme(story.currentStage?.stageNumber, story.storyDecisions),
+const activeUiTheme = computed(() => getUiTheme(settings.uiThemeId));
+
+const lobbyTheme = computed(
+  () =>
+    activeUiTheme.value.backdropOverride ??
+    resolveLobbyTheme(story.currentStage?.stageNumber, story.storyDecisions),
 );
 
 const isNavHighlighted = ref(false);
@@ -71,18 +80,42 @@ function playGame(gameId) {
 </script>
 
 <template>
-  <div class="hub-shell">
+  <div class="hub-shell" :data-lobby-theme="activeUiTheme.id">
     <LobbyBackdrop :theme="lobbyTheme" />
 
     <header class="hub-header">
-      <div class="brand-pill">
+      <button
+        v-if="fullscreen.isSupported.value"
+        type="button"
+        class="header-action-btn header-fullscreen-btn"
+        :aria-pressed="fullscreen.isFullscreen.value"
+        :aria-label="
+          fullscreen.isFullscreen.value
+            ? $t('hub.settings.fullscreen_exit_aria')
+            : $t('hub.settings.fullscreen_enter_aria')
+        "
+        @click="fullscreen.toggleFullscreen()"
+      >
+        <AppIcon
+          :name="fullscreen.isFullscreen.value ? 'minimize' : 'maximize'"
+          :size="18"
+        />
+      </button>
+
+      <div
+        v-if="activeUiTheme.headerVariant === 'logotype'"
+        class="brand-logotype"
+      >
+        <h1>{{ $t(activeUiTheme.headerTitleKey) }}</h1>
+      </div>
+      <div v-else class="brand-pill">
         <span class="brand-dot" aria-hidden="true"></span>
-        <h1>{{ $t("mainMenu.title") }}</h1>
+        <h1>{{ $t(activeUiTheme.headerTitleKey) }}</h1>
       </div>
 
       <button
         type="button"
-        class="header-settings-btn"
+        class="header-action-btn header-settings-btn"
         :aria-label="$t('hub.settings.open_aria')"
         @click="isSettingsOpen = true"
       >
@@ -146,7 +179,7 @@ function playGame(gameId) {
   flex-direction: column;
   overflow: hidden; /* fallback */
   overflow: clip;
-  color: var(--aero-text-primary, #0f172a);
+  color: var(--lobby-text-primary, #0f172a);
 }
 
 .hub-header {
@@ -156,12 +189,8 @@ function playGame(gameId) {
   display: flex;
   justify-content: center;
   padding: max(10px, env(safe-area-inset-top)) 16px 8px;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.72) 0%,
-    rgba(255, 255, 255, 0.36) 100%
-  );
-  border-bottom: 1px solid rgba(255, 255, 255, 0.75);
+  background: var(--lobby-header-bg);
+  border-bottom: 1px solid var(--lobby-header-border);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
@@ -172,19 +201,17 @@ function playGame(gameId) {
   gap: 8px;
   padding: 5px 16px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.92);
-  box-shadow:
-    0 4px 12px rgba(14, 74, 110, 0.1),
-    inset 0 1px 0 rgba(255, 255, 255, 1);
+  background: var(--lobby-brand-bg);
+  border: 1px solid var(--lobby-brand-border);
+  box-shadow: var(--lobby-brand-shadow);
 }
 
 .brand-dot {
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background: linear-gradient(135deg, #38bdf8 0%, #14b8a6 100%);
-  box-shadow: 0 0 8px rgba(14, 165, 233, 0.65);
+  background: var(--lobby-brand-dot-bg);
+  box-shadow: var(--lobby-brand-dot-shadow);
 }
 
 .hub-header h1 {
@@ -194,12 +221,25 @@ function playGame(gameId) {
   font-weight: 700;
   line-height: 1.2;
   letter-spacing: 0.08em;
-  color: var(--aero-text-primary, #0f172a);
+  color: var(--lobby-text-primary, #0f172a);
 }
 
-.header-settings-btn {
+.brand-logotype {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+}
+
+.brand-logotype h1 {
+  font-family: var(--lobby-font-brand, var(--font-main));
+  font-size: clamp(1.5rem, 5vw, 2rem);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: var(--lobby-text-primary, #f4f4f4);
+}
+
+.header-action-btn {
   position: absolute;
-  right: 14px;
   top: 50%;
   transform: translateY(-50%);
   width: 36px;
@@ -207,12 +247,10 @@ function playGame(gameId) {
   border-radius: 999px;
   display: grid;
   place-items: center;
-  color: var(--aero-text-secondary, #334155);
-  background: rgba(255, 255, 255, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.92);
-  box-shadow:
-    0 4px 12px rgba(14, 74, 110, 0.1),
-    inset 0 1px 0 rgba(255, 255, 255, 1);
+  color: var(--lobby-settings-btn-color, #334155);
+  background: var(--lobby-settings-btn-bg);
+  border: 1px solid var(--lobby-settings-btn-border);
+  box-shadow: var(--lobby-settings-btn-shadow);
   cursor: pointer;
   transition:
     transform 0.18s ease,
@@ -220,9 +258,23 @@ function playGame(gameId) {
     color 0.18s ease;
 }
 
+.header-fullscreen-btn {
+  left: 14px;
+}
+
+.header-fullscreen-btn:hover {
+  background: var(--lobby-settings-btn-bg-hover);
+  color: var(--lobby-settings-btn-hover-color, #0284c7);
+  transform: translateY(-50%) scale(1.06);
+}
+
+.header-settings-btn {
+  right: 14px;
+}
+
 .header-settings-btn:hover {
-  background: rgba(255, 255, 255, 0.94);
-  color: var(--aero-accent, #0284c7);
+  background: var(--lobby-settings-btn-bg-hover);
+  color: var(--lobby-settings-btn-hover-color, #0284c7);
   transform: translateY(-50%) rotate(20deg);
 }
 

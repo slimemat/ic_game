@@ -11,6 +11,7 @@
       "restart_level": "Reiniciar Fase",
       "quit": "Sair",
       "next_level": "Próxima Fase",
+      "settings": "Configurações",
       "back_to_menu": "Voltar ao Menu"
     },
     "modals": {
@@ -53,6 +54,31 @@
       "open_aria": "Abrir configurações",
       "title": "Configurações",
       "close": "Fechar configurações",
+      "section_display": "Aparência e Exibição",
+      "section_audio": "Áudio",
+      "section_accessibility": "Acessibilidade",
+      "section_game": "Opções do Jogo",
+      "fullscreen_label": "Tela cheia",
+      "fullscreen_desc": "Expande o jogo para ocupar toda a tela do dispositivo.",
+      "fullscreen_enter_aria": "Entrar em tela cheia",
+      "fullscreen_exit_aria": "Sair da tela cheia",
+      "sound_label": "Efeitos sonoros",
+      "sound_desc": "Ativa ou silencia os sons de interface e dos mini-jogos.",
+      "reduced_motion_label": "Reduzir animações",
+      "reduced_motion_desc": "Suaviza transições e desativa efeitos de movimento intenso.",
+      "theme_label": "Tema do Lobby",
+      "theme_desc": "Altera o visual, cores e efeitos da área de descanso.",
+      "theme_active": "Ativo",
+      "themes": {
+        "frutiger_aero": {
+          "name": "Frutiger Aero",
+          "desc": "Visual clássico translúcido com céu azul e nuvens."
+        },
+        "tech_no_logic": {
+          "name": "Tech No Logic",
+          "desc": "Modo noturno neon com céu estrelado e terminal retrô."
+        }
+      },
       "color_symbols_label": "Símbolos nas cores",
       "color_symbols_desc": "Exibe símbolos geométricos sobre os círculos coloridos nos padrões cromáticos (acessibilidade)."
     },
@@ -436,6 +462,10 @@
     "jump": "Pular"
   },
   "story": {
+    "companies": {
+      "logicompany": "Logicompany",
+      "techNoLogic": "Tech No Logic"
+    },
     "variables": {
       "assistantName": "Malu",
       "managerName": "Sérgio W.",

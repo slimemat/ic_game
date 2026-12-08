@@ -241,11 +241,11 @@ const stageSteps = computed(() =>
   width: 100%;
   max-width: 420px;
   max-height: 92vh;
-  background-color: #f4f5f7;
+  background-color: var(--os-window-bg, #f4f5f7);
   border-radius: 14px;
-  border: 2px solid #cbd5e1;
+  border: 2px solid var(--os-window-border, #cbd5e1);
   /* Sombra sólida sem blur */
-  box-shadow: 0 8px 0 #1e293b;
+  box-shadow: var(--os-window-shadow, 0 8px 0 #1e293b);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -253,8 +253,11 @@ const stageSteps = computed(() =>
 
 .window-header {
   height: 40px;
-  background: linear-gradient(to bottom, #ffffff 0%, #e2e8f0 100%);
-  border-bottom: 2px solid #cbd5e1;
+  background: var(
+    --os-window-bar-bg,
+    linear-gradient(to bottom, #ffffff 0%, #e2e8f0 100%)
+  );
+  border-bottom: 2px solid var(--os-window-border, #cbd5e1);
   display: flex;
   align-items: center;
   padding: 0 14px;
@@ -302,14 +305,14 @@ const stageSteps = computed(() =>
   font-family: var(--font-mono);
   font-size: 0.76rem;
   font-weight: 600;
-  color: #334155;
+  color: var(--os-window-title-color, #334155);
   letter-spacing: 0.03em;
   white-space: nowrap;
   pointer-events: none;
 }
 
 .window-body {
-  background-color: #f8fafc;
+  background-color: var(--os-window-body-bg, #f8fafc);
   padding: 1.15rem 1.15rem 1.4rem;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -356,9 +359,9 @@ const stageSteps = computed(() =>
   font-family: var(--font-mono);
   font-size: 0.76rem;
   font-weight: 700;
-  border: 2px solid #cbd5e1;
-  background-color: #ffffff;
-  color: #64748b;
+  border: 2px solid var(--os-window-border, #cbd5e1);
+  background-color: var(--os-stats-bg, #ffffff);
+  color: var(--os-text-muted, #64748b);
   transition:
     background-color 0.2s ease,
     border-color 0.2s ease,
@@ -401,7 +404,7 @@ const stageSteps = computed(() =>
   font-family: var(--font-mono);
   font-size: 0.74rem;
   font-weight: 600;
-  color: #475569;
+  color: var(--os-text-muted, #475569);
   letter-spacing: 0.03em;
 }
 
@@ -491,7 +494,7 @@ const stageSteps = computed(() =>
 /* Folha interna da pasta */
 .folder-sheet {
   background-color: var(--folder-surface, #fffbeb);
-  border: 1.5px solid #fde047;
+  border: 1.5px solid var(--folder-tab-bg, #fde047);
   border-radius: 7px;
   padding: 16px 14px;
   display: flex;
@@ -522,11 +525,11 @@ const stageSteps = computed(() =>
   font-family: var(--font-mono);
   font-size: 0.78rem;
   font-weight: 600;
-  color: #78350f;
+  color: var(--os-text-secondary, #78350f);
 }
 
 .meta-xp {
-  color: #0f766e;
+  color: var(--os-card-border-accent, #0f766e);
   font-weight: 700;
 }
 
@@ -536,9 +539,9 @@ const stageSteps = computed(() =>
   align-items: flex-start;
   gap: 10px;
   padding: 9px 11px;
-  background-color: rgba(255, 255, 255, 0.72);
-  border: 1px solid #bae6fd;
-  border-left: 3px solid #38bdf8;
+  background-color: var(--os-surface-subtle, rgba(255, 255, 255, 0.72));
+  border: 1px solid var(--os-surface-subtle-border, #bae6fd);
+  border-left: 3px solid var(--os-card-border-accent, #38bdf8);
   border-radius: 8px;
 }
 
@@ -547,8 +550,8 @@ const stageSteps = computed(() =>
   width: 36px;
   height: 36px;
   border-radius: 8px;
-  background-color: #ffffff;
-  border: 1.5px solid #38bdf8;
+  background-color: var(--os-stats-bg, #ffffff);
+  border: 1.5px solid var(--os-card-border-accent, #38bdf8);
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -576,14 +579,66 @@ const stageSteps = computed(() =>
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: #0369a1;
+  color: var(--os-card-border-accent, #0369a1);
 }
 
 .assistant-message {
   margin: 0;
   font-size: 0.88rem;
   line-height: 1.38;
-  color: #1e293b;
+  color: var(--os-text-primary, #1e293b);
+}
+
+:global([data-ui-theme="tech-no-logic"]) .step-node.is-done {
+  background-color: rgba(18, 244, 35, 0.16);
+  border-color: #12f423;
+  color: #4ade80;
+}
+
+:global([data-ui-theme="tech-no-logic"]) .step-node.is-current {
+  background-color: #12f423;
+  border-color: #0a8f14;
+  color: #071609;
+  box-shadow: 0 0 0 3px rgba(18, 244, 35, 0.25);
+}
+
+:global([data-ui-theme="tech-no-logic"]) .step-node.is-upcoming {
+  background-color: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.2);
+  color: #a1a1aa;
+}
+
+:global([data-ui-theme="tech-no-logic"]) .step-connector {
+  background-color: rgba(255, 255, 255, 0.16);
+}
+
+:global([data-ui-theme="tech-no-logic"]) .step-connector.is-filled {
+  background-color: #12f423;
+}
+
+:global([data-ui-theme="tech-no-logic"]) .folder-tab.tag-easy {
+  background-color: rgba(18, 244, 35, 0.2);
+  color: #86efac;
+  border-color: #12f423;
+}
+
+:global([data-ui-theme="tech-no-logic"]) .folder-tab.tag-medium {
+  background-color: rgba(250, 204, 21, 0.18);
+  color: #fde047;
+  border-color: #eab308;
+}
+
+:global([data-ui-theme="tech-no-logic"]) .folder-tab.tag-hard,
+:global([data-ui-theme="tech-no-logic"]) .folder-tab.tag-urgent {
+  background-color: rgba(245, 17, 97, 0.24);
+  color: #ff669c;
+  border-color: #f51161;
+}
+
+:global([data-ui-theme="tech-no-logic"]) .folder-tab.tag-special {
+  background-color: rgba(251, 146, 60, 0.22);
+  color: #fdba74;
+  border-color: #f97316;
 }
 
 /* ── CTA PRINCIPAL ── */

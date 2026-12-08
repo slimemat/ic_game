@@ -12,17 +12,20 @@ const props = defineProps({
 const backdropStyle = computed(() => ({
   "--lobby-sky-top": props.theme.skyTop,
   "--lobby-sky-mid": props.theme.skyMid,
+  "--lobby-sky-mid-stop": props.theme.skyMidStop || "54%",
   "--lobby-sky-bottom": props.theme.skyBottom,
   "--lobby-sun-glow": props.theme.sunGlow,
   "--lobby-horizon-glow": props.theme.horizonGlow,
   "--lobby-cloud-opacity": props.theme.cloudOpacity,
   "--lobby-orb-color": props.theme.orbColor,
+  "--lobby-star-opacity": props.theme.starOpacity ?? 0.45,
 }));
 </script>
 
 <template>
   <div class="lobby-backdrop" :style="backdropStyle" aria-hidden="true">
     <div class="sky-gradient"></div>
+    <div v-if="theme.showStars" class="star-field"></div>
     <div class="sun-bloom"></div>
     <div class="horizon-wash"></div>
 
@@ -69,9 +72,24 @@ const backdropStyle = computed(() => ({
   background: linear-gradient(
     180deg,
     var(--lobby-sky-top, #67c8f8) 0%,
-    var(--lobby-sky-mid, #bae6fd) 54%,
+    var(--lobby-sky-mid, #bae6fd) var(--lobby-sky-mid-stop, 54%),
     var(--lobby-sky-bottom, #f0f9ff) 100%
   );
+}
+
+.star-field {
+  position: absolute;
+  inset: 0;
+  opacity: var(--lobby-star-opacity, 0.45);
+  background-image:
+    radial-gradient(1px 1px at 12% 18%, #ffffff 99%, transparent),
+    radial-gradient(1.5px 1.5px at 35% 42%, #ffffff 99%, transparent),
+    radial-gradient(1px 1px at 58% 15%, #ffffff 99%, transparent),
+    radial-gradient(1px 1px at 76% 32%, #ffffff 99%, transparent),
+    radial-gradient(1.5px 1.5px at 89% 68%, #ffffff 99%, transparent),
+    radial-gradient(1px 1px at 22% 78%, #ffffff 99%, transparent),
+    radial-gradient(1px 1px at 48% 85%, #ffffff 99%, transparent);
+  pointer-events: none;
 }
 
 .sun-bloom {

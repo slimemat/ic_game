@@ -1,0 +1,359 @@
+/**
+ * Frutiger Aero Lobby Theme (Default)
+ *
+ * Preserves the translucent glassmorphism, sky/teal accents, and soft drop
+ * shadows of the Lobby while exposing semantic `--lobby-*` tokens.
+ */
+
+:root,
+[data-ui-theme="frutiger-aero"],
+[data-lobby-theme="frutiger-aero"] {
+  /* Legacy --aero-* tokens kept for backward compatibility (e.g. StoryMode) */
+  --aero-sky-top: #7dd3fc;
+  --aero-sky-mid: #bae6fd;
+  --aero-sky-bottom: #f0f9ff;
+  --aero-accent: #0284c7;
+  --aero-accent-bright: #0ea5e9;
+  --aero-teal: #14b8a6;
+  --aero-teal-deep: #0f766e;
+
+  --aero-glass-bg: rgba(255, 255, 255, 0.72);
+  --aero-glass-bg-strong: rgba(255, 255, 255, 0.88);
+  --aero-glass-bg-subtle: rgba(255, 255, 255, 0.52);
+  --aero-glass-border: rgba(255, 255, 255, 0.82);
+  --aero-glass-border-soft: rgba(14, 165, 233, 0.22);
+  --aero-glass-shadow:
+    0 10px 28px rgba(14, 74, 110, 0.14), 0 2px 6px rgba(14, 74, 110, 0.08);
+  --aero-glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+
+  --aero-text-primary: #0f172a;
+  --aero-text-secondary: #334155;
+  --aero-text-muted: #475569;
+
+  /* ── Semantic Lobby Tokens ── */
+  --lobby-text-primary: #0f172a;
+  --lobby-text-secondary: #334155;
+  --lobby-text-muted: #475569;
+  --lobby-accent: #0284c7;
+  --lobby-accent-bright: #0ea5e9;
+  --lobby-teal-deep: #0f766e;
+  --lobby-font-brand: var(--font-main);
+
+  /* Header */
+  --lobby-header-bg: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.72) 0%,
+    rgba(255, 255, 255, 0.36) 100%
+  );
+  --lobby-header-border: rgba(255, 255, 255, 0.75);
+  --lobby-brand-bg: rgba(255, 255, 255, 0.72);
+  --lobby-brand-border: rgba(255, 255, 255, 0.92);
+  --lobby-brand-shadow:
+    0 4px 12px rgba(14, 74, 110, 0.1), inset 0 1px 0 rgba(255, 255, 255, 1);
+  --lobby-brand-dot-bg: linear-gradient(135deg, #38bdf8 0%, #14b8a6 100%);
+  --lobby-brand-dot-shadow: 0 0 8px rgba(14, 165, 233, 0.65);
+  --lobby-settings-btn-bg: rgba(255, 255, 255, 0.72);
+  --lobby-settings-btn-bg-hover: rgba(255, 255, 255, 0.94);
+  --lobby-settings-btn-border: rgba(255, 255, 255, 0.92);
+  --lobby-settings-btn-shadow:
+    0 4px 12px rgba(14, 74, 110, 0.1), inset 0 1px 0 rgba(255, 255, 255, 1);
+  --lobby-settings-btn-color: #334155;
+  --lobby-settings-btn-hover-color: #0284c7;
+
+  /* Cards */
+  --lobby-card-radius: 18px;
+  --lobby-card-border: rgba(255, 255, 255, 0.85);
+  --lobby-card-bg: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.84) 0%,
+    rgba(255, 255, 255, 0.72) 100%
+  );
+  --lobby-card-shadow:
+    0 10px 28px rgba(14, 74, 110, 0.14), 0 2px 6px rgba(14, 74, 110, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --lobby-card-elevated-bg: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.94) 0%,
+    rgba(240, 249, 255, 0.84) 100%
+  );
+  --lobby-card-elevated-shadow:
+    0 16px 36px rgba(14, 74, 110, 0.18), 0 4px 10px rgba(14, 74, 110, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.98);
+  --lobby-card-accent-border: rgba(14, 165, 233, 0.58);
+  --lobby-card-accent-bg: linear-gradient(
+    180deg,
+    rgba(224, 242, 254, 0.92) 0%,
+    rgba(240, 253, 250, 0.82) 100%
+  );
+  --lobby-card-accent-shadow:
+    0 12px 28px rgba(2, 132, 199, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.98);
+  --lobby-card-subtle-bg: rgba(255, 255, 255, 0.54);
+  --lobby-card-subtle-border: rgba(255, 255, 255, 0.68);
+  --lobby-card-subtle-shadow:
+    0 6px 18px rgba(14, 74, 110, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --lobby-card-hover-border: rgba(14, 165, 233, 0.68);
+  --lobby-card-hover-shadow:
+    0 14px 32px rgba(2, 132, 199, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.98);
+
+  /* Bottom Navigation */
+  --lobby-nav-bg: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.86) 0%,
+    rgba(240, 249, 255, 0.92) 100%
+  );
+  --lobby-nav-border: rgba(255, 255, 255, 0.95);
+  --lobby-nav-shadow:
+    0 -8px 24px rgba(14, 74, 110, 0.12), inset 0 1px 0 rgba(255, 255, 255, 1);
+  --lobby-nav-indicator-bg: linear-gradient(90deg, #0ea5e9, #14b8a6);
+  --lobby-nav-indicator-radius: 0 0 4px 4px;
+  --lobby-nav-active-color: #0284c7;
+  --lobby-nav-active-pill-bg: linear-gradient(
+    180deg,
+    rgba(224, 242, 254, 0.95) 0%,
+    rgba(204, 251, 241, 0.78) 100%
+  );
+  --lobby-nav-active-pill-border: rgba(14, 165, 233, 0.35);
+  --lobby-nav-active-pill-shadow:
+    0 4px 12px rgba(14, 165, 233, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --lobby-nav-hover-pill-bg: rgba(255, 255, 255, 0.55);
+  --lobby-nav-active-icon-filter: drop-shadow(
+    0 2px 6px rgba(14, 165, 233, 0.35)
+  );
+  --lobby-nav-highlight-border: rgba(14, 165, 233, 0.75);
+  --lobby-nav-highlight-shadow:
+    0 -4px 28px rgba(14, 165, 233, 0.4), 0 0 0 2px rgba(56, 189, 248, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+
+  /* Badges, Pills & Progress */
+  --lobby-badge-color: #ffffff;
+  --lobby-badge-primary-bg: linear-gradient(135deg, #38bdf8 0%, #0d9488 100%);
+  --lobby-badge-primary-border: 1px solid rgba(255, 255, 255, 0.75);
+  --lobby-badge-primary-shadow:
+    0 4px 10px rgba(14, 165, 233, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  --lobby-badge-secondary-bg: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+  --lobby-badge-secondary-border: 1px solid rgba(255, 255, 255, 0.75);
+  --lobby-badge-secondary-shadow:
+    0 5px 12px rgba(2, 132, 199, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+
+  --lobby-pill-accent-bg: rgba(14, 165, 233, 0.14);
+  --lobby-pill-accent-border: rgba(14, 165, 233, 0.32);
+  --lobby-pill-accent-color: #0369a1;
+  --lobby-pill-accent-radius: 999px;
+
+  --lobby-pill-reward-bg: rgba(20, 184, 166, 0.16);
+  --lobby-pill-reward-border: rgba(15, 118, 110, 0.25);
+  --lobby-pill-reward-color: #0f766e;
+  --lobby-pill-reward-radius: 999px;
+
+  --lobby-chapter-pill-bg: rgba(255, 255, 255, 0.65);
+  --lobby-chapter-pill-border: rgba(255, 255, 255, 0.9);
+  --lobby-chapter-pill-shadow: 0 6px 18px rgba(14, 74, 110, 0.12);
+  --lobby-chapter-pill-color: #0369a1;
+  --lobby-chapter-pill-radius: 999px;
+
+  --lobby-progress-track-bg: rgba(15, 23, 42, 0.09);
+  --lobby-progress-track-border: rgba(255, 255, 255, 0.8);
+  --lobby-progress-track-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.14);
+  --lobby-progress-fill-bg: linear-gradient(90deg, #38bdf8 0%, #14b8a6 100%);
+  --lobby-progress-fill-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+
+  /* Sub-surfaces & Modals */
+  --lobby-modal-backdrop-bg: rgba(15, 23, 42, 0.45);
+  --lobby-surface-soft-bg: rgba(255, 255, 255, 0.62);
+  --lobby-surface-soft-border: rgba(255, 255, 255, 0.84);
+  --lobby-surface-soft-shadow:
+    0 4px 12px rgba(14, 74, 110, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --lobby-surface-locked-bg: rgba(241, 245, 249, 0.62);
+
+  --lobby-close-btn-bg: rgba(255, 255, 255, 0.65);
+  --lobby-close-btn-bg-hover: rgba(255, 255, 255, 0.92);
+  --lobby-close-btn-border: rgba(148, 163, 184, 0.35);
+
+  --lobby-switch-bg: rgba(148, 163, 184, 0.35);
+  --lobby-switch-border: rgba(148, 163, 184, 0.45);
+  --lobby-switch-on-bg: linear-gradient(135deg, #38bdf8 0%, #0d9488 100%);
+  --lobby-switch-on-border: rgba(13, 148, 136, 0.6);
+
+  --lobby-status-circle-bg: rgba(15, 23, 42, 0.08);
+  --lobby-status-circle-border: rgba(255, 255, 255, 0.85);
+  --lobby-status-done-bg: rgba(16, 185, 129, 0.18);
+  --lobby-status-done-border: rgba(16, 185, 129, 0.35);
+  --lobby-status-done-color: #047857;
+  --lobby-status-current-border: rgba(255, 255, 255, 0.9);
+  --lobby-divider-color: rgba(15, 23, 42, 0.12);
+
+  /* Lobby Buttons (scoped to AeroActionButton) */
+  --lobby-btn-primary-bg: #14b8a6;
+  --lobby-btn-primary-bg-hover: #0d9488;
+  --lobby-btn-primary-border: #0f766e;
+  --lobby-btn-primary-shadow: #0f766e;
+  --lobby-btn-primary-color: #ffffff;
+  --lobby-btn-secondary-bg: #f1f5f9;
+  --lobby-btn-secondary-bg-hover: #e2e8f0;
+  --lobby-btn-secondary-border: #94a3b8;
+  --lobby-btn-secondary-shadow: #94a3b8;
+  --lobby-btn-secondary-color: #1e293b;
+  --lobby-btn-ghost-link-color: #b91c1c;
+  --lobby-btn-scramble-color: #0ea5e9;
+
+  /* Profile / Ranking / Story / Customizer specifics */
+  --lobby-avatar-start: #38bdf8;
+  --lobby-avatar-border: rgba(255, 255, 255, 0.9);
+  --lobby-avatar-shadow:
+    0 6px 14px rgba(14, 74, 110, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  --lobby-rank-me-border: rgba(14, 165, 233, 0.72);
+  --lobby-rank-me-shadow:
+    0 10px 26px rgba(2, 132, 199, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.98);
+  --lobby-rank-pos-bg: rgba(15, 23, 42, 0.06);
+  --lobby-podium-gold-bg: rgba(250, 204, 21, 0.24);
+  --lobby-podium-gold-color: #b45309;
+  --lobby-podium-gold-border: rgba(234, 179, 8, 0.45);
+  --lobby-podium-silver-bg: rgba(148, 163, 184, 0.22);
+  --lobby-podium-silver-color: #475569;
+  --lobby-podium-silver-border: rgba(148, 163, 184, 0.45);
+  --lobby-podium-bronze-bg: rgba(217, 119, 6, 0.18);
+  --lobby-podium-bronze-color: #9a3412;
+  --lobby-podium-bronze-border: rgba(217, 119, 6, 0.35);
+  --lobby-rank-avatar-bg: linear-gradient(135deg, #e0f2fe 0%, #ccfbf1 100%);
+  --lobby-rank-avatar-border: rgba(255, 255, 255, 0.92);
+  --lobby-rank-avatar-color: #0369a1;
+  --lobby-rank-you-bg: linear-gradient(135deg, #0ea5e9 0%, #14b8a6 100%);
+
+  --lobby-arm-equipped-border: rgba(20, 184, 166, 0.8);
+  --lobby-arm-equipped-bg: linear-gradient(
+    180deg,
+    rgba(240, 253, 250, 0.96) 0%,
+    rgba(224, 242, 254, 0.88) 100%
+  );
+  --lobby-arm-equipped-shadow:
+    0 6px 16px rgba(13, 148, 136, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.98);
+  --lobby-arm-stage-bg: linear-gradient(180deg, #e0f2fe 0%, #f8fafc 100%);
+  --lobby-arm-stage-border: rgba(14, 165, 233, 0.22);
+  --lobby-arm-equipped-pill-bg: #0d9488;
+
+  --lobby-feedback-bg: rgba(209, 250, 229, 0.9);
+  --lobby-feedback-border: rgba(16, 185, 129, 0.45);
+  --lobby-feedback-color: #065f46;
+  --lobby-danger-title-color: #991b1b;
+  --lobby-debug-btn-bg: rgba(255, 255, 255, 0.65);
+  --lobby-debug-btn-bg-hover: rgba(255, 228, 230, 0.85);
+  --lobby-debug-btn-border: rgba(225, 29, 72, 0.45);
+  --lobby-debug-btn-color: #be123c;
+
+  /* ── Shared OS Windows, Modals & Paper (Games / Story / Pause) ── */
+  --os-window-bg: #f4f5f7;
+  --os-window-body-bg: #f8fafc;
+  --os-window-bar-bg: linear-gradient(to bottom, #ffffff 0%, #e2e8f0 100%);
+  --os-window-bar-gloss: linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.98) 0%,
+    rgba(235, 240, 246, 0.92) 50%,
+    rgba(220, 228, 236, 0.95) 100%
+  );
+  --os-window-bar-border: rgba(0, 0, 0, 0.08);
+  --os-window-border: #cbd5e1;
+  --os-window-shadow: 0 8px 0 #1e293b;
+  --os-window-title-color: #334155;
+  --os-window-title-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
+  --os-paper-bg: #f8fafc;
+  --os-paper-line: rgba(168, 188, 194, 0.22);
+  --os-card-border-accent: #0ea5e9;
+  --os-text-primary: #0f172a;
+  --os-text-secondary: #334155;
+  --os-text-muted: #64748b;
+  --os-surface-subtle: rgba(255, 255, 255, 0.85);
+  --os-surface-subtle-border: rgba(148, 163, 184, 0.35);
+  --os-stats-bg: #ffffff;
+  --os-stats-border: #e2e8f0;
+  --os-placeholder-bg: linear-gradient(
+    145deg,
+    #ffffff 0%,
+    rgba(255, 255, 255, 0.9) 40%,
+    #e2e8f0 100%
+  );
+  --os-placeholder-border: rgba(255, 255, 255, 0.95);
+  --os-stamp-bg: rgba(255, 255, 255, 0.92);
+  --os-switch-bg: rgba(148, 163, 184, 0.35);
+  --os-switch-border: rgba(148, 163, 184, 0.48);
+  --os-switch-on-bg: linear-gradient(135deg, #38bdf8 0%, #0d9488 100%);
+  --os-switch-on-border: rgba(13, 148, 136, 0.6);
+
+  /* ── Tactile Buttons (In-Game / Story / Modals) ── */
+  --tactile-primary-bg: #14b8a6;
+  --tactile-primary-bg-hover: #0d9488;
+  --tactile-primary-border: #0f766e;
+  --tactile-primary-shadow: #0f766e;
+  --tactile-primary-color: #ffffff;
+  --tactile-secondary-bg: #f1f5f9;
+  --tactile-secondary-bg-hover: #e2e8f0;
+  --tactile-secondary-border: #94a3b8;
+  --tactile-secondary-shadow: #94a3b8;
+  --tactile-secondary-color: #1e293b;
+  --tactile-danger-soft-bg: #fee2e2;
+  --tactile-danger-soft-bg-hover: #fecaca;
+  --tactile-danger-soft-border: #dc2626;
+  --tactile-danger-soft-shadow: #dc2626;
+  --tactile-danger-soft-color: #991b1b;
+
+  /* ── Story Mode Chats ── */
+  --chat-bg-fallback: #bae6fd;
+  --chat-header-bg: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.88) 0%,
+    rgba(240, 249, 255, 0.78) 100%
+  );
+  --chat-header-border: rgba(255, 255, 255, 0.92);
+  --chat-header-shadow:
+    0 6px 20px rgba(14, 74, 110, 0.12), inset 0 1px 0 rgba(255, 255, 255, 1);
+  --chat-header-text: #0f172a;
+  --chat-header-muted: #475569;
+  --chat-header-accent: #0284c7;
+  --chat-notice-bg: rgba(255, 255, 255, 0.76);
+  --chat-notice-border: rgba(255, 255, 255, 0.92);
+  --chat-notice-color: #334155;
+  --chat-bubble-bg: #fcfcfc;
+  --chat-bubble-line: rgba(200, 200, 200, 0.4);
+  --chat-bubble-text: #333333;
+  --chat-player-bg: #f0f7f0;
+  --chat-player-border: rgba(80, 200, 80, 0.6);
+  --chat-forwarded-bg: #f7f4ee;
+  --chat-forwarded-label: #888888;
+  --chat-avatar-bg: #ffffff;
+  --chat-avatar-border: #cccccc;
+  --chat-choices-fade: linear-gradient(
+    to top,
+    rgba(224, 242, 254, 0.88) 0%,
+    rgba(224, 242, 254, 0.56) 62%,
+    rgba(224, 242, 254, 0) 100%
+  );
+  --chat-reply-area-bg: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.48) 0%,
+    rgba(240, 249, 255, 0.72) 100%
+  );
+  --chat-reply-area-border: rgba(255, 255, 255, 0.88);
+  --chat-btn-continue-color: #2b6cb0;
+  --chat-btn-continue-border: #2b6cb0;
+  --chat-btn-finish-bg: #eff6ff;
+  --chat-btn-finish-color: #1e40af;
+
+  /* ── Mini-Game HUDs ── */
+  --hud-surface-bg: rgba(15, 23, 42, 0.78);
+  --hud-prompt-bg: rgba(15, 23, 42, 0.84);
+  --hud-border: rgba(148, 163, 184, 0.28);
+  --hud-text: #f8fafc;
+  --hud-text-muted: #cbd5e1;
+  --hud-progress-track: rgba(51, 65, 85, 0.85);
+  --hud-progress-fill: linear-gradient(90deg, #38bdf8, #0ea5e9);
+  --hud-accent: #38bdf8;
+  --hud-accent-bg: rgba(56, 189, 248, 0.22);
+  --hud-step-bg: rgba(30, 41, 59, 0.55);
+  --hud-step-border: rgba(148, 163, 184, 0.2);
+  --hud-step-active-bg: rgba(14, 165, 233, 0.16);
+  --hud-step-active-border: rgba(56, 189, 248, 0.65);
+  --hud-step-done-bg: rgba(16, 185, 129, 0.18);
+  --hud-step-done-border: rgba(16, 185, 129, 0.65);
+  --hud-step-done-color: #34d399;
+  --hud-step-done-badge-bg: #10b981;
+  --hud-step-done-badge-color: #064e3b;
+}
