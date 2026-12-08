@@ -59,250 +59,280 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div
-    class="settings-backdrop"
-    :class="`is-surface-${surface}`"
-    role="dialog"
-    aria-modal="true"
-    :aria-label="$t('hub.settings.title')"
-    @click.self="$emit('close')"
-  >
-    <component
-      :is="surface === 'lobby' ? AeroGlassCard : 'div'"
-      v-bind="surface === 'lobby' ? { variant: 'elevated', padding: 'md' } : {}"
-      class="settings-modal"
-      :class="`settings-modal--${surface}`"
+  <Teleport to="body" :disabled="surface === 'lobby'">
+    <div
+      class="settings-backdrop"
+      :class="`is-surface-${surface}`"
+      role="dialog"
+      aria-modal="true"
+      :aria-label="$t('hub.settings.title')"
+      @click.self="$emit('close')"
     >
-      <!-- OS Window Bar (used inside games) -->
-      <header v-if="surface === 'os'" class="os-window-bar settings-os-bar">
-        <div class="os-window-dots" aria-hidden="true">
-          <button
-            type="button"
-            class="os-dot os-dot--red"
-            :aria-label="$t('hub.settings.close')"
-            @click="$emit('close')"
-          />
-          <span class="os-dot os-dot--yellow" />
-          <span class="os-dot os-dot--green" />
-        </div>
-        <span class="os-window-bar-title">{{ $t("hub.settings.title") }}</span>
-      </header>
+      <div class="settings-shell">
+        <button
+          v-if="surface === 'os'"
+          type="button"
+          class="settings-floating-close"
+          :aria-label="$t('hub.settings.close')"
+          @click="$emit('close')"
+        >
+          &times;
+        </button>
 
-      <div class="settings-content" :class="{ 'is-os-body': surface === 'os' }">
-        <header v-if="surface === 'lobby'" class="settings-header">
-          <div class="settings-title-group">
-            <span class="settings-icon-badge" aria-hidden="true">
-              <AppIcon name="settings" :size="18" />
-            </span>
-            <h2 class="settings-title">{{ $t("hub.settings.title") }}</h2>
-          </div>
+        <component
+          :is="surface === 'lobby' ? AeroGlassCard : 'div'"
+          v-bind="
+            surface === 'lobby' ? { variant: 'elevated', padding: 'md' } : {}
+          "
+          class="settings-modal"
+          :class="`settings-modal--${surface}`"
+        >
+          <!-- OS Window Bar (used inside games) -->
+          <header v-if="surface === 'os'" class="os-window-bar settings-os-bar">
+            <div class="os-window-dots" aria-hidden="true">
+              <button
+                type="button"
+                class="os-dot os-dot--red"
+                :aria-label="$t('hub.settings.close')"
+                @click="$emit('close')"
+              />
+              <span class="os-dot os-dot--yellow" />
+              <span class="os-dot os-dot--green" />
+            </div>
+            <span class="os-window-bar-title">{{
+              $t("hub.settings.title")
+            }}</span>
+          </header>
 
-          <button
-            type="button"
-            class="settings-close-btn"
-            :aria-label="$t('hub.settings.close')"
-            @click="$emit('close')"
+          <div
+            class="settings-content"
+            :class="{ 'is-os-body': surface === 'os' }"
           >
-            &times;
-          </button>
-        </header>
-
-        <div class="settings-sections">
-          <!-- 1. Aparência e Exibição -->
-          <section
-            v-if="showDisplaySection"
-            class="settings-section"
-            aria-labelledby="settings-display-hd"
-          >
-            <h3 id="settings-display-hd" class="settings-section-title">
-              {{ $t("hub.settings.section_display") }}
-            </h3>
-
-            <div v-if="fullscreen.isSupported.value" class="setting-row">
-              <div class="setting-copy">
-                <span class="setting-label">
-                  {{ $t("hub.settings.fullscreen_label") }}
+            <header v-if="surface === 'lobby'" class="settings-header">
+              <div class="settings-title-group">
+                <span class="settings-icon-badge" aria-hidden="true">
+                  <AppIcon name="settings" :size="18" />
                 </span>
-                <p class="setting-desc">
-                  {{ $t("hub.settings.fullscreen_desc") }}
-                </p>
+                <h2 class="settings-title">{{ $t("hub.settings.title") }}</h2>
               </div>
 
               <button
                 type="button"
-                role="switch"
-                class="aero-switch"
-                :class="{ 'is-on': fullscreen.isFullscreen.value }"
-                :aria-checked="fullscreen.isFullscreen.value"
-                :aria-label="$t('hub.settings.fullscreen_label')"
-                @click="fullscreen.toggleFullscreen()"
+                class="settings-close-btn"
+                :aria-label="$t('hub.settings.close')"
+                @click="$emit('close')"
               >
-                <span class="aero-switch-thumb" />
+                &times;
               </button>
-            </div>
+            </header>
 
-            <div v-if="showThemeSelector" class="theme-group">
-              <div class="setting-copy">
-                <span class="setting-label">
-                  {{ $t("hub.settings.theme_label") }}
-                </span>
-                <p class="setting-desc">
-                  {{ $t("hub.settings.theme_desc") }}
-                </p>
-              </div>
-
-              <div
-                class="theme-options"
-                role="radiogroup"
-                :aria-label="$t('hub.settings.theme_label')"
+            <div class="settings-sections">
+              <!-- 1. Aparência e Exibição -->
+              <section
+                v-if="showDisplaySection"
+                class="settings-section"
+                aria-labelledby="settings-display-hd"
               >
-                <button
-                  v-for="theme in uiThemes"
-                  :key="theme.id"
-                  type="button"
-                  role="radio"
-                  class="theme-option-card"
-                  :class="{ 'is-active': settings.uiThemeId === theme.id }"
-                  :aria-checked="settings.uiThemeId === theme.id"
-                  @click="settings.setUiTheme(theme.id)"
-                >
-                  <span class="theme-swatches" aria-hidden="true">
-                    <span
-                      v-for="swatch in theme.swatches"
-                      :key="swatch"
-                      class="theme-swatch-dot"
-                      :style="{ backgroundColor: swatch }"
-                    />
-                  </span>
+                <h3 id="settings-display-hd" class="settings-section-title">
+                  {{ $t("hub.settings.section_display") }}
+                </h3>
 
-                  <span class="theme-option-copy">
-                    <span class="theme-option-top">
-                      <strong class="theme-option-name">
-                        {{ $t(theme.nameKey) }}
-                      </strong>
-                      <span
-                        v-if="settings.uiThemeId === theme.id"
-                        class="theme-active-pill"
-                      >
-                        <AppIcon name="check" :size="11" />
-                        <span>{{ $t("hub.settings.theme_active") }}</span>
-                      </span>
+                <div v-if="fullscreen.isSupported.value" class="setting-row">
+                  <div class="setting-copy">
+                    <span class="setting-label">
+                      {{ $t("hub.settings.fullscreen_label") }}
                     </span>
-                    <span class="theme-option-desc">{{
-                      $t(theme.descKey)
-                    }}</span>
-                  </span>
-                </button>
-              </div>
-            </div>
-          </section>
+                    <p class="setting-desc">
+                      {{ $t("hub.settings.fullscreen_desc") }}
+                    </p>
+                  </div>
 
-          <!-- 2. Áudio -->
-          <section class="settings-section" aria-labelledby="settings-audio-hd">
-            <h3 id="settings-audio-hd" class="settings-section-title">
-              {{ $t("hub.settings.section_audio") }}
-            </h3>
+                  <button
+                    type="button"
+                    role="switch"
+                    class="aero-switch"
+                    :class="{ 'is-on': fullscreen.isFullscreen.value }"
+                    :aria-checked="fullscreen.isFullscreen.value"
+                    :aria-label="$t('hub.settings.fullscreen_label')"
+                    @click="fullscreen.toggleFullscreen()"
+                  >
+                    <span class="aero-switch-thumb" />
+                  </button>
+                </div>
 
-            <div class="setting-row">
-              <div class="setting-copy">
-                <span class="setting-label">
-                  {{ $t("hub.settings.sound_label") }}
-                </span>
-                <p class="setting-desc">
-                  {{ $t("hub.settings.sound_desc") }}
-                </p>
-              </div>
+                <div v-if="showThemeSelector" class="theme-group">
+                  <div class="setting-copy">
+                    <span class="setting-label">
+                      {{ $t("hub.settings.theme_label") }}
+                    </span>
+                    <p class="setting-desc">
+                      {{ $t("hub.settings.theme_desc") }}
+                    </p>
+                  </div>
 
-              <button
-                type="button"
-                role="switch"
-                class="aero-switch"
-                :class="{ 'is-on': settings.soundEnabled }"
-                :aria-checked="settings.soundEnabled"
-                :aria-label="$t('hub.settings.sound_label')"
-                @click="settings.toggleSound()"
+                  <div
+                    class="theme-options"
+                    role="radiogroup"
+                    :aria-label="$t('hub.settings.theme_label')"
+                  >
+                    <button
+                      v-for="theme in uiThemes"
+                      :key="theme.id"
+                      type="button"
+                      role="radio"
+                      class="theme-option-card"
+                      :class="{ 'is-active': settings.uiThemeId === theme.id }"
+                      :aria-checked="settings.uiThemeId === theme.id"
+                      @click="settings.setUiTheme(theme.id)"
+                    >
+                      <span class="theme-swatches" aria-hidden="true">
+                        <span
+                          v-for="swatch in theme.swatches"
+                          :key="swatch"
+                          class="theme-swatch-dot"
+                          :style="{ backgroundColor: swatch }"
+                        />
+                      </span>
+
+                      <span class="theme-option-copy">
+                        <span class="theme-option-top">
+                          <strong class="theme-option-name">
+                            {{ $t(theme.nameKey) }}
+                          </strong>
+                          <span
+                            v-if="settings.uiThemeId === theme.id"
+                            class="theme-active-pill"
+                          >
+                            <AppIcon name="check" :size="11" />
+                            <span>{{ $t("hub.settings.theme_active") }}</span>
+                          </span>
+                        </span>
+                        <span class="theme-option-desc">{{
+                          $t(theme.descKey)
+                        }}</span>
+                      </span>
+                    </button>
+                  </div>
+                </div>
+              </section>
+
+              <!-- 2. Áudio -->
+              <section
+                class="settings-section"
+                aria-labelledby="settings-audio-hd"
               >
-                <span class="aero-switch-thumb" />
-              </button>
-            </div>
-          </section>
+                <h3 id="settings-audio-hd" class="settings-section-title">
+                  {{ $t("hub.settings.section_audio") }}
+                </h3>
 
-          <!-- 3. Acessibilidade -->
-          <section
-            class="settings-section"
-            aria-labelledby="settings-accessibility-hd"
-          >
-            <h3 id="settings-accessibility-hd" class="settings-section-title">
-              {{ $t("hub.settings.section_accessibility") }}
-            </h3>
+                <div class="setting-row">
+                  <div class="setting-copy">
+                    <span class="setting-label">
+                      {{ $t("hub.settings.sound_label") }}
+                    </span>
+                    <p class="setting-desc">
+                      {{ $t("hub.settings.sound_desc") }}
+                    </p>
+                  </div>
 
-            <div class="setting-row">
-              <div class="setting-copy">
-                <span class="setting-label">
-                  {{ $t("hub.settings.color_symbols_label") }}
-                </span>
-                <p class="setting-desc">
-                  {{ $t("hub.settings.color_symbols_desc") }}
-                </p>
-              </div>
+                  <button
+                    type="button"
+                    role="switch"
+                    class="aero-switch"
+                    :class="{ 'is-on': settings.soundEnabled }"
+                    :aria-checked="settings.soundEnabled"
+                    :aria-label="$t('hub.settings.sound_label')"
+                    @click="settings.toggleSound()"
+                  >
+                    <span class="aero-switch-thumb" />
+                  </button>
+                </div>
+              </section>
 
-              <button
-                type="button"
-                role="switch"
-                class="aero-switch"
-                :class="{ 'is-on': settings.colorSymbolsEnabled }"
-                :aria-checked="settings.colorSymbolsEnabled"
-                :aria-label="$t('hub.settings.color_symbols_label')"
-                @click="settings.toggleColorSymbols()"
+              <!-- 3. Acessibilidade -->
+              <section
+                class="settings-section"
+                aria-labelledby="settings-accessibility-hd"
               >
-                <span class="aero-switch-thumb" />
-              </button>
-            </div>
+                <h3
+                  id="settings-accessibility-hd"
+                  class="settings-section-title"
+                >
+                  {{ $t("hub.settings.section_accessibility") }}
+                </h3>
 
-            <div class="setting-row">
-              <div class="setting-copy">
-                <span class="setting-label">
-                  {{ $t("hub.settings.reduced_motion_label") }}
-                </span>
-                <p class="setting-desc">
-                  {{ $t("hub.settings.reduced_motion_desc") }}
-                </p>
-              </div>
+                <div class="setting-row">
+                  <div class="setting-copy">
+                    <span class="setting-label">
+                      {{ $t("hub.settings.color_symbols_label") }}
+                    </span>
+                    <p class="setting-desc">
+                      {{ $t("hub.settings.color_symbols_desc") }}
+                    </p>
+                  </div>
 
-              <button
-                type="button"
-                role="switch"
-                class="aero-switch"
-                :class="{ 'is-on': settings.reducedMotion }"
-                :aria-checked="settings.reducedMotion"
-                :aria-label="$t('hub.settings.reduced_motion_label')"
-                @click="settings.toggleReducedMotion()"
+                  <button
+                    type="button"
+                    role="switch"
+                    class="aero-switch"
+                    :class="{ 'is-on': settings.colorSymbolsEnabled }"
+                    :aria-checked="settings.colorSymbolsEnabled"
+                    :aria-label="$t('hub.settings.color_symbols_label')"
+                    @click="settings.toggleColorSymbols()"
+                  >
+                    <span class="aero-switch-thumb" />
+                  </button>
+                </div>
+
+                <div class="setting-row">
+                  <div class="setting-copy">
+                    <span class="setting-label">
+                      {{ $t("hub.settings.reduced_motion_label") }}
+                    </span>
+                    <p class="setting-desc">
+                      {{ $t("hub.settings.reduced_motion_desc") }}
+                    </p>
+                  </div>
+
+                  <button
+                    type="button"
+                    role="switch"
+                    class="aero-switch"
+                    :class="{ 'is-on': settings.reducedMotion }"
+                    :aria-checked="settings.reducedMotion"
+                    :aria-label="$t('hub.settings.reduced_motion_label')"
+                    @click="settings.toggleReducedMotion()"
+                  >
+                    <span class="aero-switch-thumb" />
+                  </button>
+                </div>
+              </section>
+
+              <!-- 4. Opções Específicas do Jogo (Slot extensível) -->
+              <section
+                v-if="hasGameSection"
+                class="settings-section"
+                aria-labelledby="settings-game-hd"
               >
-                <span class="aero-switch-thumb" />
-              </button>
+                <h3 id="settings-game-hd" class="settings-section-title">
+                  {{ gameSectionTitle || $t("hub.settings.section_game") }}
+                </h3>
+
+                <slot name="game-settings" />
+
+                <div
+                  v-if="$slots['game-actions']"
+                  class="settings-game-actions"
+                >
+                  <slot name="game-actions" />
+                </div>
+              </section>
             </div>
-          </section>
-
-          <!-- 4. Opções Específicas do Jogo (Slot extensível) -->
-          <section
-            v-if="hasGameSection"
-            class="settings-section"
-            aria-labelledby="settings-game-hd"
-          >
-            <h3 id="settings-game-hd" class="settings-section-title">
-              {{ gameSectionTitle || $t("hub.settings.section_game") }}
-            </h3>
-
-            <slot name="game-settings" />
-
-            <div v-if="$slots['game-actions']" class="settings-game-actions">
-              <slot name="game-actions" />
-            </div>
-          </section>
-        </div>
+          </div>
+        </component>
       </div>
-    </component>
-  </div>
+    </div>
+  </Teleport>
 </template>
 
 <style scoped>
@@ -310,8 +340,11 @@ onUnmounted(() => {
   position: fixed;
   inset: 0;
   z-index: 30;
-  display: grid;
-  place-items: center;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   padding: 16px;
   background: var(--lobby-modal-backdrop-bg, rgba(15, 23, 42, 0.45));
   backdrop-filter: blur(6px);
@@ -325,9 +358,59 @@ onUnmounted(() => {
   -webkit-backdrop-filter: blur(8px);
 }
 
-.settings-modal {
+.settings-shell {
+  position: relative;
   width: min(440px, 100%);
-  max-height: min(88svh, 660px);
+  max-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.settings-floating-close {
+  position: absolute;
+  top: -44px;
+  right: 0;
+  z-index: 2;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border-radius: 999px;
+  border: 2px solid rgba(255, 255, 255, 0.7);
+  background: rgba(15, 23, 42, 0.88);
+  color: #ffffff;
+  font-size: 1.4rem;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+  transition:
+    background-color 0.15s ease,
+    transform 0.15s ease;
+}
+
+.settings-floating-close:hover {
+  background: rgba(220, 38, 38, 0.88);
+  transform: scale(1.06);
+}
+
+.settings-floating-close:active {
+  transform: scale(0.94);
+}
+
+.settings-floating-close:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+.settings-modal {
+  width: 100%;
+  flex: 0 1 auto;
+  min-height: 0;
+  max-height: calc(100vh - 116px);
+  max-height: calc(100dvh - 116px);
   overflow-y: auto;
   display: flex;
   flex-direction: column;
@@ -375,6 +458,8 @@ onUnmounted(() => {
 }
 
 .settings-content.is-os-body {
+  flex: 1 1 auto;
+  min-height: 0;
   padding: 16px;
   overflow-y: auto;
 }

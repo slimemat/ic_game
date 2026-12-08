@@ -83,31 +83,35 @@
               <span>{{ $t("global.buttons.continue") }}</span>
             </button>
 
-            <!-- Ação Secundária: Reiniciar Fase (quando aplicável) -->
-            <button
-              v-if="showRestart"
-              type="button"
-              @click="$emit('restart')"
-              class="btn-tactile btn-tactile--secondary btn-tactile--lg btn-tactile--block"
-            >
-              <span>
-                {{ restartLabel || $t("global.buttons.restart_level") }}
-              </span>
-            </button>
-
             <!-- Ações específicas injetadas pelo jogo atual -->
             <slot name="game-actions" />
 
-            <!-- Configurações globais (+ específicas do jogo quando fornecidas) -->
-            <button
-              v-if="showSettings"
-              type="button"
-              @click="isSettingsOpen = true"
-              class="btn-tactile btn-tactile--secondary btn-tactile--block pause-settings-btn"
-            >
-              <AppIcon name="settings" :size="17" />
-              <span>{{ $t("global.buttons.settings") }}</span>
-            </button>
+            <!-- Linha utilitária: Reiniciar (esq) + Configurações (dir) com foco nos ícones -->
+            <div v-if="showRestart || showSettings" class="pause-utility-row">
+              <button
+                v-if="showRestart"
+                type="button"
+                @click="$emit('restart')"
+                class="btn-tactile btn-tactile--secondary pause-utility-btn"
+              >
+                <AppIcon name="reset" :size="22" />
+                <span class="pause-utility-label">
+                  {{ restartLabel || $t("global.buttons.restart_level") }}
+                </span>
+              </button>
+
+              <button
+                v-if="showSettings"
+                type="button"
+                @click="isSettingsOpen = true"
+                class="btn-tactile btn-tactile--secondary pause-utility-btn"
+              >
+                <AppIcon name="settings" :size="22" />
+                <span class="pause-utility-label">
+                  {{ $t("global.buttons.settings") }}
+                </span>
+              </button>
+            </div>
 
             <!-- Ação Terciária / Escape Seguro: Voltar ao Menu / Sair -->
             <button
@@ -521,6 +525,26 @@ const customThemeStyle = computed(() => {
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+.pause-utility-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+
+.pause-utility-btn {
+  flex-direction: column;
+  gap: 5px;
+  padding: 10px 8px;
+  min-height: 62px;
+}
+
+.pause-utility-label {
+  font-size: 0.76rem;
+  font-weight: 700;
+  line-height: 1.15;
 }
 
 /* ── Animações ── */
