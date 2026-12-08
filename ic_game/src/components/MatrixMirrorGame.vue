@@ -508,12 +508,12 @@ const triggerWarning = (msg, type = "info") => {
   align-items: center;
   padding: 2px 10px;
   border-radius: 999px;
-  background: rgba(30, 41, 59, 0.72);
-  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: var(--hud-surface-bg, rgba(30, 41, 59, 0.72));
+  border: 1px solid var(--hud-border, rgba(148, 163, 184, 0.28));
   font-family: var(--font-main);
   font-size: clamp(0.78rem, 2.5vw, 0.88rem);
   font-weight: 700;
-  color: #cbd5e1;
+  color: var(--hud-text-muted, #cbd5e1);
   transition:
     color 0.2s ease,
     border-color 0.2s ease,
@@ -521,9 +521,9 @@ const triggerWarning = (msg, type = "info") => {
 }
 
 .matrix-sync-pill.is-synced {
-  color: #4ade80;
-  border-color: rgba(74, 222, 128, 0.5);
-  background: rgba(16, 185, 129, 0.16);
+  color: var(--hud-step-done-color, #4ade80);
+  border-color: var(--hud-step-done-border, rgba(74, 222, 128, 0.5));
+  background: var(--hud-step-done-bg, rgba(16, 185, 129, 0.16));
 }
 
 .matrix-bottom-actions {

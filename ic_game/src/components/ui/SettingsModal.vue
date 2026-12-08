@@ -420,31 +420,37 @@ onUnmounted(() => {
 
 /* OS Surface tokens (for in-game Settings via PauseModal) */
 .settings-modal--os {
-  --lobby-text-primary: #0f172a;
-  --lobby-text-secondary: #334155;
-  --lobby-text-muted: #475569;
-  --lobby-accent: #0284c7;
-  --lobby-surface-soft-bg: rgba(255, 255, 255, 0.85);
-  --lobby-surface-soft-border: rgba(148, 163, 184, 0.35);
-  --lobby-switch-bg: rgba(148, 163, 184, 0.35);
-  --lobby-switch-border: rgba(148, 163, 184, 0.48);
-  --lobby-switch-on-bg: linear-gradient(135deg, #38bdf8 0%, #0d9488 100%);
-  --lobby-switch-on-border: rgba(13, 148, 136, 0.6);
+  --lobby-text-primary: var(--os-text-primary, #0f172a);
+  --lobby-text-secondary: var(--os-text-secondary, #334155);
+  --lobby-text-muted: var(--os-text-muted, #475569);
+  --lobby-accent: var(--os-card-border-accent, #0284c7);
+  --lobby-surface-soft-bg: var(--os-surface-subtle, rgba(255, 255, 255, 0.85));
+  --lobby-surface-soft-border: var(
+    --os-surface-subtle-border,
+    rgba(148, 163, 184, 0.35)
+  );
+  --lobby-switch-bg: var(--os-switch-bg, rgba(148, 163, 184, 0.35));
+  --lobby-switch-border: var(--os-switch-border, rgba(148, 163, 184, 0.48));
+  --lobby-switch-on-bg: var(
+    --os-switch-on-bg,
+    linear-gradient(135deg, #38bdf8 0%, #0d9488 100%)
+  );
+  --lobby-switch-on-border: var(--os-switch-on-border, rgba(13, 148, 136, 0.6));
 
-  background-color: #f8fafc;
+  background-color: var(--os-paper-bg, #f8fafc);
   background-image: linear-gradient(
     transparent,
     transparent 27px,
-    rgba(168, 188, 194, 0.22) 27px,
-    rgba(168, 188, 194, 0.22) 28px
+    var(--os-paper-line, rgba(168, 188, 194, 0.22)) 27px,
+    var(--os-paper-line, rgba(168, 188, 194, 0.22)) 28px
   );
   background-size: 100% 28px;
   border-radius: 14px;
-  border: 1.5px solid rgba(255, 255, 255, 0.75);
-  border-left: 5px solid #0ea5e9;
+  border: 1.5px solid var(--os-window-border, rgba(255, 255, 255, 0.75));
+  border-left: 5px solid var(--os-card-border-accent, #0ea5e9);
   box-shadow: 0 20px 45px -10px rgba(0, 0, 0, 0.5);
   overflow: hidden;
-  color: #0f172a;
+  color: var(--os-text-primary, #0f172a);
 }
 
 .settings-os-bar {

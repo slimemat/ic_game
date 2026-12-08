@@ -33,6 +33,7 @@ export const useSettingsStore = defineStore("settings", () => {
     pythonBlocksConfig.som = soundEnabled.value;
     pythonBlocksConfig.reduzirMovimento = reducedMotion.value;
     if (typeof document !== "undefined" && document.documentElement) {
+      document.documentElement.dataset.uiTheme = uiThemeId.value;
       document.documentElement.dataset.reducedMotion = String(
         reducedMotion.value,
       );
@@ -89,6 +90,7 @@ export const useSettingsStore = defineStore("settings", () => {
   function setUiTheme(themeId) {
     if (!isValidUiThemeId(themeId)) return false;
     uiThemeId.value = themeId;
+    applySideEffects();
     save();
     return true;
   }

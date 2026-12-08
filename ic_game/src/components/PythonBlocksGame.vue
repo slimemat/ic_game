@@ -919,6 +919,14 @@ onBeforeUnmount(() => {
   font-family: var(--pb-fonte-ui);
 }
 
+:global([data-ui-theme="tech-no-logic"]) .pb-shell {
+  --pb-bg: #141418;
+  --pb-painel: #1d1d23;
+  --pb-ok: #12f423;
+  --pb-erro: #f51161;
+  --pb-destaque: #f51161;
+}
+
 .pb-app {
   flex: 1;
   min-height: 0;
@@ -963,7 +971,7 @@ onBeforeUnmount(() => {
   border-radius: 12px;
   overflow: hidden;
   border: 1px solid #1f2a37;
-  background: #0f1722;
+  background: var(--pb-painel);
 }
 
 .pb-canvas :deep(canvas) {
@@ -975,8 +983,13 @@ onBeforeUnmount(() => {
   align-self: flex-start;
   padding: 10px 12px;
   border-radius: 10px;
-  background: #0f1722;
+  background: var(--pb-painel);
   border: 1px solid #1f2a37;
+}
+
+:global([data-ui-theme="tech-no-logic"]) .pb-canvas,
+:global([data-ui-theme="tech-no-logic"]) .pb-desktop-legend {
+  border-color: rgba(255, 255, 255, 0.16);
 }
 
 .pb-bottom-actions {

@@ -88,12 +88,12 @@ const badgeColor = computed(() => {
   z-index: 10;
   width: 90%;
   max-width: 500px;
-  background: #ffffff;
+  background: var(--os-window-body-bg, #ffffff);
   border-radius: 16px;
   box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.35);
   overflow: hidden;
   text-align: center;
-  border: 1px solid rgba(226, 232, 240, 0.8);
+  border: 1px solid var(--os-window-border, rgba(226, 232, 240, 0.8));
 }
 
 .card-header {
@@ -120,7 +120,7 @@ const badgeColor = computed(() => {
 .title {
   margin: 0 0 1rem 0;
   font-size: 1.6rem;
-  color: #1a202c;
+  color: var(--os-text-primary, #1a202c);
   font-weight: 800;
 }
 
@@ -129,8 +129,8 @@ const badgeColor = computed(() => {
   flex-direction: column;
   padding: 1rem 2rem;
   border-radius: 12px;
-  background: #f7fafc;
-  border: 2px solid #e2e8f0;
+  background: var(--os-stats-bg, #f7fafc);
+  border: 2px solid var(--os-stats-border, #e2e8f0);
   margin-bottom: 1.25rem;
   min-width: 260px;
 }
@@ -139,7 +139,7 @@ const badgeColor = computed(() => {
   font-size: 0.75rem;
   font-weight: 700;
   text-transform: uppercase;
-  color: #718096;
+  color: var(--os-text-muted, #718096);
   letter-spacing: 0.5px;
   margin-bottom: 0.25rem;
 }
@@ -150,7 +150,7 @@ const badgeColor = computed(() => {
 }
 
 .message {
-  color: #4a5568;
+  color: var(--os-text-secondary, #4a5568);
   font-size: 1rem;
   line-height: 1.5;
   margin: 0 0 1.25rem 0;
@@ -159,8 +159,9 @@ const badgeColor = computed(() => {
 .xp-summary {
   font-size: 0.95rem;
   font-weight: 700;
-  color: #2b6cb0;
-  background: #ebf8ff;
+  color: var(--os-card-border-accent, #2b6cb0);
+  background: var(--os-surface-subtle, #ebf8ff);
+  border: 1px solid var(--os-surface-subtle-border, transparent);
   display: inline-block;
   padding: 0.4rem 1rem;
   border-radius: 8px;

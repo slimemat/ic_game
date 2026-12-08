@@ -414,10 +414,10 @@ h1 {
 /* ── Primitivos Compartilhados do Capítulo 1 (macOS Chrome + Papelaria) ── */
 .os-window-chrome {
   position: relative;
-  background-color: #f8fafc;
+  background-color: var(--os-window-body-bg, #f8fafc);
   border-radius: 14px;
-  border: 2px solid #cbd5e1;
-  box-shadow: 0 8px 0 #1e293b;
+  border: 2px solid var(--os-window-border, #cbd5e1);
+  box-shadow: var(--os-window-shadow, 0 8px 0 #1e293b);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -428,8 +428,11 @@ h1 {
   position: relative;
   height: 38px;
   padding: 0 14px;
-  background: linear-gradient(to bottom, #ffffff 0%, #e2e8f0 100%);
-  border-bottom: 2px solid #cbd5e1;
+  background: var(
+    --os-window-bar-bg,
+    linear-gradient(to bottom, #ffffff 0%, #e2e8f0 100%)
+  );
+  border-bottom: 2px solid var(--os-window-border, #cbd5e1);
   display: flex;
   align-items: center;
   flex-shrink: 0;
@@ -477,7 +480,7 @@ h1 {
   font-family: var(--font-mono);
   font-size: 0.75rem;
   font-weight: 600;
-  color: #334155;
+  color: var(--os-window-title-color, #334155);
   letter-spacing: 0.03em;
   white-space: nowrap;
   max-width: calc(100% - 120px);
@@ -487,22 +490,22 @@ h1 {
 }
 
 .office-lined-card {
-  background-color: #fcfcfc;
+  background-color: var(--os-paper-bg, #fcfcfc);
   background-image: linear-gradient(
     transparent,
     transparent 21px,
-    rgba(203, 213, 225, 0.42) 21px,
-    rgba(203, 213, 225, 0.42) 22px
+    var(--os-paper-line, rgba(203, 213, 225, 0.42)) 21px,
+    var(--os-paper-line, rgba(203, 213, 225, 0.42)) 22px
   );
   background-size: 100% 22px;
 }
 
 .btn-tactile {
-  --btn-bg: #14b8a6;
-  --btn-bg-hover: #0d9488;
-  --btn-border: #0f766e;
-  --btn-shadow: #0f766e;
-  --btn-color: #ffffff;
+  --btn-bg: var(--tactile-primary-bg, #14b8a6);
+  --btn-bg-hover: var(--tactile-primary-bg-hover, #0d9488);
+  --btn-border: var(--tactile-primary-border, #0f766e);
+  --btn-shadow: var(--tactile-primary-shadow, #0f766e);
+  --btn-color: var(--tactile-primary-color, #ffffff);
 
   display: inline-flex;
   align-items: center;
@@ -551,27 +554,27 @@ h1 {
 }
 
 .btn-tactile--primary {
-  --btn-bg: #14b8a6;
-  --btn-bg-hover: #0d9488;
-  --btn-border: #0f766e;
-  --btn-shadow: #0f766e;
-  --btn-color: #ffffff;
+  --btn-bg: var(--tactile-primary-bg, #14b8a6);
+  --btn-bg-hover: var(--tactile-primary-bg-hover, #0d9488);
+  --btn-border: var(--tactile-primary-border, #0f766e);
+  --btn-shadow: var(--tactile-primary-shadow, #0f766e);
+  --btn-color: var(--tactile-primary-color, #ffffff);
 }
 
 .btn-tactile--secondary {
-  --btn-bg: #f1f5f9;
-  --btn-bg-hover: #e2e8f0;
-  --btn-border: #94a3b8;
-  --btn-shadow: #94a3b8;
-  --btn-color: #1e293b;
+  --btn-bg: var(--tactile-secondary-bg, #f1f5f9);
+  --btn-bg-hover: var(--tactile-secondary-bg-hover, #e2e8f0);
+  --btn-border: var(--tactile-secondary-border, #94a3b8);
+  --btn-shadow: var(--tactile-secondary-shadow, #94a3b8);
+  --btn-color: var(--tactile-secondary-color, #1e293b);
 }
 
 .btn-tactile--danger-soft {
-  --btn-bg: #fee2e2;
-  --btn-bg-hover: #fecaca;
-  --btn-border: #dc2626;
-  --btn-shadow: #dc2626;
-  --btn-color: #991b1b;
+  --btn-bg: var(--tactile-danger-soft-bg, #fee2e2);
+  --btn-bg-hover: var(--tactile-danger-soft-bg-hover, #fecaca);
+  --btn-border: var(--tactile-danger-soft-border, #dc2626);
+  --btn-shadow: var(--tactile-danger-soft-shadow, #dc2626);
+  --btn-color: var(--tactile-danger-soft-color, #991b1b);
 }
 
 .btn-tactile--danger {

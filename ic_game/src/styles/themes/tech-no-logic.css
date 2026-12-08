@@ -204,3 +204,113 @@
   --lobby-debug-btn-border: rgba(245, 17, 97, 0.65);
   --lobby-debug-btn-color: #ff669c;
 }
+
+:root[data-ui-theme="tech-no-logic"] {
+  --accent-color: #12f423;
+
+  /* ── Shared OS Windows, Modals & Paper (Dark Terminal + Original Direction) ── */
+  --os-window-bg: #1c1c21;
+  --os-window-body-bg: #18181d;
+  --os-window-bar-bg: linear-gradient(to bottom, #2c2c34 0%, #202027 100%);
+  --os-window-bar-gloss: linear-gradient(to bottom, #2e2e36 0%, #222229 100%);
+  --os-window-bar-border: rgba(255, 255, 255, 0.14);
+  --os-window-border: rgba(255, 255, 255, 0.22);
+  --os-window-shadow: 0 8px 0 #09090b;
+  --os-window-title-color: #d4d4d8;
+  --os-window-title-shadow: none;
+  --os-paper-bg: #1c1c21;
+  --os-paper-line: rgba(255, 255, 255, 0.055);
+  --os-card-border-accent: #12f423;
+  --os-text-primary: #f4f4f4;
+  --os-text-secondary: #d4d4d8;
+  --os-text-muted: #a1a1aa;
+  --os-surface-subtle: rgba(255, 255, 255, 0.06);
+  --os-surface-subtle-border: rgba(255, 255, 255, 0.16);
+  --os-stats-bg: #23232a;
+  --os-stats-border: rgba(255, 255, 255, 0.16);
+  --os-placeholder-bg: linear-gradient(145deg, #27272e 0%, #1d1d23 100%);
+  --os-placeholder-border: rgba(18, 244, 35, 0.45);
+  --os-stamp-bg: rgba(24, 24, 28, 0.94);
+  --os-switch-bg: rgba(255, 255, 255, 0.18);
+  --os-switch-border: rgba(255, 255, 255, 0.28);
+  --os-switch-on-bg: #12f423;
+  --os-switch-on-border: rgba(18, 244, 35, 0.85);
+
+  /* ── Windows Folder (StoryDashboard) ── */
+  --folder-bg: #26262e;
+  --folder-surface: #1b1b21;
+  --folder-tab-bg: #2e2e38;
+  --folder-border: #f51161;
+  --folder-shadow: #7a0931;
+  --folder-text: #f4f4f4;
+
+  /* ── Tactile Buttons (3D shape preserved, Tech No Logic palette) ── */
+  --tactile-primary-bg: #12f423;
+  --tactile-primary-bg-hover: #0ed41d;
+  --tactile-primary-border: #0a8f14;
+  --tactile-primary-shadow: #0a8f14;
+  --tactile-primary-color: #071609;
+  --tactile-secondary-bg: #292930;
+  --tactile-secondary-bg-hover: #35353f;
+  --tactile-secondary-border: #4b4b58;
+  --tactile-secondary-shadow: #121216;
+  --tactile-secondary-color: #f4f4f4;
+  --tactile-danger-soft-bg: rgba(245, 17, 97, 0.16);
+  --tactile-danger-soft-bg-hover: rgba(245, 17, 97, 0.26);
+  --tactile-danger-soft-border: #f51161;
+  --tactile-danger-soft-shadow: #880936;
+  --tactile-danger-soft-color: #ff669c;
+
+  /* ── Story Mode Chats ── */
+  --chat-bg-fallback: #1b1b1b;
+  --chat-header-bg: rgba(24, 24, 28, 0.84);
+  --chat-header-border: rgba(255, 255, 255, 0.22);
+  --chat-header-shadow: 0 6px 20px rgba(0, 0, 0, 0.42);
+  --chat-header-text: #f4f4f4;
+  --chat-header-muted: #a1a1aa;
+  --chat-header-accent: #12f423;
+  --chat-notice-bg: rgba(28, 28, 34, 0.82);
+  --chat-notice-border: rgba(255, 255, 255, 0.24);
+  --chat-notice-color: #d4d4d8;
+  --chat-bubble-bg: #1f1f25;
+  --chat-bubble-line: rgba(255, 255, 255, 0.055);
+  --chat-bubble-text: #f4f4f4;
+  --chat-player-bg: #1a281d;
+  --chat-player-border: #12f423;
+  --chat-forwarded-bg: #262229;
+  --chat-forwarded-label: #a1a1aa;
+  --chat-avatar-bg: #27272f;
+  --chat-avatar-border: rgba(255, 255, 255, 0.25);
+  --chat-choices-fade: linear-gradient(
+    to top,
+    rgba(27, 27, 27, 0.94) 0%,
+    rgba(27, 27, 27, 0.65) 62%,
+    rgba(27, 27, 27, 0) 100%
+  );
+  --chat-reply-area-bg: rgba(20, 20, 24, 0.86);
+  --chat-reply-area-border: rgba(255, 255, 255, 0.22);
+  --chat-btn-continue-color: #12f423;
+  --chat-btn-continue-border: #12f423;
+  --chat-btn-finish-bg: rgba(18, 244, 35, 0.14);
+  --chat-btn-finish-color: #4ade80;
+
+  /* ── Mini-Game HUDs ── */
+  --hud-surface-bg: rgba(24, 24, 28, 0.86);
+  --hud-prompt-bg: rgba(24, 24, 28, 0.9);
+  --hud-border: rgba(255, 255, 255, 0.2);
+  --hud-text: #f4f4f4;
+  --hud-text-muted: #d4d4d8;
+  --hud-progress-track: rgba(255, 255, 255, 0.12);
+  --hud-progress-fill: #f51161;
+  --hud-accent: #12f423;
+  --hud-accent-bg: rgba(18, 244, 35, 0.18);
+  --hud-step-bg: rgba(255, 255, 255, 0.05);
+  --hud-step-border: rgba(255, 255, 255, 0.14);
+  --hud-step-active-bg: rgba(18, 244, 35, 0.14);
+  --hud-step-active-border: rgba(18, 244, 35, 0.65);
+  --hud-step-done-bg: rgba(18, 244, 35, 0.22);
+  --hud-step-done-border: rgba(18, 244, 35, 0.75);
+  --hud-step-done-color: #4ade80;
+  --hud-step-done-badge-bg: #12f423;
+  --hud-step-done-badge-color: #071609;
+}
