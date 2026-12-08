@@ -78,6 +78,7 @@ function stopScramble() {
 }
 
 function prefersReducedMotion() {
+  if (settings.reducedMotion) return true;
   return (
     typeof window !== "undefined" &&
     typeof window.matchMedia === "function" &&

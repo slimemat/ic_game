@@ -61,6 +61,10 @@ class AudioManager {
 
   init(scene) {
     this.scene = scene;
+    if (this.scene && this.scene.sound) {
+      this.scene.sound.mute = this.muted;
+      this.scene.sound.volume = this.globalVolume;
+    }
     console.log("[AudioManager] Inicializado com a cena:", scene.scene.key);
   }
 
@@ -174,12 +178,16 @@ class AudioManager {
     }
   }
 
-  toggleMute() {
-    this.muted = !this.muted;
+  setMuted(muted) {
+    this.muted = Boolean(muted);
     if (this.scene && this.scene.sound) {
       this.scene.sound.mute = this.muted;
     }
     return this.muted;
+  }
+
+  toggleMute() {
+    return this.setMuted(!this.muted);
   }
 }
 

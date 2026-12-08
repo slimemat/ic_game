@@ -36,7 +36,6 @@ import EmailOrderModal from "./pythonBlocks/EmailOrderModal.vue";
 import VictoryOverlay from "./pythonBlocks/VictoryOverlay.vue";
 import RankingModal from "./pythonBlocks/RankingModal.vue";
 import TutorialModal from "./pythonBlocks/TutorialModal.vue";
-import ConfigModal from "./pythonBlocks/ConfigModal.vue";
 import ConfirmModal from "./pythonBlocks/ConfirmModal.vue";
 import DayTransitionOverlay from "./pythonBlocks/DayTransitionOverlay.vue";
 import StagePickerModal from "./pythonBlocks/StagePickerModal.vue";
@@ -120,7 +119,6 @@ const estado = reactive({
   seletorAberto: false,
   legendaAberta: false,
   rankingAberto: false,
-  configAberta: false,
   tutorialAberto: !pythonBlocksProgress.tutorialVisto(),
   confirmacao: null,
   transicao: null,
@@ -154,7 +152,6 @@ const telaAberta = computed(
     estado.seletorAberto ||
     estado.legendaAberta ||
     estado.rankingAberto ||
-    estado.configAberta ||
     estado.tutorialAberto ||
     Boolean(estado.transicao),
 );
@@ -164,7 +161,6 @@ const modalSobreEmail = computed(
     estado.seletorAberto ||
     estado.legendaAberta ||
     estado.rankingAberto ||
-    estado.configAberta ||
     estado.tutorialAberto ||
     Boolean(estado.confirmacao) ||
     Boolean(estado.transicao),
@@ -175,7 +171,6 @@ const modalSobreTransicao = computed(
     estado.seletorAberto ||
     estado.legendaAberta ||
     estado.rankingAberto ||
-    estado.configAberta ||
     estado.tutorialAberto ||
     Boolean(estado.confirmacao),
 );
@@ -341,8 +336,9 @@ const fecharTutorial = () => {
   estado.tutorialAberto = false;
 };
 
-const abrirTutorialDaConfig = () => {
-  estado.configAberta = false;
+const abrirTutorialDaConfig = (closeSettings) => {
+  closeSettings?.();
+  estado.pausaAberta = false;
   estado.tutorialAberto = true;
 };
 
@@ -358,7 +354,7 @@ const pedirLimparRecordes = () => {
   };
 };
 
-const pedirApagarProgresso = () => {
+const pedirApagarProgresso = (closeSettings) => {
   estado.confirmacao = {
     titulo: t("pythonBlocks.confirm.resetProgressTitle"),
     texto: t("pythonBlocks.confirm.resetProgressText"),
@@ -369,7 +365,8 @@ const pedirApagarProgresso = () => {
       estado.concluidos = [];
       estado.diaApresentado = 0;
       estado.versaoRecordes += 1;
-      estado.configAberta = false;
+      closeSettings?.();
+      estado.pausaAberta = false;
       irPara(0);
     },
   };
@@ -713,19 +710,12 @@ onBeforeUnmount(() => {
       <PauseModal
         :isOpen="estado.pausaAberta"
         :description="estado.titulo"
+        :show-restart="false"
+        :game-settings-title="$t('pythonBlocks.config.title')"
         @resume="fecharPausa"
         @quit="voltarAoLobby"
       >
-        <template #actions>
-          <button
-            type="button"
-            class="btn-tactile btn-tactile--primary btn-tactile--lg btn-tactile--block"
-            autofocus
-            @click="fecharPausa"
-          >
-            <span>{{ $t("global.buttons.continue") }}</span>
-          </button>
-
+        <template #game-actions>
           <button
             type="button"
             class="btn-tactile btn-tactile--secondary btn-tactile--lg btn-tactile--block"
@@ -751,26 +741,55 @@ onBeforeUnmount(() => {
             </button>
             <button
               type="button"
-              class="btn-tactile btn-tactile--secondary"
-              @click="abrirSubModalDaPausa('configAberta')"
-            >
-              <span>{{ $t("pythonBlocks.hud.configBtn") }}</span>
-            </button>
-            <button
-              type="button"
-              class="btn-tactile btn-tactile--secondary"
+              class="btn-tactile btn-tactile--secondary pb-grid-span"
               @click="abrirSubModalDaPausa('legendaAberta')"
             >
               <span>{{ $t("pythonBlocks.hud.legendBtn") }}</span>
             </button>
           </div>
+        </template>
 
+        <template #game-settings>
+          <div class="setting-row">
+            <div class="setting-copy">
+              <span class="setting-label">
+                {{ $t("pythonBlocks.config.freeModeTitle") }}
+              </span>
+              <p class="setting-desc">
+                {{ $t("pythonBlocks.config.freeModeDesc") }}
+              </p>
+            </div>
+
+            <button
+              type="button"
+              role="switch"
+              class="aero-switch"
+              :class="{ 'is-on': pythonBlocksConfig.modoLivre }"
+              :aria-checked="pythonBlocksConfig.modoLivre"
+              :aria-label="$t('pythonBlocks.config.freeModeTitle')"
+              @click="
+                pythonBlocksConfig.modoLivre = !pythonBlocksConfig.modoLivre
+              "
+            >
+              <span class="aero-switch-thumb" />
+            </button>
+          </div>
+        </template>
+
+        <template #game-actions-settings="{ closeSettings }">
           <button
             type="button"
-            class="btn-tactile btn-tactile--danger-soft btn-tactile--block"
-            @click="voltarAoLobby"
+            class="btn-tactile btn-tactile--secondary btn-tactile--sm"
+            @click="abrirTutorialDaConfig(closeSettings)"
           >
-            <span>{{ $t("global.buttons.back_to_menu") }}</span>
+            {{ $t("pythonBlocks.config.tutorialBtn") }}
+          </button>
+          <button
+            type="button"
+            class="btn-tactile btn-tactile--danger-soft btn-tactile--sm"
+            @click="pedirApagarProgresso(closeSettings)"
+          >
+            {{ $t("pythonBlocks.config.resetBtn") }}
           </button>
         </template>
       </PauseModal>
@@ -853,15 +872,6 @@ onBeforeUnmount(() => {
           :desafios="desafios"
           @fechar="estado.rankingAberto = false"
           @limpar="pedirLimparRecordes"
-        />
-      </Transition>
-
-      <Transition name="pb-fade">
-        <ConfigModal
-          v-if="estado.configAberta"
-          @fechar="estado.configAberta = false"
-          @tutorial="abrirTutorialDaConfig"
-          @apagar="pedirApagarProgresso"
         />
       </Transition>
 
@@ -998,6 +1008,10 @@ onBeforeUnmount(() => {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
   width: 100%;
+}
+
+.pb-grid-span {
+  grid-column: 1 / -1;
 }
 
 .pb-legend-backdrop {

@@ -95,6 +95,20 @@
               </span>
             </button>
 
+            <!-- Ações específicas injetadas pelo jogo atual -->
+            <slot name="game-actions" />
+
+            <!-- Configurações globais (+ específicas do jogo quando fornecidas) -->
+            <button
+              v-if="showSettings"
+              type="button"
+              @click="isSettingsOpen = true"
+              class="btn-tactile btn-tactile--secondary btn-tactile--block pause-settings-btn"
+            >
+              <AppIcon name="settings" :size="17" />
+              <span>{{ $t("global.buttons.settings") }}</span>
+            </button>
+
             <!-- Ação Terciária / Escape Seguro: Voltar ao Menu / Sair -->
             <button
               type="button"
@@ -109,13 +123,37 @@
         </div>
       </div>
     </div>
+
+    <SettingsModal
+      v-if="isSettingsOpen"
+      surface="os"
+      :game-section-title="gameSettingsTitle"
+      @close="closeSettings"
+    >
+      <template v-if="$slots['game-settings']" #game-settings>
+        <slot
+          name="game-settings"
+          :close-settings="closeSettings"
+          :close-pause="() => $emit('resume')"
+        />
+      </template>
+      <template v-if="$slots['game-actions-settings']" #game-actions>
+        <slot
+          name="game-actions-settings"
+          :close-settings="closeSettings"
+          :close-pause="() => $emit('resume')"
+        />
+      </template>
+    </SettingsModal>
   </div>
 </template>
 
 <script setup>
-import { ref, computed, watch } from "vue";
+import { ref, computed, watch, onMounted, onUnmounted } from "vue";
 import { useI18n } from "vue-i18n";
 import ptBR from "../../locales/pt-BR.json";
+import SettingsModal from "./SettingsModal.vue";
+import AppIcon from "./AppIcon.vue";
 
 const props = defineProps({
   isOpen: {
@@ -139,6 +177,14 @@ const props = defineProps({
     type: Boolean,
     default: true,
   },
+  showSettings: {
+    type: Boolean,
+    default: true,
+  },
+  gameSettingsTitle: {
+    type: String,
+    default: "",
+  },
   restartLabel: {
     type: String,
     default: "",
@@ -157,9 +203,14 @@ const props = defineProps({
   },
 });
 
-defineEmits(["resume", "restart", "quit"]);
+const emit = defineEmits(["resume", "restart", "quit"]);
 
 const { tm } = useI18n();
+const isSettingsOpen = ref(false);
+
+function closeSettings() {
+  isSettingsOpen.value = false;
+}
 
 // Obtém as frases diretamente do locale pt-BR.json sem hardcode
 const DEFAULT_MEMOS = ptBR.global?.modals?.pause_memos || [];
@@ -183,11 +234,34 @@ function pickRandomMemo() {
   }
 }
 
+function handleKeydown(event) {
+  if (!props.isOpen || isSettingsOpen.value) return;
+  if (
+    typeof document !== "undefined" &&
+    document.querySelector('[role="alertdialog"]')
+  ) {
+    return;
+  }
+  if (event.key === "Escape") {
+    emit("resume");
+  }
+}
+
+onMounted(() => {
+  window.addEventListener("keydown", handleKeydown);
+});
+
+onUnmounted(() => {
+  window.removeEventListener("keydown", handleKeydown);
+});
+
 watch(
   () => props.isOpen,
   (open) => {
     if (open) {
       pickRandomMemo();
+    } else {
+      isSettingsOpen.value = false;
     }
   },
   { immediate: true },

@@ -17,6 +17,7 @@ import HomeTab from "./tabs/HomeTab.vue";
 import ProfileTab from "./tabs/ProfileTab.vue";
 import RankingTab from "./tabs/RankingTab.vue";
 import { useSwipe } from "../composables/useSwipe";
+import { useFullscreen } from "../composables/useFullscreen";
 
 const emit = defineEmits(["mode-selected", "play"]);
 
@@ -24,6 +25,7 @@ const { t } = useI18n();
 const session = useGameSessionStore();
 const story = useStoryStore();
 const settings = useSettingsStore();
+const fullscreen = useFullscreen();
 
 const TABS = [
   { id: "challenges", icon: "challenges", component: ChallengesTab },
@@ -82,6 +84,24 @@ function playGame(gameId) {
     <LobbyBackdrop :theme="lobbyTheme" />
 
     <header class="hub-header">
+      <button
+        v-if="fullscreen.isSupported.value"
+        type="button"
+        class="header-action-btn header-fullscreen-btn"
+        :aria-pressed="fullscreen.isFullscreen.value"
+        :aria-label="
+          fullscreen.isFullscreen.value
+            ? $t('hub.settings.fullscreen_exit_aria')
+            : $t('hub.settings.fullscreen_enter_aria')
+        "
+        @click="fullscreen.toggleFullscreen()"
+      >
+        <AppIcon
+          :name="fullscreen.isFullscreen.value ? 'minimize' : 'maximize'"
+          :size="18"
+        />
+      </button>
+
       <div
         v-if="activeUiTheme.headerVariant === 'logotype'"
         class="brand-logotype"
@@ -95,7 +115,7 @@ function playGame(gameId) {
 
       <button
         type="button"
-        class="header-settings-btn"
+        class="header-action-btn header-settings-btn"
         :aria-label="$t('hub.settings.open_aria')"
         @click="isSettingsOpen = true"
       >
@@ -218,9 +238,8 @@ function playGame(gameId) {
   color: var(--lobby-text-primary, #f4f4f4);
 }
 
-.header-settings-btn {
+.header-action-btn {
   position: absolute;
-  right: 14px;
   top: 50%;
   transform: translateY(-50%);
   width: 36px;
@@ -237,6 +256,20 @@ function playGame(gameId) {
     transform 0.18s ease,
     background-color 0.18s ease,
     color 0.18s ease;
+}
+
+.header-fullscreen-btn {
+  left: 14px;
+}
+
+.header-fullscreen-btn:hover {
+  background: var(--lobby-settings-btn-bg-hover);
+  color: var(--lobby-settings-btn-hover-color, #0284c7);
+  transform: translateY(-50%) scale(1.06);
+}
+
+.header-settings-btn {
+  right: 14px;
 }
 
 .header-settings-btn:hover {
