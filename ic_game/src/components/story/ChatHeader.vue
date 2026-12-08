@@ -89,18 +89,24 @@ const resolvedAvatar = computed(() => {
   /* espaço à direita para o botão de pausa (44px + margem) */
   padding: 0.75rem 4.5rem 0.75rem 1rem;
   min-height: 4.5rem;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.88) 0%,
-    rgba(240, 249, 255, 0.78) 100%
+  background: var(
+    --chat-header-bg,
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.88) 0%,
+      rgba(240, 249, 255, 0.78) 100%
+    )
   );
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border-bottom: 1.5px solid rgba(255, 255, 255, 0.92);
-  box-shadow:
+  border-bottom: 1.5px solid
+    var(--chat-header-border, rgba(255, 255, 255, 0.92));
+  box-shadow: var(
+    --chat-header-shadow,
     0 6px 20px rgba(14, 74, 110, 0.12),
-    inset 0 1px 0 rgba(255, 255, 255, 1);
-  color: var(--aero-text-primary, #0f172a);
+    inset 0 1px 0 rgba(255, 255, 255, 1)
+  );
+  color: var(--chat-header-text, #0f172a);
   z-index: 10;
   overflow: hidden;
   transition: all 0.35s ease;
@@ -170,7 +176,7 @@ const resolvedAvatar = computed(() => {
 
 .chat-header-participants {
   font-size: 0.8rem;
-  color: var(--aero-text-muted, #475569);
+  color: var(--chat-header-muted, #475569);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -186,10 +192,10 @@ const resolvedAvatar = computed(() => {
     inset 0 1px 0 rgba(255, 255, 255, 0.85);
 }
 .variant-default .chat-header-eyebrow {
-  color: var(--aero-accent, #0284c7);
+  color: var(--chat-header-accent, #0284c7);
 }
 .variant-default .chat-header-title {
-  color: var(--aero-text-primary, #0f172a);
+  color: var(--chat-header-text, #0f172a);
 }
 
 /* ── Variante Morning (Bom Dia / Dia 2 - Céu Azul com Nuvens Pixel Art) ─── */

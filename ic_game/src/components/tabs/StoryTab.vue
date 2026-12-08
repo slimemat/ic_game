@@ -239,15 +239,15 @@ function handleConfirmReset() {
   align-items: center;
   gap: 5px;
   padding: 4px 10px;
-  border-radius: 999px;
-  background: rgba(14, 165, 233, 0.14);
-  border: 1px solid rgba(14, 165, 233, 0.28);
+  border-radius: var(--lobby-pill-accent-radius, 999px);
+  background: var(--lobby-pill-accent-bg);
+  border: 1px solid var(--lobby-pill-accent-border);
   font-family: var(--font-mono);
   font-size: 0.7rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: #0369a1;
+  color: var(--lobby-pill-accent-color);
 }
 
 .recap-list {
@@ -269,19 +269,19 @@ function handleConfirmReset() {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: var(--aero-text-muted, #475569);
+  color: var(--lobby-text-muted, #475569);
 }
 
 .recap-row dd {
   margin: 0;
   font-size: 0.92rem;
   line-height: 1.3;
-  color: var(--aero-text-secondary, #334155);
+  color: var(--lobby-text-secondary, #334155);
 }
 
 .recap-row dd.is-highlight {
   font-weight: 700;
-  color: var(--aero-text-primary, #0f172a);
+  color: var(--lobby-text-primary, #0f172a);
 }
 
 /* ── Timeline de Pontos da História ── */
@@ -298,7 +298,7 @@ function handleConfirmReset() {
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--aero-text-secondary, #334155);
+  color: var(--lobby-text-secondary, #334155);
 }
 
 .chapters-list {
@@ -331,9 +331,9 @@ function handleConfirmReset() {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: rgba(15, 23, 42, 0.08);
-  color: var(--aero-text-muted, #475569);
-  border: 1px solid rgba(255, 255, 255, 0.85);
+  background: var(--lobby-status-circle-bg);
+  color: var(--lobby-text-muted, #475569);
+  border: 1px solid var(--lobby-status-circle-border);
 }
 
 .status-dot {
@@ -344,16 +344,16 @@ function handleConfirmReset() {
 }
 
 .chapter-card.is-done .chapter-status {
-  background: rgba(16, 185, 129, 0.18);
-  border-color: rgba(16, 185, 129, 0.35);
-  color: #047857;
+  background: var(--lobby-status-done-bg);
+  border-color: var(--lobby-status-done-border);
+  color: var(--lobby-status-done-color);
 }
 
 .chapter-card.is-current .chapter-status {
-  background: linear-gradient(135deg, #0ea5e9 0%, #14b8a6 100%);
-  border-color: rgba(255, 255, 255, 0.9);
-  color: #ffffff;
-  box-shadow: 0 3px 10px rgba(14, 165, 233, 0.32);
+  background: var(--lobby-badge-primary-bg);
+  border-color: var(--lobby-status-current-border);
+  color: var(--lobby-badge-color, #ffffff);
+  box-shadow: var(--lobby-badge-primary-shadow);
 }
 
 .chapter-info {
@@ -370,18 +370,18 @@ function handleConfirmReset() {
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--aero-text-muted, #475569);
+  color: var(--lobby-text-muted, #475569);
 }
 
 .chapter-card.is-current .chapter-eyebrow {
-  color: var(--aero-accent, #0284c7);
+  color: var(--lobby-accent, #0284c7);
 }
 
 .chapter-title {
   font-size: 0.95rem;
   font-weight: 700;
   line-height: 1.25;
-  color: var(--aero-text-primary, #0f172a);
+  color: var(--lobby-text-primary, #0f172a);
   overflow-wrap: anywhere;
 }
 
@@ -394,27 +394,27 @@ function handleConfirmReset() {
 
 .chapter-current-pill {
   padding: 3px 8px;
-  border-radius: 999px;
-  background: rgba(14, 165, 233, 0.16);
-  border: 1px solid rgba(14, 165, 233, 0.32);
+  border-radius: var(--lobby-pill-accent-radius, 999px);
+  background: var(--lobby-pill-accent-bg);
+  border: 1px solid var(--lobby-pill-accent-border);
   font-family: var(--font-mono);
   font-size: 0.68rem;
   font-weight: 700;
-  color: #0369a1;
+  color: var(--lobby-pill-accent-color);
 }
 
 .chapter-meta {
   font-family: var(--font-mono);
   font-size: 0.72rem;
   font-weight: 600;
-  color: var(--aero-text-muted, #475569);
+  color: var(--lobby-text-muted, #475569);
   white-space: nowrap;
 }
 
 .chapter-arrow {
   font-size: 1.2rem;
   line-height: 1;
-  color: var(--aero-text-muted, #475569);
+  color: var(--lobby-text-muted, #475569);
 }
 
 /* ── Reset Seguro (Demoted Link + Glass Confirm) ── */
@@ -434,9 +434,9 @@ function handleConfirmReset() {
   margin: 0;
   padding: 9px 12px;
   border-radius: 12px;
-  background: rgba(209, 250, 229, 0.9);
-  border: 1px solid rgba(16, 185, 129, 0.45);
-  color: #065f46;
+  background: var(--lobby-feedback-bg);
+  border: 1px solid var(--lobby-feedback-border);
+  color: var(--lobby-feedback-color);
   font-size: 0.84rem;
   font-weight: 700;
   text-align: center;
@@ -453,14 +453,14 @@ function handleConfirmReset() {
   margin: 0;
   font-size: 0.96rem;
   font-weight: 700;
-  color: #991b1b;
+  color: var(--lobby-danger-title-color);
 }
 
 .reset-confirm-message {
   margin: 0;
   font-size: 0.85rem;
   line-height: 1.38;
-  color: var(--aero-text-secondary, #334155);
+  color: var(--lobby-text-secondary, #334155);
 }
 
 .reset-confirm-actions {
@@ -479,7 +479,7 @@ function handleConfirmReset() {
   flex-direction: column;
   gap: 12px;
   padding-top: 12px;
-  border-top: 1px solid rgba(15, 23, 42, 0.12);
+  border-top: 1px solid var(--lobby-divider-color);
 }
 
 .btn-debug-toggle {
@@ -487,9 +487,9 @@ function handleConfirmReset() {
   min-height: 40px;
   padding: 6px 14px;
   border-radius: 999px;
-  border: 1px dashed rgba(225, 29, 72, 0.45);
-  background: rgba(255, 255, 255, 0.65);
-  color: #be123c;
+  border: 1px dashed var(--lobby-debug-btn-border);
+  background: var(--lobby-debug-btn-bg);
+  color: var(--lobby-debug-btn-color);
   font-family: var(--font-mono);
   font-size: 0.74rem;
   font-weight: 700;
@@ -503,7 +503,7 @@ function handleConfirmReset() {
 }
 
 .btn-debug-toggle:hover {
-  background: rgba(255, 228, 230, 0.85);
+  background: var(--lobby-debug-btn-bg-hover);
   border-color: rgba(225, 29, 72, 0.75);
 }
 

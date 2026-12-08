@@ -19,6 +19,7 @@ import ChatSystemNotice from "./story/ChatSystemNotice.vue";
 import StickyNotesCarousel from "./story/StickyNotesCarousel.vue";
 import ColorSymbolsPreview from "./story/ColorSymbolsPreview.vue";
 import { resolveChatBackdropTheme } from "../game/data/lobbyThemes";
+import { getUiTheme } from "../game/data/uiThemes";
 import spritepaintImg from "../assets/images/spritepaint.png";
 
 /**
@@ -183,13 +184,24 @@ const headerInfo = computed(() => {
   };
 });
 
-const chatBackdropTheme = computed(() =>
-  resolveChatBackdropTheme(
+const chatBackdropTheme = computed(() => {
+  if (headerInfo.value?.variant === "bot") {
+    return resolveChatBackdropTheme(
+      "bot",
+      currentStageNumber.value,
+      story.storyDecisions,
+    );
+  }
+  const activeTheme = getUiTheme(settings.uiThemeId);
+  if (activeTheme.backdropOverride) {
+    return activeTheme.backdropOverride;
+  }
+  return resolveChatBackdropTheme(
     headerInfo.value?.variant,
     currentStageNumber.value,
     story.storyDecisions,
-  ),
-);
+  );
+});
 
 // ── Sprites (com fallback para <personagem>_neutral.png) ──────────────────
 const sprites = import.meta.glob("../assets/sprites/*.png", {
@@ -801,7 +813,7 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   height: 100vh;
-  background-color: var(--aero-sky-mid, #bae6fd);
+  background-color: var(--chat-bg-fallback, #bae6fd);
   position: relative;
   overflow: hidden;
   font-family: "consolas", "Courier New", monospace;
@@ -871,9 +883,9 @@ onUnmounted(() => {
   margin-left: -25px;
   margin-right: 15px;
   margin-bottom: 5px;
-  background-color: #fff;
+  background-color: var(--chat-avatar-bg, #fff);
   border-radius: 8px;
-  border: 2px solid #ccc;
+  border: 2px solid var(--chat-avatar-border, #ccc);
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -892,18 +904,18 @@ onUnmounted(() => {
 
 /* ── BALÕES DE TEXTO ── */
 .notebook-paper {
-  background-color: #fcfcfc;
+  background-color: var(--chat-bubble-bg, #fcfcfc);
   background-image: linear-gradient(
     transparent,
     transparent 27px,
-    rgba(200, 200, 200, 0.4) 27px,
-    rgba(200, 200, 200, 0.4) 28px
+    var(--chat-bubble-line, rgba(200, 200, 200, 0.4)) 27px,
+    var(--chat-bubble-line, rgba(200, 200, 200, 0.4)) 28px
   );
   background-size: 100% 28px;
   border-left: 3px solid rgba(200, 200, 200, 0.5);
   border-radius: 6px;
-  box-shadow: 2px 4px 10px rgba(0, 0, 0, 0.1);
-  color: #333;
+  box-shadow: 2px 4px 10px rgba(0, 0, 0, 0.16);
+  color: var(--chat-bubble-text, #333);
 }
 
 .message-bubble {
@@ -929,13 +941,13 @@ onUnmounted(() => {
 
 .player-bubble {
   border-bottom-right-radius: 0;
-  background-color: #f0f7f0;
-  border-left: 3px solid rgba(80, 200, 80, 0.6);
+  background-color: var(--chat-player-bg, #f0f7f0);
+  border-left: 3px solid var(--chat-player-border, rgba(80, 200, 80, 0.6));
 }
 
 /* Mensagem encaminhada (relida/citada por outro personagem) */
 .is-forwarded {
-  background-color: #f7f4ee;
+  background-color: var(--chat-forwarded-bg, #f7f4ee);
   border-left-style: dashed;
 }
 
@@ -944,7 +956,7 @@ onUnmounted(() => {
   font-size: 0.75rem;
   font-style: italic;
   line-height: 1.4;
-  color: #888;
+  color: var(--chat-forwarded-label, #888);
 }
 
 /* ── NOMES ── */
@@ -955,6 +967,10 @@ onUnmounted(() => {
   margin-bottom: 2px;
   line-height: 1.2;
   color: var(--char-color, #555);
+}
+
+:global([data-ui-theme="tech-no-logic"]) .sender-name {
+  color: color-mix(in srgb, var(--char-color, #94a3b8) 60%, #ffffff);
 }
 
 .text-content {
@@ -1003,11 +1019,14 @@ onUnmounted(() => {
   flex-shrink: 0;
   margin-top: -28px;
   padding: 32px 1rem 0.75rem;
-  background: linear-gradient(
-    to top,
-    rgba(224, 242, 254, 0.88) 0%,
-    rgba(224, 242, 254, 0.56) 62%,
-    rgba(224, 242, 254, 0) 100%
+  background: var(
+    --chat-choices-fade,
+    linear-gradient(
+      to top,
+      rgba(224, 242, 254, 0.88) 0%,
+      rgba(224, 242, 254, 0.56) 62%,
+      rgba(224, 242, 254, 0) 100%
+    )
   );
   pointer-events: none;
 }
@@ -1075,7 +1094,7 @@ onUnmounted(() => {
 }
 
 .choice-badge.is-xp-bonus {
-  color: var(--aero-teal-deep);
+  color: var(--chat-header-accent, var(--aero-teal-deep));
   background-color: rgba(20, 184, 166, 0.14);
   border: 1px solid rgba(15, 118, 110, 0.35);
 }
@@ -1086,8 +1105,8 @@ onUnmounted(() => {
   text-align: center;
   font-size: 0.85rem;
   line-height: 1.25;
-  color: #475569;
-  opacity: 0.75;
+  color: var(--chat-header-muted, #475569);
+  opacity: 0.8;
   user-select: none;
 }
 
@@ -1100,14 +1119,18 @@ onUnmounted(() => {
   position: relative;
   z-index: 1;
   padding: 1rem;
-  background: linear-gradient(
-    180deg,
-    rgba(255, 255, 255, 0.48) 0%,
-    rgba(240, 249, 255, 0.72) 100%
+  background: var(
+    --chat-reply-area-bg,
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.48) 0%,
+      rgba(240, 249, 255, 0.72) 100%
+    )
   );
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border-top: 1.5px solid rgba(255, 255, 255, 0.88);
+  border-top: 1.5px solid
+    var(--chat-reply-area-border, rgba(255, 255, 255, 0.88));
   box-shadow:
     0 -6px 20px rgba(14, 74, 110, 0.1),
     inset 0 1px 0 rgba(255, 255, 255, 0.95);
@@ -1148,20 +1171,20 @@ onUnmounted(() => {
 .btn-continue {
   text-align: center;
   font-weight: bold;
-  color: #2b6cb0;
-  border-left-color: #2b6cb0;
+  color: var(--chat-btn-continue-color, #2b6cb0);
+  border-left-color: var(--chat-btn-continue-border, #2b6cb0);
 }
 
 .btn-continue.is-typing {
-  color: #6b7280;
+  color: var(--chat-forwarded-label, #6b7280);
   border-left-color: #9ca3af;
   letter-spacing: 0.2em;
 }
 
 .btn-continue.is-finish {
-  color: #1e40af;
-  border-left-color: #1e40af;
-  background-color: #eff6ff;
+  color: var(--chat-btn-finish-color, #1e40af);
+  border-left-color: var(--chat-btn-continue-border, #1e40af);
+  background-color: var(--chat-btn-finish-bg, #eff6ff);
 }
 
 /* ── ANIMAÇÕES ── */

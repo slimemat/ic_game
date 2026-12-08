@@ -31,14 +31,12 @@ defineProps({
   max-width: 90%;
   padding: 5px 14px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.76);
-  border: 1px solid rgba(255, 255, 255, 0.92);
+  background: var(--chat-notice-bg, rgba(255, 255, 255, 0.76));
+  border: 1px solid var(--chat-notice-border, rgba(255, 255, 255, 0.92));
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  box-shadow:
-    0 4px 12px rgba(14, 74, 110, 0.1),
-    inset 0 1px 0 rgba(255, 255, 255, 0.95);
-  color: var(--aero-text-secondary, #334155);
+  box-shadow: 0 4px 12px rgba(14, 74, 110, 0.1);
+  color: var(--chat-notice-color, #334155);
   font-size: 0.84rem;
   font-weight: 600;
   text-align: center;

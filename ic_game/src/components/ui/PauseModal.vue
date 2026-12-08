@@ -83,17 +83,35 @@
               <span>{{ $t("global.buttons.continue") }}</span>
             </button>
 
-            <!-- Ação Secundária: Reiniciar Fase (quando aplicável) -->
-            <button
-              v-if="showRestart"
-              type="button"
-              @click="$emit('restart')"
-              class="btn-tactile btn-tactile--secondary btn-tactile--lg btn-tactile--block"
-            >
-              <span>
-                {{ restartLabel || $t("global.buttons.restart_level") }}
-              </span>
-            </button>
+            <!-- Ações específicas injetadas pelo jogo atual -->
+            <slot name="game-actions" />
+
+            <!-- Linha utilitária: Reiniciar (esq) + Configurações (dir) com foco nos ícones -->
+            <div v-if="showRestart || showSettings" class="pause-utility-row">
+              <button
+                v-if="showRestart"
+                type="button"
+                @click="$emit('restart')"
+                class="btn-tactile btn-tactile--secondary pause-utility-btn"
+              >
+                <AppIcon name="reset" :size="22" />
+                <span class="pause-utility-label">
+                  {{ restartLabel || $t("global.buttons.restart_level") }}
+                </span>
+              </button>
+
+              <button
+                v-if="showSettings"
+                type="button"
+                @click="isSettingsOpen = true"
+                class="btn-tactile btn-tactile--secondary pause-utility-btn"
+              >
+                <AppIcon name="settings" :size="22" />
+                <span class="pause-utility-label">
+                  {{ $t("global.buttons.settings") }}
+                </span>
+              </button>
+            </div>
 
             <!-- Ação Terciária / Escape Seguro: Voltar ao Menu / Sair -->
             <button
@@ -109,13 +127,37 @@
         </div>
       </div>
     </div>
+
+    <SettingsModal
+      v-if="isSettingsOpen"
+      surface="os"
+      :game-section-title="gameSettingsTitle"
+      @close="closeSettings"
+    >
+      <template v-if="$slots['game-settings']" #game-settings>
+        <slot
+          name="game-settings"
+          :close-settings="closeSettings"
+          :close-pause="() => $emit('resume')"
+        />
+      </template>
+      <template v-if="$slots['game-actions-settings']" #game-actions>
+        <slot
+          name="game-actions-settings"
+          :close-settings="closeSettings"
+          :close-pause="() => $emit('resume')"
+        />
+      </template>
+    </SettingsModal>
   </div>
 </template>
 
 <script setup>
-import { ref, computed, watch } from "vue";
+import { ref, computed, watch, onMounted, onUnmounted } from "vue";
 import { useI18n } from "vue-i18n";
 import ptBR from "../../locales/pt-BR.json";
+import SettingsModal from "./SettingsModal.vue";
+import AppIcon from "./AppIcon.vue";
 
 const props = defineProps({
   isOpen: {
@@ -139,6 +181,14 @@ const props = defineProps({
     type: Boolean,
     default: true,
   },
+  showSettings: {
+    type: Boolean,
+    default: true,
+  },
+  gameSettingsTitle: {
+    type: String,
+    default: "",
+  },
   restartLabel: {
     type: String,
     default: "",
@@ -157,9 +207,14 @@ const props = defineProps({
   },
 });
 
-defineEmits(["resume", "restart", "quit"]);
+const emit = defineEmits(["resume", "restart", "quit"]);
 
 const { tm } = useI18n();
+const isSettingsOpen = ref(false);
+
+function closeSettings() {
+  isSettingsOpen.value = false;
+}
 
 // Obtém as frases diretamente do locale pt-BR.json sem hardcode
 const DEFAULT_MEMOS = ptBR.global?.modals?.pause_memos || [];
@@ -183,11 +238,34 @@ function pickRandomMemo() {
   }
 }
 
+function handleKeydown(event) {
+  if (!props.isOpen || isSettingsOpen.value) return;
+  if (
+    typeof document !== "undefined" &&
+    document.querySelector('[role="alertdialog"]')
+  ) {
+    return;
+  }
+  if (event.key === "Escape") {
+    emit("resume");
+  }
+}
+
+onMounted(() => {
+  window.addEventListener("keydown", handleKeydown);
+});
+
+onUnmounted(() => {
+  window.removeEventListener("keydown", handleKeydown);
+});
+
 watch(
   () => props.isOpen,
   (open) => {
     if (open) {
       pickRandomMemo();
+    } else {
+      isSettingsOpen.value = false;
     }
   },
   { immediate: true },
@@ -241,7 +319,7 @@ const customThemeStyle = computed(() => {
 
 /* ── Cartão do Memorando / Janela Frutiger Aero (Mobile-First) ── */
 .pause-card {
-  --theme-accent: #0ea5e9;
+  --theme-accent: var(--os-card-border-accent, #0ea5e9);
   --theme-accent-hover: #0284c7;
   --theme-accent-glow: rgba(14, 165, 233, 0.35);
   --theme-accent-subtle: rgba(14, 165, 233, 0.12);
@@ -250,21 +328,20 @@ const customThemeStyle = computed(() => {
   width: 100%;
   max-width: 380px;
   max-height: 92vh;
-  background-color: #f8fafc;
+  background-color: var(--os-paper-bg, #f8fafc);
   /* Textura de papel pautado corporativo */
   background-image: linear-gradient(
     transparent,
     transparent 27px,
-    rgba(168, 188, 194, 0.22) 27px,
-    rgba(168, 188, 194, 0.22) 28px
+    var(--os-paper-line, rgba(168, 188, 194, 0.22)) 27px,
+    var(--os-paper-line, rgba(168, 188, 194, 0.22)) 28px
   );
   background-size: 100% 28px;
   border-radius: 14px;
   border-left: 5px solid var(--theme-accent);
   box-shadow:
     0 20px 45px -10px rgba(0, 0, 0, 0.5),
-    0 0 0 1px rgba(255, 255, 255, 0.35),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    0 0 0 1px var(--os-window-border, rgba(255, 255, 255, 0.35));
   overflow: visible;
   font-family: var(--font-main);
   animation: modal-pop 0.25s cubic-bezier(0.16, 1, 0.3, 1);
@@ -290,20 +367,22 @@ const customThemeStyle = computed(() => {
 /* ── Cabeçalho Frutiger Aero OS Window ── */
 .card-header {
   height: 38px;
-  background: linear-gradient(
-    to bottom,
-    rgba(255, 255, 255, 0.98) 0%,
-    rgba(235, 240, 246, 0.92) 50%,
-    rgba(220, 228, 236, 0.95) 100%
+  background: var(
+    --os-window-bar-gloss,
+    linear-gradient(
+      to bottom,
+      rgba(255, 255, 255, 0.98) 0%,
+      rgba(235, 240, 246, 0.92) 50%,
+      rgba(220, 228, 236, 0.95) 100%
+    )
   );
   border-top-left-radius: 9px;
   border-top-right-radius: 14px;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+  border-bottom: 1px solid var(--os-window-bar-border, rgba(0, 0, 0, 0.08));
   display: flex;
   align-items: center;
   padding: 0 14px;
   position: relative;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 1);
   flex-shrink: 0;
 }
 
@@ -349,8 +428,8 @@ const customThemeStyle = computed(() => {
   font-family: var(--font-mono);
   font-size: 0.74rem;
   font-weight: 600;
-  color: #334155;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
+  color: var(--os-window-title-color, #334155);
+  text-shadow: var(--os-window-title-shadow, 0 1px 0 rgba(255, 255, 255, 0.9));
   letter-spacing: 0.04em;
   white-space: nowrap;
   pointer-events: none;
@@ -388,20 +467,22 @@ const customThemeStyle = computed(() => {
   width: 100%;
   height: 100%;
   border-radius: 18px;
-  background: linear-gradient(
-    145deg,
-    #ffffff 0%,
-    rgba(255, 255, 255, 0.9) 40%,
-    #e2e8f0 100%
+  background: var(
+    --os-placeholder-bg,
+    linear-gradient(
+      145deg,
+      #ffffff 0%,
+      rgba(255, 255, 255, 0.9) 40%,
+      #e2e8f0 100%
+    )
   );
-  border: 1.5px solid rgba(255, 255, 255, 0.95);
+  border: 1.5px solid var(--os-placeholder-border, rgba(255, 255, 255, 0.95));
   display: flex;
   align-items: center;
   justify-content: center;
   color: var(--theme-accent);
   box-shadow:
     0 8px 22px var(--theme-accent-glow),
-    inset 0 1px 0 rgba(255, 255, 255, 1),
     0 2px 5px rgba(0, 0, 0, 0.06);
   transition: transform 0.2s ease;
 }
@@ -429,7 +510,7 @@ const customThemeStyle = computed(() => {
   margin: 0 0 0.2rem 0;
   font-size: 1.15rem;
   font-weight: 600;
-  color: #334155;
+  color: var(--os-text-primary, #334155);
   letter-spacing: -0.01em;
   line-height: 1.2;
 }
@@ -437,7 +518,7 @@ const customThemeStyle = computed(() => {
 .modal-description {
   margin: 0 0 1.1rem 0;
   font-size: 0.82rem;
-  color: #64748b;
+  color: var(--os-text-muted, #64748b);
   font-family: var(--font-mono);
   line-height: 1.3;
 }
@@ -447,6 +528,26 @@ const customThemeStyle = computed(() => {
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+.pause-utility-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+
+.pause-utility-btn {
+  flex-direction: column;
+  gap: 5px;
+  padding: 10px 8px;
+  min-height: 62px;
+}
+
+.pause-utility-label {
+  font-size: 0.76rem;
+  font-weight: 700;
+  line-height: 1.15;
 }
 
 /* ── Animações ── */

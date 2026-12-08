@@ -119,14 +119,13 @@ const { summary } = useRestSummary();
           size="lg"
           block
           icon="play"
-          @click="$emit('start-story')"
-        >
-          {{
+          :label="
             summary.hasProgress
-              ? $t("hub.home.btn_continue")
-              : $t("hub.home.btn_start")
-          }}
-        </AeroActionButton>
+              ? $t('hub.home.btn_continue')
+              : $t('hub.home.btn_start')
+          "
+          @click="$emit('start-story')"
+        />
       </template>
 
       <div v-else class="all-done-block">
@@ -172,12 +171,10 @@ const { summary } = useRestSummary();
   border-radius: 12px;
   display: grid;
   place-items: center;
-  color: #ffffff;
-  background: linear-gradient(135deg, #38bdf8 0%, #0d9488 100%);
-  border: 1px solid rgba(255, 255, 255, 0.75);
-  box-shadow:
-    0 4px 10px rgba(14, 165, 233, 0.25),
-    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  color: var(--lobby-badge-color, #ffffff);
+  background: var(--lobby-badge-primary-bg);
+  border: var(--lobby-badge-primary-border);
+  box-shadow: var(--lobby-badge-primary-shadow);
 }
 
 .role-meta {
@@ -194,26 +191,26 @@ const { summary } = useRestSummary();
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--aero-text-muted, #475569);
+  color: var(--lobby-text-muted, #475569);
 }
 
 .role-title {
   font-size: 1.05rem;
   font-weight: 700;
   line-height: 1.2;
-  color: var(--aero-text-primary, #0f172a);
+  color: var(--lobby-text-primary, #0f172a);
 }
 
 .xp-total-pill {
   flex-shrink: 0;
   padding: 5px 10px;
-  border-radius: 999px;
-  background: rgba(14, 165, 233, 0.14);
-  border: 1px solid rgba(14, 165, 233, 0.32);
+  border-radius: var(--lobby-pill-reward-radius, 999px);
+  background: var(--lobby-pill-reward-bg);
+  border: 1px solid var(--lobby-pill-reward-border);
   font-family: var(--font-mono);
   font-size: 0.74rem;
   font-weight: 700;
-  color: #0369a1;
+  color: var(--lobby-pill-reward-color);
 }
 
 .xp-progress-block {
@@ -225,17 +222,17 @@ const { summary } = useRestSummary();
 .aero-xp-bar {
   height: 10px;
   border-radius: 999px;
-  background: rgba(15, 23, 42, 0.09);
-  border: 1px solid rgba(255, 255, 255, 0.8);
-  box-shadow: inset 0 1px 3px rgba(15, 23, 42, 0.14);
+  background: var(--lobby-progress-track-bg);
+  border: 1px solid var(--lobby-progress-track-border);
+  box-shadow: var(--lobby-progress-track-shadow);
   overflow: hidden;
 }
 
 .aero-xp-fill {
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #38bdf8 0%, #14b8a6 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  background: var(--lobby-progress-fill-bg);
+  box-shadow: var(--lobby-progress-fill-shadow);
   transition: width 0.5s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -244,7 +241,7 @@ const { summary } = useRestSummary();
   font-family: var(--font-mono);
   font-size: 0.72rem;
   font-weight: 600;
-  color: var(--aero-text-secondary, #334155);
+  color: var(--lobby-text-secondary, #334155);
 }
 
 /* ── Airy Center Hero Space ── */
@@ -261,16 +258,16 @@ const { summary } = useRestSummary();
   align-items: center;
   gap: 6px;
   padding: 6px 14px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.65);
-  border: 1px solid rgba(255, 255, 255, 0.9);
+  border-radius: var(--lobby-chapter-pill-radius, 999px);
+  background: var(--lobby-chapter-pill-bg);
+  border: 1px solid var(--lobby-chapter-pill-border);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  box-shadow: 0 6px 18px rgba(14, 74, 110, 0.12);
+  box-shadow: var(--lobby-chapter-pill-shadow);
   font-family: var(--font-mono);
   font-size: 0.74rem;
   font-weight: 700;
-  color: #0369a1;
+  color: var(--lobby-chapter-pill-color);
 }
 
 /* ── Bottom Floating Play Card ── */
@@ -293,12 +290,10 @@ const { summary } = useRestSummary();
   border-radius: 14px;
   display: grid;
   place-items: center;
-  color: #ffffff;
-  background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
-  border: 1px solid rgba(255, 255, 255, 0.75);
-  box-shadow:
-    0 5px 12px rgba(2, 132, 199, 0.28),
-    inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  color: var(--lobby-badge-color, #ffffff);
+  background: var(--lobby-badge-secondary-bg);
+  border: var(--lobby-badge-secondary-border);
+  box-shadow: var(--lobby-badge-secondary-shadow);
 }
 
 .mission-copy {
@@ -323,18 +318,18 @@ const { summary } = useRestSummary();
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--aero-accent, #0284c7);
+  color: var(--lobby-accent, #0284c7);
 }
 
 .reward-pill {
   padding: 2px 8px;
-  border-radius: 999px;
-  background: rgba(20, 184, 166, 0.16);
-  border: 1px solid rgba(15, 118, 110, 0.25);
+  border-radius: var(--lobby-pill-reward-radius, 999px);
+  background: var(--lobby-pill-reward-bg);
+  border: 1px solid var(--lobby-pill-reward-border);
   font-family: var(--font-mono);
   font-size: 0.68rem;
   font-weight: 700;
-  color: var(--aero-teal-deep, #0f766e);
+  color: var(--lobby-pill-reward-color);
 }
 
 .mission-title {
@@ -342,7 +337,7 @@ const { summary } = useRestSummary();
   font-size: 1.08rem;
   font-weight: 700;
   line-height: 1.25;
-  color: var(--aero-text-primary, #0f172a);
+  color: var(--lobby-text-primary, #0f172a);
 }
 
 .all-done-block {
@@ -355,7 +350,7 @@ const { summary } = useRestSummary();
   margin: 0;
   font-size: 0.94rem;
   line-height: 1.4;
-  color: var(--aero-text-secondary, #334155);
+  color: var(--lobby-text-secondary, #334155);
 }
 
 @media (prefers-reduced-motion: reduce) {
