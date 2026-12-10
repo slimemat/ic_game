@@ -191,6 +191,21 @@ test("resolvePatternLevel: todas as 25 fases geram instâncias válidas ao longo
             resolved.answerOptions[resolved.correctOptionIndex],
           );
         }
+
+        if (resolved.type === "rotation") {
+          assert.equal(
+            Boolean(resolved.preserveColors),
+            resolved.shape === "pointer",
+            `preserveColors só pode ser true quando shape === 'pointer' (fase ${levelIdx + 1}, shape=${resolved.shape})`,
+          );
+          if (levelIdx < 4) {
+            assert.equal(resolved.missingIndex, 3);
+            assert.ok(
+              [90, 180, 270].includes(resolved.fullSequence[0]),
+              `Fase ${levelIdx + 1} deve iniciar rotacionada (90/180/270), obteve ${resolved.fullSequence[0]}`,
+            );
+          }
+        }
       }
     }
   });

@@ -1210,7 +1210,8 @@ export default class PatternRecognitionScene extends Phaser.Scene {
         sprite.setFlip(flipX, flipY);
 
         const isSplitShape = this.levelData.shape?.startsWith("split_");
-        if (!this.levelData.preserveColors && !isSplitShape) {
+        const hasOwnColors = this.levelData.shape === "pointer" || isSplitShape;
+        if (!(this.levelData.preserveColors && hasOwnColors) && !isSplitShape) {
           sprite.setTint(this.theme.ui.shape);
         }
         return sprite;

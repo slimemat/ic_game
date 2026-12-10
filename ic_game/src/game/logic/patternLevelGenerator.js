@@ -278,6 +278,7 @@ export function resolveRotationLevel(levelTemplate, rng = Math.random) {
   return {
     ...levelTemplate,
     shape,
+    preserveColors: shape === "pointer",
     hintKey,
     sequence,
     answerOptions,
