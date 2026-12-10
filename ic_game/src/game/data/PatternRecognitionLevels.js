@@ -97,6 +97,14 @@ export const LEVEL_CONFIGS = [
     sequence: [0, 90, 180], // Sentido horário -> 270°
     answerOptions: [0, 90, 180, 270],
     correctOptionIndex: 3, // 270°
+    generator: {
+      patternKind: "linear",
+      step: 90,
+      allowDirectionFlip: false, // Fase 1: sempre +90° horário após tutorial
+      sequenceLength: 4,
+      anglePool: [0, 90, 180, 270],
+      shapePool: ["triangle", "arrow", "l_shape", "semicircle", "wedge"],
+    },
   },
   {
     stageGroup: "stage1",
@@ -108,6 +116,14 @@ export const LEVEL_CONFIGS = [
     sequence: [180, 270, 0], // Sentido horário -> 90°
     answerOptions: [0, 90, 180, 270],
     correctOptionIndex: 1, // 90°
+    generator: {
+      patternKind: "linear",
+      step: 90,
+      allowDirectionFlip: true,
+      sequenceLength: 4,
+      anglePool: [0, 90, 180, 270],
+      shapePool: ["arrow", "triangle", "l_shape", "semicircle", "wedge"],
+    },
   },
   {
     stageGroup: "stage1",
@@ -119,6 +135,14 @@ export const LEVEL_CONFIGS = [
     sequence: [0, 270, 180], // Sentido anti-horário -> 90°
     answerOptions: [0, 90, 180, 270],
     correctOptionIndex: 1, // 90°
+    generator: {
+      patternKind: "linear",
+      step: -90,
+      allowDirectionFlip: true,
+      sequenceLength: 4,
+      anglePool: [0, 90, 180, 270],
+      shapePool: ["l_shape", "semicircle", "wedge", "arrow", "triangle"],
+    },
   },
   {
     stageGroup: "stage1",
@@ -130,6 +154,14 @@ export const LEVEL_CONFIGS = [
     sequence: [180, 90, 0], // Sentido anti-horário -> 270°
     answerOptions: [0, 90, 180, 270],
     correctOptionIndex: 3, // 270°
+    generator: {
+      patternKind: "linear",
+      step: -90,
+      allowDirectionFlip: true,
+      sequenceLength: 4,
+      anglePool: [0, 90, 180, 270],
+      shapePool: ["semicircle", "wedge", "l_shape", "triangle", "arrow"],
+    },
   },
   // Degrau 2 (Fases 5-7): Alternâncias e variações sem voltar ao ponto inicial
   {
@@ -142,6 +174,14 @@ export const LEVEL_CONFIGS = [
     sequence: [0, 180, 0], // Alternância 180° -> 180°
     answerOptions: [0, 90, 180, 270],
     correctOptionIndex: 2, // 180°
+    generator: {
+      patternKind: "alternate",
+      altDelta: 180,
+      sequenceLength: 4,
+      anglePool: [0, 90, 180, 270],
+      shapePool: ["t_shape", "wedge", "l_shape", "arrow", "semicircle"],
+      missingIndexCandidates: [1, 2, 3],
+    },
   },
   {
     stageGroup: "stage1",
@@ -153,6 +193,15 @@ export const LEVEL_CONFIGS = [
     sequence: [270, 0, 90], // Sentido horário -> 180° (sem voltar ao inicial)
     answerOptions: [0, 90, 180, 270],
     correctOptionIndex: 2, // 180°
+    generator: {
+      patternKind: "linear",
+      step: 90,
+      allowDirectionFlip: true,
+      sequenceLength: 4,
+      anglePool: [0, 90, 180, 270],
+      shapePool: ["wedge", "t_shape", "l_shape", "chevron", "semicircle"],
+      missingIndexCandidates: [1, 2, 3],
+    },
   },
   {
     stageGroup: "stage1",
@@ -164,6 +213,14 @@ export const LEVEL_CONFIGS = [
     sequence: [0, 90, 0], // Alternância ping-pong -> 90° (sem voltar ao inicial)
     answerOptions: [0, 45, 90, 180],
     correctOptionIndex: 2, // 90°
+    generator: {
+      patternKind: "alternate",
+      altDelta: 90,
+      sequenceLength: 4,
+      anglePool: [0, 90, 180, 270],
+      shapePool: ["l_shape", "t_shape", "wedge", "arrow", "triangle"],
+      missingIndexCandidates: [1, 2, 3],
+    },
   },
   // Degrau 3 (Fases 8-10): Passos de 45° com 5 quadros e 4 opções consistentes
   {
@@ -176,6 +233,15 @@ export const LEVEL_CONFIGS = [
     sequence: [0, 45, 90, 135], // Rotação de 45° -> 180°
     answerOptions: [90, 135, 180, 225],
     correctOptionIndex: 2, // 180°
+    generator: {
+      patternKind: "linear",
+      step: 45,
+      allowDirectionFlip: false,
+      sequenceLength: 5,
+      anglePool: [0, 45, 90, 135, 180, 225, 270, 315],
+      shapePool: ["chevron", "arrow", "wedge", "triangle", "l_shape"],
+      missingIndexCandidates: [2, 3, 4],
+    },
   },
   {
     stageGroup: "stage1",
@@ -188,6 +254,15 @@ export const LEVEL_CONFIGS = [
     sequence: [45, 90, 135, 180], // Passos diagonais de 45° -> 225°
     answerOptions: [135, 180, 225, 270],
     correctOptionIndex: 2, // 225°
+    generator: {
+      patternKind: "linear",
+      step: 45,
+      allowDirectionFlip: true,
+      sequenceLength: 5,
+      anglePool: [0, 45, 90, 135, 180, 225, 270, 315],
+      shapePool: ["pointer", "chevron", "arrow", "wedge"],
+      missingIndexCandidates: [2, 3, 4],
+    },
   },
   {
     stageGroup: "stage1",
@@ -199,6 +274,15 @@ export const LEVEL_CONFIGS = [
     sequence: [0, 315, 270, 225], // Passos de -45° anti-horário -> 180°
     answerOptions: [135, 180, 225, 270],
     correctOptionIndex: 1, // 180°
+    generator: {
+      patternKind: "linear",
+      step: -45,
+      allowDirectionFlip: true,
+      sequenceLength: 5,
+      anglePool: [0, 45, 90, 135, 180, 225, 270, 315],
+      shapePool: ["arrow", "chevron", "pointer", "wedge", "semicircle"],
+      missingIndexCandidates: [2, 3, 4],
+    },
   },
   // ── ETAPA 2 (DIURNO): TRANSFORMAÇÃO ESPACIAL E DIRETIVAS (Fases 11 a 15) ─
   {
@@ -216,6 +300,18 @@ export const LEVEL_CONFIGS = [
       { angle: 270, flipX: false, flipY: false },
     ],
     correctOptionIndex: 1, // 90° horário
+    generator: {
+      mode: "one_step",
+      opPool: ["rotate_90_cw"],
+      optionCount: 4,
+      shapePool: [
+        "split_square",
+        "split_circle",
+        "split_diamond",
+        "split_shield",
+        "split_triangle",
+      ],
+    },
   },
   {
     difficulty: 2,
@@ -231,6 +327,18 @@ export const LEVEL_CONFIGS = [
       { angle: 90, flipX: false, flipY: false },
     ],
     correctOptionIndex: 1, // Espelhado horizontal
+    generator: {
+      mode: "one_step",
+      opPool: ["flip_h"],
+      optionCount: 4,
+      shapePool: [
+        "split_triangle",
+        "split_shield",
+        "split_square",
+        "split_circle",
+        "split_diamond",
+      ],
+    },
   },
   {
     difficulty: 2,
@@ -246,6 +354,18 @@ export const LEVEL_CONFIGS = [
       { angle: 270, flipX: false, flipY: false },
     ],
     correctOptionIndex: 2, // 180°
+    generator: {
+      mode: "one_step",
+      opPool: ["rotate_180"],
+      optionCount: 4,
+      shapePool: [
+        "split_shield",
+        "split_triangle",
+        "split_square",
+        "split_circle",
+        "split_diamond",
+      ],
+    },
   },
   {
     difficulty: 2,
@@ -261,6 +381,18 @@ export const LEVEL_CONFIGS = [
       { angle: 180, flipX: false, flipY: false },
     ],
     correctOptionIndex: 1, // Invertido topo e base
+    generator: {
+      mode: "one_step",
+      opPool: ["flip_v"],
+      optionCount: 4,
+      shapePool: [
+        "split_circle",
+        "split_square",
+        "split_diamond",
+        "split_shield",
+        "split_triangle",
+      ],
+    },
   },
   {
     difficulty: 2,
@@ -290,6 +422,17 @@ export const LEVEL_CONFIGS = [
         correctOptionIndex: 0, // 0° (Esq Azul / Dir Laranja)
       },
     ],
+    generator: {
+      mode: "two_step",
+      optionCount: 4,
+      shapePool: ["split_diamond", "split_square", "split_circle"],
+      opPairs: [
+        ["rotate_90_cw", "flip_h"],
+        ["rotate_90_ccw", "flip_h"],
+        ["rotate_90_cw", "flip_v"],
+        ["rotate_90_ccw", "flip_v"],
+      ],
+    },
   },
   // ── ETAPA 2 (TURNO NOTURNO): TRANSFORMAÇÕES AVANÇADAS (Fases 16 a 20) ────
   {
@@ -309,6 +452,12 @@ export const LEVEL_CONFIGS = [
       { angle: 270, flipX: true, flipY: false },
     ],
     correctOptionIndex: 3, // 90° anti-horário (270°)
+    generator: {
+      mode: "one_step",
+      opPool: ["rotate_90_ccw", "rotate_90_cw", "flip_h", "flip_v"],
+      optionCount: 6,
+      shapePool: ["split_triangle", "split_shield"],
+    },
   },
   {
     difficulty: 3,
@@ -340,6 +489,17 @@ export const LEVEL_CONFIGS = [
         correctOptionIndex: 4, // 180° + flipX (Ponta p/ cima, Azul na esquerda)
       },
     ],
+    generator: {
+      mode: "two_step",
+      optionCount: 6,
+      shapePool: ["split_shield", "split_triangle"],
+      opPairs: [
+        ["rotate_180", "flip_h"],
+        ["rotate_180", "flip_v"],
+        ["flip_h", "rotate_90_cw"],
+        ["flip_v", "rotate_90_ccw"],
+      ],
+    },
   },
   {
     difficulty: 3,
@@ -369,6 +529,17 @@ export const LEVEL_CONFIGS = [
         correctOptionIndex: 1, // 90° (Topo Azul / Base Laranja)
       },
     ],
+    generator: {
+      mode: "two_step",
+      optionCount: 4,
+      shapePool: ["split_square", "split_circle", "split_diamond"],
+      opPairs: [
+        ["rotate_90_ccw", "flip_v"],
+        ["rotate_90_cw", "flip_v"],
+        ["rotate_90_ccw", "flip_h"],
+        ["rotate_90_cw", "flip_h"],
+      ],
+    },
   },
   {
     difficulty: 3,
@@ -400,6 +571,17 @@ export const LEVEL_CONFIGS = [
         correctOptionIndex: 5, // 90° + flipX (Ponta p/ direita, Azul na base)
       },
     ],
+    generator: {
+      mode: "two_step",
+      optionCount: 6,
+      shapePool: ["split_triangle", "split_shield"],
+      opPairs: [
+        ["flip_h", "rotate_90_cw"],
+        ["flip_h", "rotate_90_ccw"],
+        ["flip_v", "rotate_90_cw"],
+        ["flip_v", "rotate_90_ccw"],
+      ],
+    },
   },
   {
     difficulty: 3,
@@ -429,6 +611,17 @@ export const LEVEL_CONFIGS = [
         correctOptionIndex: 1, // 90° (Azul no topo)
       },
     ],
+    generator: {
+      mode: "two_step",
+      optionCount: 4,
+      shapePool: ["split_circle", "split_square", "split_diamond"],
+      opPairs: [
+        ["rotate_180", "rotate_90_ccw"],
+        ["rotate_180", "rotate_90_cw"],
+        ["rotate_90_cw", "flip_h"],
+        ["rotate_90_ccw", "flip_v"],
+      ],
+    },
   },
   // ── ETAPA 3+: CORES E COMPLEXIDADE ESTENDIDA (Fases 21+) ─────────────────
   {
@@ -441,6 +634,10 @@ export const LEVEL_CONFIGS = [
     sequence: [COLORS.RED, COLORS.BLUE, COLORS.RED, COLORS.BLUE],
     answerOptions: [COLORS.RED, COLORS.BLUE, COLORS.GREEN, COLORS.YELLOW],
     correctOptionIndex: 0, // Vermelho
+    generator: {
+      colorRule: "alternate_2",
+      missingIndexCandidates: [0, 2, 4],
+    },
   },
   {
     difficulty: 2,
@@ -457,6 +654,10 @@ export const LEVEL_CONFIGS = [
       COLORS.PURPLE,
     ],
     correctOptionIndex: 2, // Verde
+    generator: {
+      colorRule: "cycle_3",
+      missingIndexCandidates: [3, 4, 5],
+    },
   },
   {
     difficulty: 2,
@@ -467,6 +668,10 @@ export const LEVEL_CONFIGS = [
     sequence: [COLORS.YELLOW, COLORS.PURPLE, COLORS.BLUE, COLORS.PURPLE],
     answerOptions: [COLORS.YELLOW, COLORS.PURPLE, COLORS.BLUE, COLORS.GREEN],
     correctOptionIndex: 0, // Amarelo (espelho do início)
+    generator: {
+      colorRule: "palindrome",
+      missingIndexCandidates: [0, 1, 3, 4],
+    },
   },
   {
     difficulty: 3,
@@ -483,6 +688,10 @@ export const LEVEL_CONFIGS = [
     ],
     answerOptions: [COLORS.GREEN, COLORS.RED, COLORS.YELLOW, COLORS.BLUE],
     correctOptionIndex: 2, // Amarelo (completa o par)
+    generator: {
+      colorRule: "pairs",
+      missingIndexCandidates: [1, 3, 5],
+    },
   },
   {
     difficulty: 3,
@@ -499,6 +708,10 @@ export const LEVEL_CONFIGS = [
     ],
     answerOptions: [COLORS.RED, COLORS.PURPLE, COLORS.YELLOW, COLORS.BLUE],
     correctOptionIndex: 0, // Vermelho (nova cor que alterna com azul)
+    generator: {
+      colorRule: "intercalated",
+      missingIndexCandidates: [2, 4, 5],
+    },
   },
 ];
 

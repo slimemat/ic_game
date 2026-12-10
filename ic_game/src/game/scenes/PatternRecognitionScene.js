@@ -225,9 +225,10 @@ export default class PatternRecognitionScene extends Phaser.Scene {
 
   loadLevel({ animateIn = false } = {}) {
     const level = this.registry.get("level") ?? 1;
+    const registryLevelData = this.registry.get("levelData");
     const rawConfig =
       LEVEL_CONFIGS[Math.min(level - 1, LEVEL_CONFIGS.length - 1)];
-    this.levelData = prepareLevelConfig(rawConfig);
+    this.levelData = registryLevelData || prepareLevelConfig(rawConfig);
     this.currentStepIndex = 0;
     this.slot.clear();
     this.tray.reset(this.levelData.answerOptions.length);
