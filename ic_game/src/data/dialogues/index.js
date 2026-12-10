@@ -120,11 +120,6 @@ export const scenes = {
         speaker: "taskGiver01",
         emotion: "neutral",
         forwarded: true, // a Malu está relendo a mensagem da cliente
-        next: "analysis",
-      },
-      analysis: {
-        speaker: "assistant",
-        emotion: "explaining",
         next: "former_it",
       },
       former_it: {
