@@ -487,6 +487,12 @@
       "select_choice_hint": "Selecione a resposta acima",
       "badge_challenge": "Desafio",
       "badge_bonus_xp": "XP+",
+      "incoming_call": {
+        "ringing": "Ligação de {name}",
+        "answered": "Ligação de {name}",
+        "status_ringing": "Tocando...",
+        "status_answered": "Atendida"
+      },
       "color_preview": {
         "aria_label": "Prévia dos símbolos de acessibilidade",
         "attachment_title": "Amostra: Padrões Cromáticos",
@@ -537,7 +543,7 @@
       },
       "stage2": {
         "title": "Rotações, Padrões e Espelhamentos",
-        "description": "Esse aqui chegou tudo girado e espelhado. Eu até ia tentar, mas tenho uma reunião super urgente… confio em você, viu?"
+        "description": "Esse aqui chegou tudo girado e espelhado. Eu até ia tentar, mas tenho um compromisso super urgente… confio em você, viu?"
       },
       "stage3": {
         "title": "Sequência de Cores",
@@ -590,9 +596,9 @@
         "call_manager": "Ai, só um segundo, o chefe tá ligando.",
         "manager_enters": "{assistantName}, ainda bem que atendeu! Cara, preciso de ajuda urgente com… opa!",
         "manager_explains": "Quem é essa pessoa aí com você?",
-        "manager_interrupts": "Bom, não importa! Estamos precisando de braço desde a última atualização. {assistantName}, mostra o painel de chamados aí pra ontem!",
+        "manager_interrupts": "Bom, não importa! Estamos precisando de ajuda desde a última atualização. {assistantName}, mostra o painel de chamados aí ASAP!",
         "assistant_finish": "Pode deixar, chefe! ദ്ദി(˵ •̀ ᴗ - ˵ )",
-        "assistant_finish_player": "É isso, meu anjo. Abre o Painel de Chamados aí pra começar sua primeira tarefa — qualquer coisa me chama (se eu não estiver no café)."
+        "assistant_finish_player": "É isso, meu anjo. Abre o Painel de Chamados aí pra começar sua primeira tarefa. Qualquer coisa me chama (se eu não estiver no café rs)."
       },
       "pre-pattern-recognition": {
         "briefing": "Esse primeiro chamado é da {taskGiver01Name}. Vou te encaminhar o que ela mandou:",
@@ -608,18 +614,18 @@
       },
       "post-pattern-recognition-1": {
         "client_thanks": "Ufa, muito obrigada, equipe da {companyName}! Agora os arquivos voltaram ao normal.",
-        "assistant_praise_3stars": "Arrasou, meu bem! Zero erros logo de cara — você vai me salvar muito por aqui!",
-        "assistant_praise_2stars": "Mandou super bem pro primeiro chamado, viu?",
+        "assistant_praise_3stars": "Arrasou, meu bem! Zero erros logo de cara... Você vai me salvar muito por aqui!",
+        "assistant_praise_2stars": "Mandou bem pro primeiro chamado, viu?",
         "assistant_praise_1star": "Sabia que você ia dar conta! No meu primeiro dia eu fingi que sabia tudo e olha onde eu tô agora, hahaha!",
-        "manager_enters": "Com licença, {assistantName}. Olha só, eu reconheço talento quando vejo um! Faz essa pessoa se sentir em casa, beleza?",
-        "manager_whisper": "*falando baixo* Cara, não aguento abrir outra vaga de novo…",
-        "assistant_reactions_1": "Viu só? O big boss já tá todo sorridente pro seu lado!",
+        "manager_enters": "Com licença, {assistantName}. Eu reconheço um talento quando vejo um! Faça essa pessoa se sentir em casa, beleza?",
+        "manager_whisper": "*falando baixo* não quero ter que anunciar outra vaga no TrampoLean®…",
+        "assistant_reactions_1": "Viu só? O big boss já gostou de você!",
         "assistant_reactions_2": "O expediente tá quase no fim… mas pingou um lote mais chatinho aqui. Se quiser encarar agora, eu super agradeço — senão fica pra amanhã!",
         "choiceContinueTask": "Pode mandar",
         "choiceContinueTaskMessage": "Pode mandar! Quero tentar resolver esses mais difíceis agora.",
         "choiceCallItADay": "Já deu minha hora",
         "choiceCallItADayMessage": "Acho que já deu minha hora por hoje, né?",
-        "replyContinueTask": "Adorei a proatividade, meu anjo! Já joguei o lote no seu painel. Vou indo que hoje eu tenho que resolver um rolo… quer dizer, um compromisso. Não perde a hora!",
+        "replyContinueTask": "Adorei a proatividade, meu anjo! Já joguei o lote no seu painel. Vou indo que hoje eu tenho um compromisso. Não perde a hora!",
         "replyCallItADay": "Ah, verdade! Carga horária reduzida, né? Ainda bem que você lembrou, haha! Até amanhã!",
         "malu_morning_greeting": "Bom dia, meu bem! Dormiu bem? Já tem chamado novo esperando no painel!"
       },

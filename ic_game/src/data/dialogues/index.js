@@ -57,7 +57,9 @@ export const scenes = {
       call_manager: {
         speaker: "assistant",
         emotion: "neutral",
-        effects: ["phoneRing"], // tremida horizontal + telephone_ring
+        widget: "incoming_call",
+        widgetStandalone: true,
+        effects: ["phoneRing"], // tremida horizontal + telephone_ring em loop
         next: "manager_joins",
       },
       manager_joins: {

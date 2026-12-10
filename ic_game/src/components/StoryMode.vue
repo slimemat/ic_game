@@ -18,6 +18,7 @@ import ChatHeader from "./story/ChatHeader.vue";
 import ChatSystemNotice from "./story/ChatSystemNotice.vue";
 import StickyNotesCarousel from "./story/StickyNotesCarousel.vue";
 import ColorSymbolsPreview from "./story/ColorSymbolsPreview.vue";
+import IncomingCallWidget from "./story/IncomingCallWidget.vue";
 import { resolveChatBackdropTheme } from "../game/data/lobbyThemes";
 import { getUiTheme } from "../game/data/uiThemes";
 import spritepaintImg from "../assets/images/spritepaint.png";
@@ -51,6 +52,7 @@ const CHOICE_DELAY_MS = 500;
 
 const DIALOGUE_WIDGETS = Object.freeze({
   color_symbols_preview: ColorSymbolsPreview,
+  incoming_call: IncomingCallWidget,
 });
 
 const { t, tm, locale } = useI18n();
@@ -59,6 +61,7 @@ const story = useStoryStore();
 const settings = useSettingsStore();
 const {
   isShaking,
+  activeEffectIds,
   apply: applyEffects,
   stopAll: stopEffects,
 } = useChatEffects();
@@ -349,6 +352,7 @@ const nodeHandlers = {
 };
 
 function processNode(nodeId) {
+  stopEffects();
   clearTimeout(choiceTimeout);
   clearTimeout(presenceTimeout);
   pendingChoiceNextId.value = null;
@@ -393,9 +397,16 @@ function commitMessage(nodeId) {
     emotion: node.emotion,
     name: typingName.value,
     forwarded: Boolean(node.forwarded),
-    widget: node.widget || null,
+    widget: node.widgetStandalone ? null : node.widget || null,
     text: t(i18nKey(nodeId), storyVariables.value),
   });
+
+  if (node.widgetStandalone && node.widget) {
+    pushLog({
+      kind: "widget",
+      widget: node.widget,
+    });
+  }
 
   // Efeitos de cena declarados no nó (som, tremida, vibração)
   applyEffects(node.effects);
@@ -595,6 +606,18 @@ onUnmounted(() => {
           <StickyNotesCarousel :title="msg.title" :notes="msg.notes" />
         </div>
 
+        <!-- Widget fora do balão de fala -->
+        <div
+          v-else-if="msg.kind === 'widget'"
+          class="anim-slide-up standalone-widget-row"
+        >
+          <component
+            :is="DIALOGUE_WIDGETS[msg.widget]"
+            v-if="msg.widget && DIALOGUE_WIDGETS[msg.widget]"
+            :is-active="activeEffectIds.includes('phoneRing')"
+          />
+        </div>
+
         <!-- Mensagens -->
         <div
           v-else
@@ -623,6 +646,7 @@ onUnmounted(() => {
               <component
                 :is="DIALOGUE_WIDGETS[msg.widget]"
                 v-if="msg.widget && DIALOGUE_WIDGETS[msg.widget]"
+                :is-active="activeEffectIds.includes('phoneRing')"
               />
             </div>
           </template>
@@ -884,7 +908,8 @@ onUnmounted(() => {
   margin-bottom: 1rem;
 }
 
-.notes-row {
+.notes-row,
+.standalone-widget-row {
   display: flex;
   justify-content: center;
   width: 100%;

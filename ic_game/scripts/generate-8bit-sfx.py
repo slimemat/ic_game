@@ -309,6 +309,44 @@ def synth_rat_squeaks() -> np.ndarray:
     return quantize_8bit(out)
 
 
+def _soft_chime_note(freq_hz: float, duration_s: float, rel_gain: float = 1.0) -> np.ndarray:
+    """Create a warm, gentle NES-style triangle chime tone for UI/call alerts."""
+    tone = triangle_square_hybrid_chirp(
+        freq_points=[freq_hz, freq_hz],
+        duration_s=duration_s,
+        square_mix=0.10,
+    )
+    tone = apply_envelope(
+        tone,
+        attack_s=0.012,
+        decay_s=0.03,
+        sustain_level=0.72,
+        release_s=0.05,
+        exp_decay=2.8,
+    )
+    return quantize_8bit(tone * rel_gain * (MASTER_QUIET_GAIN * 0.95))
+
+
+def synth_telephone_ring() -> np.ndarray:
+    """
+    `telephone_ring` (~2.20s):
+    Gentle, pleasant 8-bit office-phone double chime followed by natural silence
+    so looping in chat feels calm and non-fatiguing.
+    """
+    total_duration = 2.20
+    out = silence(total_duration)
+
+    # First soft two-tone ring (E5 -> G#5)
+    mix_at(out, _soft_chime_note(659.25, 0.16, 0.90), 0.04)
+    mix_at(out, _soft_chime_note(830.61, 0.24, 1.00), 0.18)
+
+    # Second soft two-tone ring (E5 -> B5) after a short breath
+    mix_at(out, _soft_chime_note(659.25, 0.16, 0.85), 0.52)
+    mix_at(out, _soft_chime_note(987.77, 0.28, 0.95), 0.66)
+
+    return quantize_8bit(out)
+
+
 # ---------------------------------------------------------------------------
 # Encoding Helpers (.mp3)
 # ---------------------------------------------------------------------------
@@ -338,6 +376,7 @@ def save_mp3(path: Path, signal: np.ndarray, bitrate: int = 128) -> None:
 SOUND_REGISTRY: Dict[str, Callable[[], np.ndarray]] = {
     "rat_steps": synth_rat_steps,
     "rat_squeaks": synth_rat_squeaks,
+    "telephone_ring": synth_telephone_ring,
 }
 
 
