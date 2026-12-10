@@ -73,15 +73,37 @@ test("findRowDuplicates: detecta opcao repetida na mesma categoria", () => {
 
 test("CHARADE_LEVELS: todas as chaves i18n existem em pt-BR.json e nao contem emojis", () => {
   const emojiRegex = /\p{Extended_Pictographic}/u;
+  const sharedKeys = [
+    "charade.hint_button_aria",
+    "charade.hint_button_label",
+    "charade.restart_game",
+  ];
+
+  for (const key of sharedKeys) {
+    const text = resolvePath(ptBR, key);
+    assert.ok(text, `Chave ausente em pt-BR.json: ${key}`);
+    assert.equal(
+      emojiRegex.test(text),
+      false,
+      `Texto com emoji nao permitido em ${key}: ${text}`,
+    );
+  }
 
   for (const level of CHARADE_LEVELS) {
     const keys = [
       level.titleKey,
       level.promptKey,
       level.hintKey,
-      ...level.columns.map((c) => c.labelKey),
+      ...level.columns.flatMap((c) => [
+        c.labelKey,
+        c.labelKey.replace("charade.entities.", "charade.entities_short."),
+      ]),
       ...level.categories.flatMap((cat) => [
         cat.labelKey,
+        cat.labelKey.replace(
+          "charade.categories.",
+          "charade.categories_short.",
+        ),
         ...cat.options.map((opt) => opt.labelKey),
       ]),
       ...level.clues.map((clue) => clue.textKey),

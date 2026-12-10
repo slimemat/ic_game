@@ -24,6 +24,7 @@ import GameHud from "./ui/GameHud.vue";
 import PauseModal from "./ui/PauseModal.vue";
 import VictoryModal from "./ui/VictoryModal.vue";
 import WarningCard from "./ui/WarningCard.vue";
+import CharadePixelIcon from "./ui/CharadePixelIcon.vue";
 import RardiHintPostIt from "./tutorials/RardiHintPostIt.vue";
 
 const emit = defineEmits(["back"]);
@@ -106,6 +107,39 @@ const isInputLocked = computed(
 );
 
 // --- HELPERS ---
+const VISUAL_OPTION_ICONS = new Set([
+  "coffee",
+  "tea",
+  "water",
+  "juice",
+  "morning",
+  "afternoon",
+  "night",
+  "blue",
+  "green",
+  "amber",
+  "red",
+  "yellow",
+]);
+
+const COLOR_OPTION_IDS = new Set(["blue", "green", "amber", "red", "yellow"]);
+
+function hasOptionIcon(optionId) {
+  return VISUAL_OPTION_ICONS.has(optionId);
+}
+
+function getShortCategoryLabel(cat) {
+  return t(
+    cat.labelKey.replace("charade.categories.", "charade.categories_short."),
+  );
+}
+
+function getShortEntityLabel(col) {
+  return t(
+    col.labelKey.replace("charade.entities.", "charade.entities_short."),
+  );
+}
+
 function getOptionLabel(categoryId, optionId) {
   if (!optionId) return "";
   const cat = currentLevel.value.categories.find((c) => c.id === categoryId);
@@ -346,8 +380,8 @@ onBeforeUnmount(() => {
       :hasHint="Boolean(currentLevel.hintKey)"
       :isHintOpen="isHintOpen"
       :shouldPulseHint="shouldPulseHint"
-      :hintAriaLabel="$t('pattern.hint_button_aria')"
-      :hintButtonLabel="$t('pattern.hint_button_label')"
+      :hintAriaLabel="$t('charade.hint_button_aria')"
+      :hintButtonLabel="$t('charade.hint_button_label')"
       @toggle-hint="toggleHint"
       @pause="pauseGame"
     />
@@ -385,15 +419,26 @@ onBeforeUnmount(() => {
                   :key="col.id"
                   scope="col"
                   class="einstein-col-header"
+                  :title="$t(col.labelKey)"
                 >
-                  {{ $t(col.labelKey) }}
+                  {{ getShortEntityLabel(col) }}
                 </th>
               </tr>
             </thead>
             <tbody>
               <tr v-for="cat in currentLevel.categories" :key="cat.id">
-                <th scope="row" class="einstein-row-header">
-                  {{ $t(cat.labelKey) }}
+                <th
+                  scope="row"
+                  class="einstein-row-header"
+                  :title="$t(cat.labelKey)"
+                  :aria-label="$t(cat.labelKey)"
+                >
+                  <div class="row-header-content">
+                    <CharadePixelIcon :name="cat.id" :size="15" />
+                    <span class="row-header-label">{{
+                      getShortCategoryLabel(cat)
+                    }}</span>
+                  </div>
                 </th>
                 <td
                   v-for="(col, colIdx) in currentLevel.columns"
@@ -421,27 +466,19 @@ onBeforeUnmount(() => {
                     "
                     @click="openCellPicker(cat.id, colIdx)"
                   >
-                    <span class="cell-value-text">
-                      {{
-                        grid[cat.id]?.[colIdx]
-                          ? getOptionLabel(cat.id, grid[cat.id][colIdx])
-                          : $t("charade.cell_empty")
-                      }}
-                    </span>
-                    <svg
-                      class="cell-chevron"
-                      viewBox="0 0 16 16"
-                      fill="none"
-                      aria-hidden="true"
-                    >
-                      <path
-                        d="M4 6l4 4 4-4"
-                        stroke="currentColor"
-                        stroke-width="2"
-                        stroke-linecap="round"
-                        stroke-linejoin="round"
+                    <template v-if="grid[cat.id]?.[colIdx]">
+                      <CharadePixelIcon
+                        v-if="COLOR_OPTION_IDS.has(grid[cat.id][colIdx])"
+                        :name="grid[cat.id][colIdx]"
+                        :size="12"
                       />
-                    </svg>
+                      <span class="cell-value-text">
+                        {{ getOptionLabel(cat.id, grid[cat.id][colIdx]) }}
+                      </span>
+                    </template>
+                    <span v-else class="cell-empty-plus" aria-hidden="true"
+                      >+</span
+                    >
                   </button>
                 </td>
               </tr>
@@ -573,13 +610,16 @@ onBeforeUnmount(() => {
               <span class="os-dot os-dot--yellow"></span>
               <span class="os-dot os-dot--green"></span>
             </div>
-            <span class="os-window-bar-title">
-              {{
-                $t("charade.picker_title", {
-                  column: $t(pickerColumn.labelKey),
-                  category: $t(pickerCategory.labelKey),
-                })
-              }}
+            <span class="os-window-bar-title picker-bar-title">
+              <CharadePixelIcon :name="pickerCategory.id" :size="14" />
+              <span>
+                {{
+                  $t("charade.picker_title", {
+                    column: $t(pickerColumn.labelKey),
+                    category: $t(pickerCategory.labelKey),
+                  })
+                }}
+              </span>
             </span>
           </div>
 
@@ -600,6 +640,11 @@ onBeforeUnmount(() => {
                 }"
                 @click="selectOptionForActiveCell(opt.id)"
               >
+                <CharadePixelIcon
+                  v-if="hasOptionIcon(opt.id)"
+                  :name="opt.id"
+                  :size="18"
+                />
                 <span class="picker-option-label">{{ $t(opt.labelKey) }}</span>
                 <span
                   v-if="
@@ -662,7 +707,7 @@ onBeforeUnmount(() => {
           title: $t(currentLevel.titleKey),
         })
       "
-      :restartLabel="$t('pattern.restart_game')"
+      :restartLabel="$t('charade.restart_game')"
       @resume="resumeGame"
       @restart="restartGame"
       @quit="$emit('back')"
@@ -721,13 +766,13 @@ onBeforeUnmount(() => {
   width: 100%;
   max-width: 620px;
   margin: 0 auto;
-  padding: clamp(168px, 24vh, 196px) 10px
+  padding: clamp(124px, 18vh, 162px) 8px
     calc(76px + env(safe-area-inset-bottom, 0px));
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 14px;
+  justify-content: flex-start;
+  gap: 10px;
   overflow: hidden;
   touch-action: none;
 }
@@ -739,13 +784,12 @@ onBeforeUnmount(() => {
 
 .charade-card {
   width: 100%;
-  max-width: 460px;
+  max-width: 520px;
   flex-shrink: 0;
 }
 
 .charade-table-card {
-  transform: translateY(-22px);
-  margin-bottom: -14px;
+  margin-bottom: 0;
 }
 
 .charade-table-scroll {
@@ -776,18 +820,28 @@ onBeforeUnmount(() => {
   position: sticky;
   left: 0;
   z-index: 2;
-  width: 64px;
+  width: 58px;
   background: var(--os-window-bg, #f1f5f9);
   color: var(--os-text-primary, #0f172a);
   border-right: 2px solid var(--os-window-border, #cbd5e1);
   border-bottom: 1px solid var(--os-window-border, #cbd5e1);
-  padding: 3px 5px;
-  text-align: left;
+  padding: 4px 3px;
+  text-align: center;
   font-weight: 700;
-  font-size: 0.66rem;
+}
+
+.row-header-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+
+.row-header-label {
+  font-size: 0.58rem;
+  line-height: 1.05;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 
 .einstein-col-header {
@@ -795,10 +849,10 @@ onBeforeUnmount(() => {
   color: var(--os-text-primary, #0f172a);
   border-bottom: 2px solid var(--os-window-border, #cbd5e1);
   border-right: 1px solid var(--os-window-border, #cbd5e1);
-  padding: 3px 2px;
+  padding: 5px 2px;
   text-align: center;
   font-weight: 700;
-  font-size: 0.67rem;
+  font-size: 0.7rem;
   min-width: 0;
   white-space: nowrap;
 }
@@ -822,17 +876,17 @@ onBeforeUnmount(() => {
 
 .einstein-cell-btn {
   width: 100%;
-  min-height: 28px;
-  padding: 2px 4px;
+  min-height: 40px;
+  padding: 4px 5px;
   border-radius: 6px;
   border: 1.5px dashed var(--os-window-border, #94a3b8);
   background: var(--os-surface-subtle, rgba(241, 245, 249, 0.7));
   color: var(--os-text-muted, #64748b);
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 2px;
-  font-size: 0.62rem;
+  justify-content: center;
+  gap: 4px;
+  font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
   touch-action: manipulation;
@@ -840,7 +894,14 @@ onBeforeUnmount(() => {
     border-color 0.15s ease,
     background-color 0.15s ease,
     color 0.15s ease,
-    transform 0.1s ease;
+    transform 0.1s ease,
+    box-shadow 0.15s ease;
+}
+
+@media (min-width: 390px) {
+  .einstein-cell-btn {
+    min-height: 44px;
+  }
 }
 
 .einstein-cell-btn:hover {
@@ -871,8 +932,9 @@ onBeforeUnmount(() => {
 }
 
 .einstein-cell-btn.is-selected {
-  outline: 2px solid var(--accent-color, #0ea5e9);
+  outline: 2.5px solid var(--accent-color, #0ea5e9);
   outline-offset: 1px;
+  box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.25);
 }
 
 .cell-value-text {
@@ -882,11 +944,11 @@ onBeforeUnmount(() => {
   min-width: 0;
 }
 
-.cell-chevron {
-  width: 11px;
-  height: 11px;
-  flex-shrink: 0;
-  opacity: 0.7;
+.cell-empty-plus {
+  font-size: 1rem;
+  font-weight: 700;
+  opacity: 0.5;
+  line-height: 1;
 }
 
 .clues-card {
@@ -899,7 +961,7 @@ onBeforeUnmount(() => {
   flex-direction: column;
   gap: 4px;
   min-height: 0;
-  flex-shrink: 1;
+  flex: 1 1 auto;
 }
 
 .clues-header {
@@ -954,7 +1016,9 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   gap: 3px;
-  max-height: clamp(96px, 20vh, 175px);
+  flex: 1;
+  min-height: 0;
+  max-height: none;
   overflow-y: auto;
   overscroll-behavior-y: contain;
   -webkit-overflow-scrolling: touch;
@@ -1042,9 +1106,7 @@ onBeforeUnmount(() => {
   position: fixed;
   inset: 0;
   z-index: 1200;
-  background: rgba(10, 15, 28, 0.72);
-  backdrop-filter: blur(5px);
-  -webkit-backdrop-filter: blur(5px);
+  background: rgba(10, 15, 28, 0.22);
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -1063,6 +1125,13 @@ onBeforeUnmount(() => {
   margin-bottom: env(safe-area-inset-bottom, 0px);
 }
 
+.picker-bar-title {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
 .picker-body {
   padding: 14px;
   display: flex;
@@ -1077,7 +1146,7 @@ onBeforeUnmount(() => {
 }
 
 .picker-option-btn {
-  min-height: 48px;
+  min-height: 52px;
   padding: 8px 10px;
   border-radius: 10px;
   border: 2px solid var(--os-window-border, #cbd5e1);
@@ -1087,7 +1156,7 @@ onBeforeUnmount(() => {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  gap: 4px;
   font-weight: 700;
   font-size: 0.88rem;
   cursor: pointer;

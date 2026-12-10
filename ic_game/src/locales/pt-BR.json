@@ -466,6 +466,9 @@
     "picker_in_use": "Em uso ({column})",
     "picker_clear": "Limpar célula",
     "picker_close": "Fechar",
+    "hint_button_aria": "Abrir dica do Rardi",
+    "hint_button_label": "Dica",
+    "restart_game": "Reiniciar Fase",
     "err_incomplete": "Preencha todas as células da grade antes de confirmar.",
     "err_duplicates": "Há opções repetidas na mesma categoria. Cada item deve aparecer apenas uma vez.",
     "err_clue_conflict": "Uma ou mais pistas estão em conflito. Ajuste a grade!",
@@ -484,6 +487,18 @@
       "room_3": "Sala 3",
       "room_4": "Sala 4"
     },
+    "entities_short": {
+      "desk_1": "Mesa 1",
+      "desk_2": "Mesa 2",
+      "desk_3": "Mesa 3",
+      "server_a": "Serv. A",
+      "server_b": "Serv. B",
+      "server_c": "Serv. C",
+      "room_1": "Sala 1",
+      "room_2": "Sala 2",
+      "room_3": "Sala 3",
+      "room_4": "Sala 4"
+    },
     "categories": {
       "analyst": "Analista",
       "drink": "Bebida",
@@ -495,6 +510,18 @@
       "specialist": "Especialista",
       "badge": "Crachá",
       "tool": "Ferramenta"
+    },
+    "categories_short": {
+      "analyst": "Analista",
+      "drink": "Bebida",
+      "language": "Código",
+      "rack_color": "Rack",
+      "os": "Sistema",
+      "protocol": "Protoc.",
+      "shift": "Turno",
+      "specialist": "Espec.",
+      "badge": "Crachá",
+      "tool": "Ferram."
     },
     "options": {
       "ana": "Ana",

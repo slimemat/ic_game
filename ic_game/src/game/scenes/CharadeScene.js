@@ -5,6 +5,7 @@ import connectAudio from "../../assets/audio/connect.mp3";
 import errorAudio from "../../assets/audio/error.mp3";
 import winAudio from "../../assets/audio/success_guitar.mp3";
 import stampAudio from "../../assets/audio/stamp.mp3";
+import replySfxAudio from "../../assets/audio/reply_sfx.mp3";
 import scene1Clean from "../../assets/images/scene1_clean.png";
 import scene1CleanNight from "../../assets/images/scene1_clean_night.png";
 import defaultCloudSprite from "../../assets/images/cloud.png";
@@ -48,6 +49,7 @@ export default class CharadeGameScene extends Phaser.Scene {
     this.load.audio("error", errorAudio);
     this.load.audio("win", winAudio);
     this.load.audio("stamp", stampAudio);
+    this.load.audio("reply_sfx", replySfxAudio);
   }
 
   create() {
