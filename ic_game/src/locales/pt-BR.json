@@ -589,7 +589,8 @@
         "replyB": "Eu tava falando do prédio, mas ok... (ᵕ—ᴗ—)",
         "call_manager": "Ai, só um segundo, o chefe tá ligando.",
         "manager_enters": "{assistantName}, ainda bem que atendeu! Cara, preciso de ajuda urgente com… opa!",
-        "manager_explains": "Quem é essa pessoa aí com você? Bom, não importa! Estamos precisando de braço desde a última atualização. {assistantName}, mostra o painel de chamados aí pra ontem!",
+        "manager_explains": "Quem é essa pessoa aí com você?",
+        "manager_interrupts": "Bom, não importa! Estamos precisando de braço desde a última atualização. {assistantName}, mostra o painel de chamados aí pra ontem!",
         "assistant_finish": "Pode deixar, chefe! ദ്ദി(˵ •̀ ᴗ - ˵ )",
         "assistant_finish_player": "É isso, meu anjo. Abre o Painel de Chamados aí pra começar sua primeira tarefa — qualquer coisa me chama (se eu não estiver no café)."
       },

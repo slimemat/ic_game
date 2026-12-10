@@ -78,6 +78,17 @@ export const scenes = {
       manager_explains: {
         speaker: "manager",
         emotion: "neutral",
+        next: "assistant_almost_replies",
+      },
+      assistant_almost_replies: {
+        type: "typing",
+        speaker: "assistant",
+        duration: 1400,
+        next: "manager_interrupts",
+      },
+      manager_interrupts: {
+        speaker: "manager",
+        emotion: "neutral",
         next: "assistant_finish",
       },
       assistant_finish: {

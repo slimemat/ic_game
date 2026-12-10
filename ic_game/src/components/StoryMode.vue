@@ -316,8 +316,31 @@ function playPlaceholder(node) {
   scrollToBottom();
 }
 
+/** Fala interrompida: mostra "digitando..." sem enviar mensagem e segue para o próximo nó. */
+function playTyping(node) {
+  isTyping.value = true;
+  typingChar.value = node.speaker;
+  typingName.value = charName(node.speaker);
+
+  scrollToBottom();
+  AudioManager.play("keyboard_sfx", { loop: true, volume: 0.5 });
+
+  typingTimeout = setTimeout(() => {
+    finishFakeTyping(node);
+  }, node.duration ?? TYPING_DELAY_MS);
+}
+
+function finishFakeTyping(node) {
+  if (!isTyping.value) return;
+  clearTimeout(typingTimeout);
+  isTyping.value = false;
+  AudioManager.stop("keyboard_sfx");
+  processNode(node?.next ?? null);
+}
+
 const nodeHandlers = {
   message: playMessage,
+  typing: playTyping,
   presence: playPresence,
   branch: playBranch,
   transition: playTransition,
@@ -380,6 +403,11 @@ function commitMessage(nodeId) {
 
 function skipTyping() {
   if (isTyping.value && currentNodeId.value) {
+    const node = scene.value?.nodes?.[currentNodeId.value];
+    if (node?.type === "typing") {
+      finishFakeTyping(node);
+      return;
+    }
     commitMessage(currentNodeId.value);
   }
 }
