@@ -39,6 +39,11 @@ const props = defineProps({
     type: String,
     default: undefined,
   },
+  /** ID de tutorial opcional para exibir o botão de rever mesmo sem visualHint */
+  replayTutorialId: {
+    type: String,
+    default: "",
+  },
 });
 
 const emit = defineEmits(["close", "replay-tutorial"]);
@@ -48,15 +53,19 @@ const resolvedHandSkinId = computed(
   () => props.handSkinId || customization.resolvedEquippedHandSkinId,
 );
 
-const canReplay = computed(() => Boolean(props.visualHint?.tutorialId));
+const canReplay = computed(() =>
+  Boolean(props.replayTutorialId || props.visualHint?.tutorialId),
+);
 
 function handleClose() {
   emit("close");
 }
 
 function handleReplayClick() {
-  if (props.visualHint?.tutorialId) {
-    emit("replay-tutorial", props.visualHint.tutorialId);
+  const targetTutorialId =
+    props.replayTutorialId || props.visualHint?.tutorialId;
+  if (targetTutorialId) {
+    emit("replay-tutorial", targetTutorialId);
   }
 }
 
@@ -135,9 +144,17 @@ onUnmounted(() => {
             :concept="visualHint.concept"
           />
 
-          <p class="postit-level-hint" :class="{ 'is-text-only': !visualHint }">
+          <p
+            class="postit-level-hint"
+            :class="{
+              'is-text-only': !visualHint?.concept,
+              'has-actions': Boolean($slots.actions),
+            }"
+          >
             {{ hintText }}
           </p>
+
+          <slot name="actions" />
         </div>
       </article>
     </div>
@@ -265,6 +282,11 @@ onUnmounted(() => {
   font-size: clamp(1.48rem, 5.6vw, 1.8rem);
   line-height: 1.24;
   padding: 0 6px;
+}
+
+.postit-level-hint.is-text-only.has-actions {
+  font-size: clamp(1.12rem, 4.1vw, 1.32rem);
+  line-height: 1.2;
 }
 
 /* Aba adesiva discreta na borda inferior esquerda */

@@ -457,7 +457,10 @@
     "cell_empty": "Selecionar",
     "cell_aria": "{category}, {column}: {value}",
     "clues_title": "Pistas Lógicas",
+    "clues_hint": "Toque para riscar",
     "clues_progress": "{valid} / {total} atendidas",
+    "grid_progress": "{filled} / {total}",
+    "clue_toggle_aria": "{text} — marcar ou desmarcar pista",
     "clue_status_valid": "Atendida",
     "clue_status_invalid": "Conflito",
     "clue_status_pending": "Pendente",
@@ -469,12 +472,30 @@
     "hint_button_aria": "Abrir dica do Rardi",
     "hint_button_label": "Dica",
     "restart_game": "Reiniciar Fase",
+    "hint_reveal_btn": "Revelar 1 célula",
+    "hint_xp_warning": "Atenção: usar esta ajuda zera o XP desta fase.",
+    "hint_revealed_msg": "Célula revelada! Use isso para continuar sua dedução.",
+    "hint_already_complete": "A grade já está preenchida corretamente!",
     "err_incomplete": "Preencha todas as células da grade antes de confirmar.",
     "err_duplicates": "Há opções repetidas na mesma categoria. Cada item deve aparecer apenas uma vez.",
     "err_clue_conflict": "Uma ou mais pistas estão em conflito. Ajuste a grade!",
     "err_incorrect": "A combinação ainda não corresponde a todas as pistas. Revise a grade!",
     "stats_level": "Fase concluída: {num}",
     "stats_clues": "Pistas atendidas: {valid} / {total}",
+    "stats_no_xp_hint": "XP desta fase: 0 (ajuda de resposta usada)",
+    "tutorial": {
+      "dialog_label": "Tutorial do Detetive de Charadas",
+      "welcome_title": "Bem-vindo ao Detetive de Charadas!",
+      "welcome_body": "Aqui você resolve enigmas lógicos estilo Teste de Einstein. Vou te mostrar rapidamente como cada parte funciona.",
+      "grid_title": "A Grade Lógica",
+      "grid_body": "Toque em qualquer sinal de '+' para escolher uma opção. Cada item de uma linha pode aparecer apenas uma vez.",
+      "clues_title": "Pistas Interativas",
+      "clues_body": "Leia as pistas com atenção e toque nelas para riscar conforme for usando. As células que sobrarem você descobre por eliminação!",
+      "confirm_title": "Progresso e Validação",
+      "confirm_body": "Acompanhe quantas células faltam no topo da tabela. Quando completar todas, toque em Confirmar para validar sua resposta.",
+      "hint_title": "Dicas e Tutorial",
+      "hint_body": "Travou? Toque no botão '?' para ver uma dica estratégica gratuita, revelar 1 célula (sem ganhar XP) ou rever este tutorial."
+    },
     "entities": {
       "desk_1": "Mesa 1",
       "desk_2": "Mesa 2",
@@ -561,7 +582,7 @@
       "l1": {
         "title": "Estações de Trabalho",
         "prompt": "Descubra quem ocupa cada mesa, sua bebida e linguagem.",
-        "hint": "Mesa 1 tem Café; Mesa 2 tem Beto e Python; Mesa 3 tem Chá, Caio e Java.",
+        "hint": "Comece preenchendo as pistas que já dizem a mesa exata. Depois, olhe cada linha: o único item que sobrou vai na última célula vazia!",
         "clues": {
           "c1": "Beto trabalha na Mesa 2.",
           "c2": "Café fica na Mesa 1.",
@@ -574,7 +595,7 @@
       "l2": {
         "title": "Auditoria de Servidores",
         "prompt": "Relacione cada servidor ao seu rack, sistema, protocolo e turno.",
-        "hint": "Servidor A tem Rack Azul, Linux, SSH e Tarde; Servidor B tem Rack Âmbar, BSD, gRPC e Manhã; Servidor C opera à Noite.",
+        "hint": "Preencha primeiro os itens fixos dos Servidores A e B. Como cada opção aparece uma única vez por linha, o Servidor C se completa por eliminação.",
         "clues": {
           "c1": "Rack Azul fica no Servidor A.",
           "c2": "Linux fica no Servidor A.",
@@ -590,7 +611,7 @@
       "l3": {
         "title": "Expediente Noturno",
         "prompt": "Deduzindo as pistas, organize as 4 salas combinando especialista, crachá, bebida e ferramenta.",
-        "hint": "Malu e Crachá Amarelo estão na Sala 1; Crachá Verde e Dra. Helena estão na Sala 3 com Debugger; Crachá Azul fica logo à esquerda do Verde; Rardi está na Sala 2.",
+        "hint": "Preencha as pistas com sala fixa primeiro. Use a pista do Crachá Azul imediatamente à esquerda do Verde para descobrir quem ocupa a Sala 2, e conecte os pares a partir daí.",
         "clues": {
           "c1": "Malu está na Sala 1.",
           "c2": "Quem usa o Crachá Amarelo está na Sala 1.",

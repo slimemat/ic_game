@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { CHARADE_LEVELS } from "../data/CharadeLevels.js";
+import { CHARADE_TUTORIAL_STEPS } from "../data/charadeTutorialSteps.js";
 import {
   createEmptyGrid,
   evaluateAllClues,
@@ -77,6 +78,16 @@ test("CHARADE_LEVELS: todas as chaves i18n existem em pt-BR.json e nao contem em
     "charade.hint_button_aria",
     "charade.hint_button_label",
     "charade.restart_game",
+    "charade.clues_hint",
+    "charade.grid_progress",
+    "charade.clue_toggle_aria",
+    "charade.hint_reveal_btn",
+    "charade.hint_xp_warning",
+    "charade.hint_revealed_msg",
+    "charade.hint_already_complete",
+    "charade.stats_no_xp_hint",
+    "charade.tutorial.dialog_label",
+    ...CHARADE_TUTORIAL_STEPS.flatMap((step) => [step.titleKey, step.bodyKey]),
   ];
 
   for (const key of sharedKeys) {

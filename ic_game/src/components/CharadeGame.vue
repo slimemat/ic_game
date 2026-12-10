@@ -12,12 +12,18 @@ import Phaser from "phaser";
 import CharadeGameScene from "../game/scenes/CharadeScene";
 import { CHARADE_LEVELS } from "../game/data/CharadeLevels";
 import {
+  CHARADE_TUTORIAL_ID,
+  CHARADE_TUTORIAL_STEPS,
+} from "../game/data/charadeTutorialSteps";
+import {
   createEmptyGrid,
   evaluateAllClues,
+  findAllValidSolutions,
   findOptionColumn,
   findRowDuplicates,
   validateLevelSolution,
 } from "../game/logic/charadeRules";
+import { useProgressionStore } from "../stores/progression";
 import { useStagePerformance } from "../composables/useStagePerformance";
 import AudioManager from "../game/managers/AudioManager";
 import GameHud from "./ui/GameHud.vue";
@@ -26,9 +32,11 @@ import VictoryModal from "./ui/VictoryModal.vue";
 import WarningCard from "./ui/WarningCard.vue";
 import CharadePixelIcon from "./ui/CharadePixelIcon.vue";
 import RardiHintPostIt from "./tutorials/RardiHintPostIt.vue";
+import SpotlightTutorialOverlay from "./tutorials/SpotlightTutorialOverlay.vue";
 
 const emit = defineEmits(["back"]);
 const { t } = useI18n();
+const progression = useProgressionStore();
 
 // --- PHASER BACKDROP ---
 const gameRoot = ref(null);
@@ -40,7 +48,10 @@ const currentLevelIndex = ref(0);
 const hasWon = ref(false);
 const isPaused = ref(false);
 const isHintOpen = ref(false);
+const showTutorial = ref(false);
+const usedAnswerHint = ref(false);
 const shouldPulseHint = ref(false);
+const checkedClueIds = ref(new Set());
 const showWarning = ref(false);
 const warningMessage = ref("");
 const warningType = ref("info");
@@ -102,8 +113,29 @@ const pickerColumn = computed(() => {
   return currentLevel.value.columns[activePicker.value.colIndex] || null;
 });
 
+const totalCellsCount = computed(
+  () =>
+    currentLevel.value.categories.length * currentLevel.value.columns.length,
+);
+
+const filledCellsCount = computed(() => {
+  let count = 0;
+  for (const cat of currentLevel.value.categories) {
+    const row = grid.value[cat.id] || [];
+    for (let i = 0; i < currentLevel.value.columns.length; i++) {
+      if (row[i]) count += 1;
+    }
+  }
+  return count;
+});
+
+const isGridComplete = computed(
+  () => filledCellsCount.value === totalCellsCount.value,
+);
+
 const isInputLocked = computed(
-  () => isHintOpen.value || isPaused.value || hasWon.value,
+  () =>
+    isHintOpen.value || isPaused.value || hasWon.value || showTutorial.value,
 );
 
 // --- HELPERS ---
@@ -157,6 +189,7 @@ function getOptionUsedInColumn(categoryId, optionId) {
 
 function resetGridForCurrentLevel() {
   activePicker.value = null;
+  checkedClueIds.value = new Set();
   grid.value = createEmptyGrid(
     currentLevel.value.categories,
     currentLevel.value.columns.length,
@@ -164,6 +197,18 @@ function resetGridForCurrentLevel() {
   const isNight = Boolean(currentLevel.value.nightTheme);
   game.value?.registry.set("nightTheme", isNight);
   gameScene.value?.setNightTheme(isNight);
+}
+
+function toggleClueChecked(clueId) {
+  if (isInputLocked.value) return;
+  const next = new Set(checkedClueIds.value);
+  if (next.has(clueId)) {
+    next.delete(clueId);
+  } else {
+    next.add(clueId);
+  }
+  checkedClueIds.value = next;
+  AudioManager.play("connect", { volume: 0.35 });
 }
 
 // --- CELL & PICKER INTERACTIONS ---
@@ -242,6 +287,7 @@ function confirmSolution() {
 function nextLevel() {
   hasWon.value = false;
   isHintOpen.value = false;
+  usedAnswerHint.value = false;
   shouldPulseHint.value = false;
 
   if (currentLevelIndex.value < totalLevels - 1) {
@@ -257,6 +303,7 @@ function restartGame() {
   hasWon.value = false;
   isPaused.value = false;
   isHintOpen.value = false;
+  usedAnswerHint.value = false;
   shouldPulseHint.value = false;
   performance.resetPerformance();
   resetGridForCurrentLevel();
@@ -282,6 +329,53 @@ function toggleHint() {
 
 function closeHint() {
   isHintOpen.value = false;
+}
+
+function completeTutorial() {
+  showTutorial.value = false;
+  progression.markTutorialCompleted(CHARADE_TUTORIAL_ID);
+}
+
+function replayTutorial() {
+  isHintOpen.value = false;
+  activePicker.value = null;
+  showTutorial.value = true;
+}
+
+function revealOneCell() {
+  const solutions = findAllValidSolutions(currentLevel.value);
+  if (!solutions.length) return;
+  const solution = solutions[0];
+
+  let emptyMismatch = null;
+  let wrongMismatch = null;
+
+  for (const cat of currentLevel.value.categories) {
+    const row = grid.value[cat.id] || [];
+    for (let colIdx = 0; colIdx < currentLevel.value.columns.length; colIdx++) {
+      const expected = solution[cat.id]?.[colIdx];
+      const current = row[colIdx];
+      if (current === expected) continue;
+      if (!current && !emptyMismatch) {
+        emptyMismatch = { catId: cat.id, colIdx, value: expected };
+      } else if (current && !wrongMismatch) {
+        wrongMismatch = { catId: cat.id, colIdx, value: expected };
+      }
+    }
+  }
+
+  const target = emptyMismatch || wrongMismatch;
+  if (!target) {
+    isHintOpen.value = false;
+    triggerWarning(t("charade.hint_already_complete"), "info");
+    return;
+  }
+
+  grid.value[target.catId][target.colIdx] = target.value;
+  usedAnswerHint.value = true;
+  isHintOpen.value = false;
+  AudioManager.play("connect", { volume: 0.6 });
+  triggerWarning(t("charade.hint_revealed_msg"), "info");
 }
 
 function triggerWarning(msg, type = "info") {
@@ -311,6 +405,10 @@ watch(isPaused, (paused) => {
 // --- LIFECYCLE ---
 onMounted(() => {
   window.addEventListener("keydown", handleGlobalKeydown);
+
+  if (!progression.isTutorialCompleted(CHARADE_TUTORIAL_ID)) {
+    showTutorial.value = true;
+  }
 
   const scene = new CharadeGameScene((sceneInstance) => {
     sceneInstance.setNightTheme(Boolean(currentLevel.value.nightTheme));
@@ -393,7 +491,10 @@ onBeforeUnmount(() => {
       :inert="isInputLocked || undefined"
     >
       <!-- Cartão da Grade Lógica -->
-      <div class="charade-card charade-table-card os-window-chrome">
+      <div
+        class="charade-card charade-table-card os-window-chrome"
+        data-tutorial="charade-grid"
+      >
         <div class="os-window-bar">
           <div class="os-window-dots" aria-hidden="true">
             <span class="os-dot os-dot--red"></span>
@@ -402,6 +503,17 @@ onBeforeUnmount(() => {
           </div>
           <span class="os-window-bar-title">
             {{ $t(currentLevel.titleKey) }}
+          </span>
+          <span
+            class="grid-progress-pill"
+            :class="{ 'is-complete': isGridComplete }"
+          >
+            {{
+              $t("charade.grid_progress", {
+                filled: filledCellsCount,
+                total: totalCellsCount,
+              })
+            }}
           </span>
         </div>
 
@@ -487,77 +599,58 @@ onBeforeUnmount(() => {
         </div>
       </div>
 
-      <!-- Painel de Pistas Reativas (Certo / Errado / Pendente) -->
-      <div class="charade-card clues-card" aria-live="polite">
+      <!-- Painel de Pistas Interativas (Toque para riscar) -->
+      <div class="charade-card clues-card" data-tutorial="charade-clues">
         <div class="clues-header">
           <h2 class="clues-title">{{ $t("charade.clues_title") }}</h2>
-          <span
-            class="clues-counter"
-            :class="{
-              'is-all-valid':
-                cluesEvaluation.validCount === cluesEvaluation.totalCount,
-              'has-conflict': cluesEvaluation.invalidCount > 0,
-            }"
-          >
-            {{
-              $t("charade.clues_progress", {
-                valid: cluesEvaluation.validCount,
-                total: cluesEvaluation.totalCount,
-              })
-            }}
-          </span>
+          <span class="clues-hint-pill">{{ $t("charade.clues_hint") }}</span>
         </div>
 
         <ul class="clues-list">
           <li
-            v-for="clue in cluesEvaluation.items"
+            v-for="clue in currentLevel.clues"
             :key="clue.id"
-            class="clue-item"
-            :class="`is-${clue.status}`"
+            class="clue-list-entry"
           >
-            <span
-              class="clue-status-badge"
-              :aria-label="$t(`charade.clue_status_${clue.status}`)"
+            <button
+              type="button"
+              class="clue-item"
+              :class="{ 'is-checked': checkedClueIds.has(clue.id) }"
+              :aria-pressed="checkedClueIds.has(clue.id)"
+              :aria-label="
+                $t('charade.clue_toggle_aria', { text: $t(clue.textKey) })
+              "
+              @click="toggleClueChecked(clue.id)"
             >
-              <svg
-                v-if="clue.status === 'valid'"
-                viewBox="0 0 16 16"
-                fill="none"
-                aria-hidden="true"
-              >
-                <path
-                  d="M3.5 8.5l3 3 6-6.5"
-                  stroke="currentColor"
-                  stroke-width="2.2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                />
-              </svg>
-              <svg
-                v-else-if="clue.status === 'invalid'"
-                viewBox="0 0 16 16"
-                fill="none"
-                aria-hidden="true"
-              >
-                <path
-                  d="M4.5 4.5l7 7M11.5 4.5l-7 7"
-                  stroke="currentColor"
-                  stroke-width="2.2"
-                  stroke-linecap="round"
-                />
-              </svg>
-              <svg v-else viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                <circle
-                  cx="8"
-                  cy="8"
-                  r="4.5"
-                  stroke="currentColor"
-                  stroke-width="2"
-                />
-              </svg>
-            </span>
+              <span class="clue-status-badge" aria-hidden="true">
+                <svg
+                  v-if="checkedClueIds.has(clue.id)"
+                  viewBox="0 0 16 16"
+                  fill="none"
+                >
+                  <path
+                    d="M3.5 8.5l3 3 6-6.5"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+                <svg v-else viewBox="0 0 16 16" fill="none">
+                  <rect
+                    x="3"
+                    y="3"
+                    width="10"
+                    height="10"
+                    rx="2"
+                    stroke="currentColor"
+                    stroke-width="1.8"
+                  />
+                </svg>
+              </span>
 
-            <span class="clue-text">{{ $t(clue.textKey) }}</span>
+              <span class="clue-text">{{ $t(clue.textKey) }}</span>
+            </button>
           </li>
         </ul>
       </div>
@@ -576,6 +669,8 @@ onBeforeUnmount(() => {
       <button
         type="button"
         class="btn-tactile btn-tactile--primary btn-tactile--gloss btn-tactile--lg charade-btn-confirm"
+        :class="{ 'is-incomplete': !isGridComplete }"
+        data-tutorial="charade-confirm"
         :disabled="isInputLocked"
         @click="confirmSolution"
       >
@@ -694,7 +789,32 @@ onBeforeUnmount(() => {
       <RardiHintPostIt
         v-if="isHintOpen && currentLevel.hintKey"
         :hintText="$t(currentLevel.hintKey)"
+        :replayTutorialId="CHARADE_TUTORIAL_ID"
         @close="closeHint"
+        @replay-tutorial="replayTutorial"
+      >
+        <template #actions>
+          <div class="hint-reveal-box">
+            <p class="hint-xp-warning">{{ $t("charade.hint_xp_warning") }}</p>
+            <button
+              type="button"
+              class="hint-reveal-btn"
+              @click="revealOneCell"
+            >
+              {{ $t("charade.hint_reveal_btn") }}
+            </button>
+          </div>
+        </template>
+      </RardiHintPostIt>
+    </transition>
+
+    <!-- Tutorial Spotlight com Tipster Bot -->
+    <transition name="picker-fade">
+      <SpotlightTutorialOverlay
+        v-if="showTutorial"
+        :steps="CHARADE_TUTORIAL_STEPS"
+        :dialogLabel="$t('charade.tutorial.dialog_label')"
+        @complete="completeTutorial"
       />
     </transition>
 
@@ -738,6 +858,9 @@ onBeforeUnmount(() => {
                 count: performance.mistakes.value,
               })
             }}
+          </p>
+          <p v-if="usedAnswerHint" class="victory-no-xp">
+            {{ $t("charade.stats_no_xp_hint") }}
           </p>
         </div>
       </template>
@@ -961,7 +1084,30 @@ onBeforeUnmount(() => {
   flex-direction: column;
   gap: 4px;
   min-height: 0;
-  flex: 1 1 auto;
+  flex: 0 1 auto;
+}
+
+.grid-progress-pill {
+  margin-left: auto;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 700;
+  background: var(--os-surface-subtle, #e2e8f0);
+  border: 1px solid var(--os-window-border, #cbd5e1);
+  color: var(--os-text-secondary, #334155);
+  flex-shrink: 0;
+}
+
+.grid-progress-pill.is-complete {
+  background: rgba(16, 185, 129, 0.18);
+  border-color: #16a34a;
+  color: #15803d;
+}
+
+:global([data-ui-theme="tech-no-logic"]) .grid-progress-pill.is-complete {
+  color: #4ade80;
 }
 
 .clues-header {
@@ -978,35 +1124,15 @@ onBeforeUnmount(() => {
   color: var(--os-text-primary, #0f172a);
 }
 
-.clues-counter {
+.clues-hint-pill {
   padding: 1px 7px;
   border-radius: 999px;
   font-family: var(--font-mono);
-  font-size: 0.65rem;
-  font-weight: 700;
+  font-size: 0.62rem;
+  font-weight: 600;
   background: var(--os-surface-subtle, #e2e8f0);
   border: 1px solid var(--os-window-border, #cbd5e1);
-  color: var(--os-text-secondary, #334155);
-}
-
-.clues-counter.is-all-valid {
-  background: rgba(16, 185, 129, 0.18);
-  border-color: #16a34a;
-  color: #15803d;
-}
-
-.clues-counter.has-conflict {
-  background: rgba(239, 68, 68, 0.16);
-  border-color: #ef4444;
-  color: #b91c1c;
-}
-
-:global([data-ui-theme="tech-no-logic"]) .clues-counter.is-all-valid {
-  color: #4ade80;
-}
-
-:global([data-ui-theme="tech-no-logic"]) .clues-counter.has-conflict {
-  color: #fca5a5;
+  color: var(--os-text-muted, #64748b);
 }
 
 .clues-list {
@@ -1015,41 +1141,49 @@ onBeforeUnmount(() => {
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 3px;
-  flex: 1;
+  gap: 4px;
+  flex: 0 1 auto;
   min-height: 0;
-  max-height: none;
   overflow-y: auto;
   overscroll-behavior-y: contain;
   -webkit-overflow-scrolling: touch;
   touch-action: pan-y;
 }
 
+.clue-list-entry {
+  display: contents;
+}
+
 .clue-item {
+  width: 100%;
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 3px 7px;
+  padding: 4px 7px;
   border-radius: 7px;
   border: 1.5px solid var(--os-window-border, #cbd5e1);
   background: var(--os-stats-bg, #ffffff);
   color: var(--os-text-primary, #1e293b);
+  font-family: inherit;
   font-size: 0.68rem;
   line-height: 1.18;
+  text-align: left;
+  cursor: pointer;
   flex-shrink: 0;
+  touch-action: manipulation;
   transition:
-    background-color 0.2s ease,
-    border-color 0.2s ease;
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    opacity 0.15s ease;
 }
 
-.clue-item.is-valid {
-  border-color: #16a34a;
-  background: rgba(22, 163, 74, 0.12);
+.clue-item.is-checked {
+  opacity: 0.56;
+  background: var(--os-surface-subtle, #f1f5f9);
 }
 
-.clue-item.is-invalid {
-  border-color: #ef4444;
-  background: rgba(239, 68, 68, 0.14);
+.clue-item.is-checked .clue-text {
+  text-decoration: line-through;
 }
 
 .clue-status-badge {
@@ -1057,25 +1191,20 @@ onBeforeUnmount(() => {
   width: 15px;
   height: 15px;
   margin-top: 0;
-  border-radius: 50%;
+  border-radius: 4px;
   display: inline-grid;
   place-items: center;
-  background: rgba(148, 163, 184, 0.22);
+  background: rgba(148, 163, 184, 0.16);
   color: var(--os-text-muted, #64748b);
 }
 
 .clue-status-badge svg {
-  width: 10px;
-  height: 10px;
+  width: 11px;
+  height: 11px;
 }
 
-.clue-item.is-valid .clue-status-badge {
-  background: #16a34a;
-  color: #ffffff;
-}
-
-.clue-item.is-invalid .clue-status-badge {
-  background: #ef4444;
+.clue-item.is-checked .clue-status-badge {
+  background: #475569;
   color: #ffffff;
 }
 
@@ -1100,6 +1229,59 @@ onBeforeUnmount(() => {
 
 .charade-btn-confirm {
   flex: 0.6;
+  transition: opacity 0.18s ease;
+}
+
+.charade-btn-confirm.is-incomplete {
+  opacity: 0.72;
+}
+
+.hint-reveal-box {
+  width: 100%;
+  margin-top: 4px;
+  padding-top: 8px;
+  border-top: 1.5px dashed rgba(30, 64, 175, 0.28);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.hint-xp-warning {
+  margin: 0;
+  font-family: var(--font-main);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #b45309;
+  line-height: 1.2;
+}
+
+.hint-reveal-btn {
+  padding: 6px 12px;
+  border-radius: 8px;
+  border: 1.5px solid #1e40af;
+  background: rgba(30, 64, 175, 0.1);
+  color: #1e3a8a;
+  font-family: var(--font-main);
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease,
+    transform 0.1s ease;
+}
+
+.hint-reveal-btn:hover {
+  background: rgba(30, 64, 175, 0.18);
+}
+
+.hint-reveal-btn:active {
+  transform: scale(0.97);
+}
+
+.victory-no-xp {
+  color: #f59e0b;
+  font-weight: 700;
 }
 
 .picker-backdrop {
