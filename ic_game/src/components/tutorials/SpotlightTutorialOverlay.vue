@@ -2,8 +2,8 @@
 import { computed, nextTick, onMounted, onUnmounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { characters } from "../../data/characters";
-import assistantNeutral from "../../assets/sprites/assistant_neutral.png";
-import assistantExplaining from "../../assets/sprites/assistant_explaining.png";
+import tipsterBotNeutral from "../../assets/sprites/tipster_bot_neutral.png";
+import tipsterBotExplaining from "../../assets/sprites/tipster_bot_explaining.png";
 
 const props = defineProps({
   steps: {
@@ -14,6 +14,10 @@ const props = defineProps({
     type: String,
     default: "",
   },
+  speakerName: {
+    type: String,
+    default: "Tipster Bot",
+  },
 });
 
 const emit = defineEmits(["complete"]);
@@ -21,8 +25,8 @@ const emit = defineEmits(["complete"]);
 const { t } = useI18n();
 
 const SPRITES = Object.freeze({
-  neutral: assistantNeutral,
-  explaining: assistantExplaining,
+  neutral: tipsterBotNeutral,
+  explaining: tipsterBotExplaining,
 });
 const SPOTLIGHT_PAD = 8;
 
@@ -33,12 +37,12 @@ const currentStep = computed(() => props.steps[stepIndex.value] || {});
 const isFirst = computed(() => stepIndex.value === 0);
 const isLast = computed(() => stepIndex.value === props.steps.length - 1);
 
-const assistantName = computed(() => t("story.characters.assistant"));
+const assistantName = computed(() => props.speakerName);
 const assistantAvatar = computed(
   () => SPRITES[currentStep.value.emotion] ?? SPRITES.neutral,
 );
 const bubbleStyle = computed(() => ({
-  "--char-color": characters.assistant?.color || "#2b6cb0",
+  "--char-color": characters.tipster_bot?.color || "#805ad5",
 }));
 
 function measureTarget() {

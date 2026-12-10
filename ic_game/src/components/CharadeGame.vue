@@ -48,10 +48,14 @@ const currentLevelIndex = ref(0);
 const hasWon = ref(false);
 const isPaused = ref(false);
 const isHintOpen = ref(false);
+const showRevealConfirm = ref(false);
 const showTutorial = ref(false);
 const usedAnswerHint = ref(false);
 const shouldPulseHint = ref(false);
 const checkedClueIds = ref(new Set());
+const movedFromCellKey = ref("");
+const movedToCellKey = ref("");
+let moveAnimTimer = null;
 const showWarning = ref(false);
 const warningMessage = ref("");
 const warningType = ref("info");
@@ -135,7 +139,11 @@ const isGridComplete = computed(
 
 const isInputLocked = computed(
   () =>
-    isHintOpen.value || isPaused.value || hasWon.value || showTutorial.value,
+    isHintOpen.value ||
+    showRevealConfirm.value ||
+    isPaused.value ||
+    hasWon.value ||
+    showTutorial.value,
 );
 
 // --- HELPERS ---
@@ -190,6 +198,9 @@ function getOptionUsedInColumn(categoryId, optionId) {
 function resetGridForCurrentLevel() {
   activePicker.value = null;
   checkedClueIds.value = new Set();
+  clearTimeout(moveAnimTimer);
+  movedFromCellKey.value = "";
+  movedToCellKey.value = "";
   grid.value = createEmptyGrid(
     currentLevel.value.categories,
     currentLevel.value.columns.length,
@@ -225,6 +236,19 @@ function closeCellPicker() {
 function selectOptionForActiveCell(optionId) {
   if (!activePicker.value || isInputLocked.value) return;
   const { categoryId, colIndex } = activePicker.value;
+  const prevCol = findOptionColumn(grid.value, categoryId, optionId);
+
+  if (prevCol !== -1 && prevCol !== colIndex) {
+    grid.value[categoryId][prevCol] = null;
+    clearTimeout(moveAnimTimer);
+    movedFromCellKey.value = `${categoryId}:${prevCol}`;
+    movedToCellKey.value = `${categoryId}:${colIndex}`;
+    moveAnimTimer = setTimeout(() => {
+      movedFromCellKey.value = "";
+      movedToCellKey.value = "";
+    }, 680);
+  }
+
   grid.value[categoryId][colIndex] = optionId;
   AudioManager.play("connect", { volume: 0.6 });
   activePicker.value = null;
@@ -329,6 +353,24 @@ function toggleHint() {
 
 function closeHint() {
   isHintOpen.value = false;
+}
+
+function requestRevealOneCell() {
+  if (usedAnswerHint.value) {
+    revealOneCell();
+    return;
+  }
+  isHintOpen.value = false;
+  showRevealConfirm.value = true;
+}
+
+function cancelRevealOneCell() {
+  showRevealConfirm.value = false;
+}
+
+function confirmRevealOneCell() {
+  showRevealConfirm.value = false;
+  revealOneCell();
 }
 
 function completeTutorial() {
@@ -446,6 +488,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   window.removeEventListener("keydown", handleGlobalKeydown);
   clearTimeout(warningTimer);
+  clearTimeout(moveAnimTimer);
   game.value?.destroy(true);
   game.value = null;
   gameScene.value = null;
@@ -566,6 +609,9 @@ onBeforeUnmount(() => {
                       'is-selected':
                         activePicker?.categoryId === cat.id &&
                         activePicker?.colIndex === colIdx,
+                      'is-moved-from':
+                        movedFromCellKey === `${cat.id}:${colIdx}`,
+                      'is-moved-to': movedToCellKey === `${cat.id}:${colIdx}`,
                     }"
                     :aria-label="
                       $t('charade.cell_aria', {
@@ -784,28 +830,69 @@ onBeforeUnmount(() => {
       </div>
     </transition>
 
-    <!-- Post-it de Dica do Rardi -->
+    <!-- Post-it de Dica do Rardi (rabisco puro + abas externas) -->
     <transition name="picker-fade">
       <RardiHintPostIt
         v-if="isHintOpen && currentLevel.hintKey"
         :hintText="$t(currentLevel.hintKey)"
         :replayTutorialId="CHARADE_TUTORIAL_ID"
+        :secondaryTabLabel="$t('charade.hint_tab_reveal')"
+        :secondaryTabAriaLabel="$t('charade.hint_tab_reveal_aria')"
         @close="closeHint"
         @replay-tutorial="replayTutorial"
+        @secondary-tab="requestRevealOneCell"
+      />
+    </transition>
+
+    <!-- Confirmação antes de zerar XP ao revelar 1 célula -->
+    <transition name="picker-fade">
+      <div
+        v-if="showRevealConfirm"
+        class="reveal-confirm-backdrop"
+        role="dialog"
+        aria-modal="true"
+        :aria-label="$t('charade.hint_confirm_title')"
+        @click.self="cancelRevealOneCell"
       >
-        <template #actions>
-          <div class="hint-reveal-box">
-            <p class="hint-xp-warning">{{ $t("charade.hint_xp_warning") }}</p>
-            <button
-              type="button"
-              class="hint-reveal-btn"
-              @click="revealOneCell"
-            >
-              {{ $t("charade.hint_reveal_btn") }}
-            </button>
+        <div class="reveal-confirm-card os-window-chrome">
+          <div class="os-window-bar">
+            <div class="os-window-dots" aria-hidden="true">
+              <button
+                type="button"
+                class="os-dot os-dot--red"
+                :aria-label="$t('charade.hint_cancel_btn')"
+                @click="cancelRevealOneCell"
+              ></button>
+              <span class="os-dot os-dot--yellow"></span>
+              <span class="os-dot os-dot--green"></span>
+            </div>
+            <span class="os-window-bar-title">
+              {{ $t("charade.hint_confirm_title") }}
+            </span>
           </div>
-        </template>
-      </RardiHintPostIt>
+          <div class="reveal-confirm-body">
+            <p class="reveal-confirm-warning">
+              {{ $t("charade.hint_xp_warning") }}
+            </p>
+            <div class="reveal-confirm-actions">
+              <button
+                type="button"
+                class="btn-tactile btn-tactile--secondary btn-tactile--sm"
+                @click="cancelRevealOneCell"
+              >
+                {{ $t("charade.hint_cancel_btn") }}
+              </button>
+              <button
+                type="button"
+                class="btn-tactile btn-tactile--danger-soft btn-tactile--sm"
+                @click="confirmRevealOneCell"
+              >
+                {{ $t("charade.hint_reveal_btn") }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
     </transition>
 
     <!-- Tutorial Spotlight com Tipster Bot -->
@@ -813,6 +900,7 @@ onBeforeUnmount(() => {
       <SpotlightTutorialOverlay
         v-if="showTutorial"
         :steps="CHARADE_TUTORIAL_STEPS"
+        :speakerName="$t('charade.tutorial.bot_name')"
         :dialogLabel="$t('charade.tutorial.dialog_label')"
         @complete="completeTutorial"
       />
@@ -1060,6 +1148,40 @@ onBeforeUnmount(() => {
   box-shadow: 0 0 0 4px rgba(14, 165, 233, 0.25);
 }
 
+.einstein-cell-btn.is-moved-to {
+  animation: charade-cell-arrive 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.einstein-cell-btn.is-moved-from {
+  animation: charade-cell-vacate 0.65s ease;
+}
+
+@keyframes charade-cell-arrive {
+  0% {
+    transform: scale(0.86);
+    box-shadow: 0 0 0 0 rgba(14, 165, 233, 0.55);
+  }
+  45% {
+    transform: scale(1.06);
+    box-shadow: 0 0 0 6px rgba(14, 165, 233, 0.2);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(14, 165, 233, 0);
+  }
+}
+
+@keyframes charade-cell-vacate {
+  0% {
+    background: rgba(251, 191, 36, 0.28);
+    border-color: #f59e0b;
+    transform: scale(0.95);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
 .cell-value-text {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -1236,47 +1358,44 @@ onBeforeUnmount(() => {
   opacity: 0.72;
 }
 
-.hint-reveal-box {
+.reveal-confirm-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1250;
+  background: rgba(10, 15, 28, 0.65);
+  backdrop-filter: blur(3px);
+  -webkit-backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.reveal-confirm-card {
   width: 100%;
-  margin-top: 4px;
-  padding-top: 8px;
-  border-top: 1.5px dashed rgba(30, 64, 175, 0.28);
+  max-width: 340px;
+}
+
+.reveal-confirm-body {
+  padding: 16px;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 6px;
+  gap: 14px;
+  text-align: center;
 }
 
-.hint-xp-warning {
+.reveal-confirm-warning {
   margin: 0;
-  font-family: var(--font-main);
-  font-size: 0.7rem;
-  font-weight: 700;
-  color: #b45309;
-  line-height: 1.2;
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--os-text-primary, #0f172a);
 }
 
-.hint-reveal-btn {
-  padding: 6px 12px;
-  border-radius: 8px;
-  border: 1.5px solid #1e40af;
-  background: rgba(30, 64, 175, 0.1);
-  color: #1e3a8a;
-  font-family: var(--font-main);
-  font-size: 0.76rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition:
-    background-color 0.15s ease,
-    transform 0.1s ease;
-}
-
-.hint-reveal-btn:hover {
-  background: rgba(30, 64, 175, 0.18);
-}
-
-.hint-reveal-btn:active {
-  transform: scale(0.97);
+.reveal-confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
 }
 
 .victory-no-xp {

@@ -44,9 +44,18 @@ const props = defineProps({
     type: String,
     default: "",
   },
+  /** Rótulo opcional de uma segunda aba adesiva (ex: ajuda extra fora do papel) */
+  secondaryTabLabel: {
+    type: String,
+    default: "",
+  },
+  secondaryTabAriaLabel: {
+    type: String,
+    default: "",
+  },
 });
 
-const emit = defineEmits(["close", "replay-tutorial"]);
+const emit = defineEmits(["close", "replay-tutorial", "secondary-tab"]);
 
 const customization = useCustomizationStore();
 const resolvedHandSkinId = computed(
@@ -107,6 +116,31 @@ onUnmounted(() => {
         </span>
       </button>
 
+      <!-- Segunda aba adesiva opcional na borda inferior direita -->
+      <button
+        v-if="secondaryTabLabel"
+        type="button"
+        class="postit-secondary-tab"
+        :aria-label="secondaryTabAriaLabel || secondaryTabLabel"
+        @click.stop="emit('secondary-tab')"
+      >
+        <svg
+          class="secondary-tab-icon"
+          viewBox="0 0 16 16"
+          fill="none"
+          aria-hidden="true"
+        >
+          <path
+            d="M1.5 8s2.5-4.5 6.5-4.5S14.5 8 14.5 8s-2.5 4.5-6.5 4.5S1.5 8 1.5 8z"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linejoin="round"
+          />
+          <circle cx="8" cy="8" r="2" fill="currentColor" />
+        </svg>
+        <span class="replay-tab-text">{{ secondaryTabLabel }}</span>
+      </button>
+
       <!-- Mão customizável em 3 seções (palma traseira + braço em z-index 1, polegar em z-index 3) -->
       <PostItHand :skinId="resolvedHandSkinId" />
 
@@ -146,15 +180,10 @@ onUnmounted(() => {
 
           <p
             class="postit-level-hint"
-            :class="{
-              'is-text-only': !visualHint?.concept,
-              'has-actions': Boolean($slots.actions),
-            }"
+            :class="{ 'is-text-only': !visualHint?.concept }"
           >
             {{ hintText }}
           </p>
-
-          <slot name="actions" />
         </div>
       </article>
     </div>
@@ -284,11 +313,6 @@ onUnmounted(() => {
   padding: 0 6px;
 }
 
-.postit-level-hint.is-text-only.has-actions {
-  font-size: clamp(1.12rem, 4.1vw, 1.32rem);
-  line-height: 1.2;
-}
-
 /* Aba adesiva discreta na borda inferior esquerda */
 .postit-replay-tab {
   position: absolute;
@@ -333,6 +357,52 @@ onUnmounted(() => {
 .replay-tab-icon {
   font-size: 1rem;
   line-height: 1;
+}
+
+.postit-secondary-tab {
+  position: absolute;
+  right: 16px;
+  bottom: -36px;
+  z-index: 1;
+  min-height: 44px;
+  padding: 12px 14px 8px;
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  border-top: none;
+  border-radius: 0 0 10px 10px;
+  background: rgba(120, 53, 15, 0.94);
+  color: #fef3c7;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-main);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.32);
+  transition:
+    transform 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.postit-secondary-tab:hover {
+  background: #92400e;
+  transform: translateY(2px);
+}
+
+.postit-secondary-tab:active {
+  transform: translateY(4px);
+}
+
+.postit-secondary-tab:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+
+.secondary-tab-icon {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
