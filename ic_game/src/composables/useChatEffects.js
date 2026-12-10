@@ -15,6 +15,7 @@ const SHAKE_DURATION_MS = 450;
  */
 export function useChatEffects() {
   const isShaking = ref(false);
+  const activeEffectIds = ref([]);
   const activeSfx = new Set();
   let shakeTimeout = null;
 
@@ -42,8 +43,14 @@ export function useChatEffects() {
         return;
       }
       if (effect.sfx) {
-        AudioManager.play(effect.sfx, { volume: effect.volume ?? 1 });
+        AudioManager.play(effect.sfx, {
+          volume: effect.volume ?? 1,
+          loop: Boolean(effect.loop),
+        });
         activeSfx.add(effect.sfx);
+      }
+      if (!activeEffectIds.value.includes(id)) {
+        activeEffectIds.value = [...activeEffectIds.value, id];
       }
       if (effect.shake) shake();
       if (effect.haptic) navigator.vibrate?.(effect.haptic);
@@ -53,9 +60,10 @@ export function useChatEffects() {
   function stopAll() {
     activeSfx.forEach((key) => AudioManager.stop(key));
     activeSfx.clear();
+    activeEffectIds.value = [];
     clearTimeout(shakeTimeout);
     isShaking.value = false;
   }
 
-  return { isShaking, apply, stopAll };
+  return { isShaking, activeEffectIds, apply, stopAll };
 }

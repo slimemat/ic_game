@@ -57,7 +57,9 @@ export const scenes = {
       call_manager: {
         speaker: "assistant",
         emotion: "neutral",
-        effects: ["phoneRing"], // tremida horizontal + telephone_ring
+        widget: "incoming_call",
+        widgetStandalone: true,
+        effects: ["phoneRing"], // tremida horizontal + telephone_ring em loop
         next: "manager_joins",
       },
       manager_joins: {
@@ -76,6 +78,17 @@ export const scenes = {
         next: "manager_explains",
       },
       manager_explains: {
+        speaker: "manager",
+        emotion: "neutral",
+        next: "assistant_almost_replies",
+      },
+      assistant_almost_replies: {
+        type: "typing",
+        speaker: "assistant",
+        duration: 1400,
+        next: "manager_interrupts",
+      },
+      manager_interrupts: {
         speaker: "manager",
         emotion: "neutral",
         next: "assistant_finish",
@@ -120,11 +133,6 @@ export const scenes = {
         speaker: "taskGiver01",
         emotion: "neutral",
         forwarded: true, // a Malu está relendo a mensagem da cliente
-        next: "analysis",
-      },
-      analysis: {
-        speaker: "assistant",
-        emotion: "explaining",
         next: "former_it",
       },
       former_it: {

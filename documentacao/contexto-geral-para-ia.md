@@ -36,6 +36,7 @@ O estado atual do código deve evoluir buscando sempre:
 - **Internacionalização e Strings**: Todos os textos da interface devem ser extraídos do HTML/JS e centralizados utilizando a arquitetura do `vue-i18n`. Leia a [Documentação de Strings (i18n)](./frontend_i18n.md) para detalhes.
 - **Geração Procedural de Efeitos Sonoros 8-Bit**: O projeto conta com um utilitário em Python (`ic_game/scripts/generate-8bit-sfx.py`) para sintetizar efeitos sonoros retrô em `.mp3` localmente. Consulte a [Documentação do Gerador de SFX 8-Bit](./gerador_sfx_8bit.md).
 - **Sistema de Tutoriais Interativos Just-in-Time**: Estrutura modular desacoplada com metáfora de edição de imagem retrô para introduzir conceitos de rotação e espelhamento espacial antes dos lotes de fases. Consulte o [Sistema de Tutoriais Interativos](./sistema_de_tutoriais_interativos.md).
+- **Bíblia Narrativa e Contexto de Personagens**: Guia de tom, regras de diálogo (como manter o protagonista sem nome/gênero) e fichas individuais de cada personagem para consulta antes de escrever novas cenas. Consulte a [Visão Geral Narrativa e Tom](./narrativa/visao-geral-e-tom.md).
 
 ## Fluxo de Trabalho e Padrões
 

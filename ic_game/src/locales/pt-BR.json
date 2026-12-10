@@ -406,10 +406,12 @@
       "step_1_rotate_90_ccw": "Gire a forma base 90° no sentido anti-horário",
       "step_1_rotate_180": "Gire a forma base 180° (sentido horário)",
       "step_1_flip_h": "Espelhe a forma base na horizontal",
+      "step_1_flip_v": "Espelhe a forma base na vertical",
       "step_2_flip_h_result": "Espelhe o RESULTADO 1 na horizontal",
       "step_2_flip_v_result": "Espelhe o RESULTADO 1 na vertical",
       "step_2_rotate_90_cw_result": "Gire o RESULTADO 1 em 90° no sentido horário",
       "step_2_rotate_90_ccw_result": "Gire o RESULTADO 1 em 90° no sentido anti-horário",
+      "step_2_rotate_180_result": "Gire o RESULTADO 1 em 180° (meia-volta)",
       "color_palindrome": "Encontre o bloco que completa a simetria da sequência:",
       "color_pairs": "Observe o agrupamento e complete o par correto:",
       "color_intercalated": "Identifique a alternância e insira o próximo bloco:"
@@ -428,14 +430,16 @@
       "transform_rotate_180": "Vire de cabeça para baixo: topo vai pra base e lados trocam.",
       "transform_flip_v": "Inverta topo e base mantendo esquerda e direita no lugar.",
       "transform_rotate_90_flip_h": "Um passo por vez: confirme o 1º e aplique o 2º no RESULTADO 1.",
-      "step_1_rotate_90_cw": "Gire 90° à direita: o azul do topo cai para a direita.",
-      "step_1_rotate_90_ccw": "Gire 90° à esquerda: o azul da esquerda cai para a base.",
-      "step_1_rotate_180": "Dê meia-volta: o lado azul passa para o lado oposto.",
-      "step_1_flip_h": "Espelhe de lado: o azul vai para a direita mantendo o topo.",
+      "step_1_rotate_90_cw": "Gire 90° (1/4 de volta) para a direita a partir da forma base.",
+      "step_1_rotate_90_ccw": "Gire 90° (1/4 de volta) para a esquerda a partir da forma base.",
+      "step_1_rotate_180": "Dê meia-volta (180°) na forma base: cada lado passa para o oposto.",
+      "step_1_flip_h": "Espelhe a forma base na horizontal: esquerda e direita trocam de lugar.",
+      "step_1_flip_v": "Espelhe a forma base na vertical: topo e base trocam de lugar.",
       "step_2_flip_h_result": "Use o RESULTADO 1 e troque esquerda com direita.",
       "step_2_flip_v_result": "Use o RESULTADO 1 e troque topo com base.",
       "step_2_rotate_90_cw_result": "Use o RESULTADO 1 e gire 1/4 de volta para a direita.",
       "step_2_rotate_90_ccw_result": "Use o RESULTADO 1 e gire 1/4 de volta para a esquerda.",
+      "step_2_rotate_180_result": "Use o RESULTADO 1 e dê meia-volta (180°).",
       "color_alternate_2": "Alterna sempre entre duas cores (A, B, A, B).",
       "color_cycle_3": "Repete o mesmo trio de cores sempre na ordem.",
       "color_palindrome": "Espelho: o final repete o começo de trás pra frente.",
@@ -451,11 +455,188 @@
     }
   },
   "charade": {
+    "level_label": "Fase {num}",
     "level_title": "Fase {num}: {title}",
-    "clue": "Dica {num}",
-    "suspects": "Suspeitos",
-    "instructions": "Verifique as pistas e atribua as características aos suspeitos corretos.",
-    "stats_level": "Fase Concluída: {num}"
+    "grid_aria": "Grade lógica de dedução",
+    "cell_empty": "Selecionar",
+    "cell_aria": "{category}, {column}: {value}",
+    "clues_title": "Pistas Lógicas",
+    "clues_hint": "Toque para riscar",
+    "clues_progress": "{valid} / {total} atendidas",
+    "grid_progress": "{filled} / {total}",
+    "clue_toggle_aria": "{text} — marcar ou desmarcar pista",
+    "clue_status_valid": "Atendida",
+    "clue_status_invalid": "Conflito",
+    "clue_status_pending": "Pendente",
+    "clear_grid": "Limpar Grade",
+    "picker_title": "{column} - {category}",
+    "picker_in_use": "Mover de {column}",
+    "picker_clear": "Limpar célula",
+    "picker_close": "Fechar",
+    "hint_button_aria": "Abrir dica do Rardi",
+    "hint_button_label": "Dica",
+    "restart_game": "Reiniciar Fase",
+    "hint_tab_reveal": "Dica 2",
+    "hint_tab_reveal_aria": "Revelar uma célula (zera o XP da fase)",
+    "hint_confirm_title": "Revelar 1 célula?",
+    "hint_reveal_btn": "Revelar (0 XP)",
+    "hint_cancel_btn": "Voltar",
+    "hint_xp_warning": "Usar esta ajuda preenche 1 célula correta, mas zera o XP desta fase. Deseja continuar?",
+    "hint_revealed_msg": "Célula revelada! Use isso para continuar sua dedução.",
+    "hint_already_complete": "A grade já está preenchida corretamente!",
+    "err_incomplete": "Preencha todas as células da grade antes de confirmar.",
+    "err_duplicates": "Há opções repetidas na mesma categoria. Cada item deve aparecer apenas uma vez.",
+    "err_clue_conflict": "Uma ou mais pistas estão em conflito. Ajuste a grade!",
+    "err_incorrect": "A combinação ainda não corresponde a todas as pistas. Revise a grade!",
+    "stats_level": "Fase concluída: {num}",
+    "stats_clues": "Pistas atendidas: {valid} / {total}",
+    "stats_no_xp_hint": "XP desta fase: 0 (ajuda de resposta usada)",
+    "tutorial": {
+      "bot_name": "Tipster Bot",
+      "dialog_label": "Tutorial do Detetive de Charadas",
+      "welcome_title": "Bem-vindo ao Detetive de Charadas!",
+      "welcome_body": "Aqui você resolve enigmas lógicos estilo Teste de Einstein. Vou te mostrar rapidamente como cada parte funciona.",
+      "grid_title": "A Grade Lógica",
+      "grid_body": "Toque em qualquer sinal de '+' para escolher uma opção. Cada item de uma linha pode aparecer apenas uma vez.",
+      "clues_title": "Pistas Interativas",
+      "clues_body": "Leia as pistas com atenção e toque nelas para riscar conforme for usando. As células que sobrarem você descobre por eliminação!",
+      "confirm_title": "Progresso e Validação",
+      "confirm_body": "Acompanhe quantas células faltam no topo da tabela. Quando completar todas, toque em Confirmar para validar sua resposta.",
+      "hint_title": "Dicas e Tutorial",
+      "hint_body": "Travou? Toque no botão '?' para ver uma dica estratégica gratuita, revelar 1 célula (sem ganhar XP) ou rever este tutorial."
+    },
+    "entities": {
+      "desk_1": "Mesa 1",
+      "desk_2": "Mesa 2",
+      "desk_3": "Mesa 3",
+      "server_a": "Servidor A",
+      "server_b": "Servidor B",
+      "server_c": "Servidor C",
+      "room_1": "Sala 1",
+      "room_2": "Sala 2",
+      "room_3": "Sala 3",
+      "room_4": "Sala 4"
+    },
+    "entities_short": {
+      "desk_1": "Mesa 1",
+      "desk_2": "Mesa 2",
+      "desk_3": "Mesa 3",
+      "server_a": "Serv. A",
+      "server_b": "Serv. B",
+      "server_c": "Serv. C",
+      "room_1": "Sala 1",
+      "room_2": "Sala 2",
+      "room_3": "Sala 3",
+      "room_4": "Sala 4"
+    },
+    "categories": {
+      "analyst": "Analista",
+      "drink": "Bebida",
+      "language": "Linguagem",
+      "rack_color": "Cor do Rack",
+      "os": "Sistema",
+      "protocol": "Protocolo",
+      "shift": "Turno",
+      "specialist": "Especialista",
+      "badge": "Crachá",
+      "tool": "Ferramenta"
+    },
+    "categories_short": {
+      "analyst": "Analista",
+      "drink": "Bebida",
+      "language": "Código",
+      "rack_color": "Rack",
+      "os": "Sistema",
+      "protocol": "Protoc.",
+      "shift": "Turno",
+      "specialist": "Espec.",
+      "badge": "Crachá",
+      "tool": "Ferram."
+    },
+    "options": {
+      "ana": "Ana",
+      "beto": "Beto",
+      "caio": "Caio",
+      "coffee": "Café",
+      "tea": "Chá",
+      "water": "Água",
+      "juice": "Suco",
+      "python": "Python",
+      "sql": "SQL",
+      "java": "Java",
+      "blue": "Azul",
+      "green": "Verde",
+      "amber": "Âmbar",
+      "red": "Vermelho",
+      "yellow": "Amarelo",
+      "linux": "Linux",
+      "bsd": "BSD",
+      "macos": "macOS",
+      "ssh": "SSH",
+      "https": "HTTPS",
+      "grpc": "gRPC",
+      "morning": "Manhã",
+      "afternoon": "Tarde",
+      "night": "Noite",
+      "helena": "Dra. Helena",
+      "malu": "Malu",
+      "sergio": "Sérgio W.",
+      "rardi": "Rardi",
+      "terminal": "Terminal",
+      "debugger": "Debugger",
+      "profiler": "Profiler",
+      "linter": "Linter"
+    },
+    "levels": {
+      "l1": {
+        "title": "Estações de Trabalho",
+        "prompt": "Descubra quem ocupa cada mesa, sua bebida e linguagem.",
+        "hint": "Comece preenchendo as pistas que já dizem a mesa exata. Depois, olhe cada linha: o único item que sobrou vai na última célula vazia!",
+        "clues": {
+          "c1": "Beto trabalha na Mesa 2.",
+          "c2": "Café fica na Mesa 1.",
+          "c3": "Python fica na Mesa 2.",
+          "c4": "Chá fica na Mesa 3.",
+          "c5": "Caio programa em Java.",
+          "c6": "Caio trabalha na Mesa 3."
+        }
+      },
+      "l2": {
+        "title": "Auditoria de Servidores",
+        "prompt": "Relacione cada servidor ao seu rack, sistema, protocolo e turno.",
+        "hint": "Preencha primeiro os itens fixos dos Servidores A e B. Como cada opção aparece uma única vez por linha, o Servidor C se completa por eliminação.",
+        "clues": {
+          "c1": "Rack Azul fica no Servidor A.",
+          "c2": "Linux fica no Servidor A.",
+          "c3": "SSH fica no Servidor A.",
+          "c4": "Tarde fica no Servidor A.",
+          "c5": "Rack Âmbar fica no Servidor B.",
+          "c6": "BSD fica no Servidor B.",
+          "c7": "gRPC fica no Servidor B.",
+          "c8": "Manhã fica no Servidor B.",
+          "c9": "Noite fica no Servidor C."
+        }
+      },
+      "l3": {
+        "title": "Expediente Noturno",
+        "prompt": "Deduzindo as pistas, organize as 4 salas combinando especialista, crachá, bebida e ferramenta.",
+        "hint": "Preencha as pistas com sala fixa primeiro. Use a pista do Crachá Azul imediatamente à esquerda do Verde para descobrir quem ocupa a Sala 2, e conecte os pares a partir daí.",
+        "clues": {
+          "c1": "Malu está na Sala 1.",
+          "c2": "Quem usa o Crachá Amarelo está na Sala 1.",
+          "c3": "A sala de Crachá Azul fica imediatamente à esquerda da sala de Crachá Verde.",
+          "c4": "O Crachá Verde fica na Sala 3.",
+          "c5": "Dra. Helena está na Sala 3.",
+          "c6": "Dra. Helena utiliza o Debugger.",
+          "c7": "Rardi está na Sala 2.",
+          "c8": "Rardi toma Café.",
+          "c9": "Quem toma Chá está na Sala 1.",
+          "c10": "Quem usa Crachá Vermelho bebe Suco.",
+          "c11": "Malu utiliza o Linter.",
+          "c12": "Rardi utiliza o Terminal."
+        }
+      }
+    }
   },
   "test_game": {
     "score": "Score: {score}",
@@ -483,6 +664,12 @@
       "select_choice_hint": "Selecione a resposta acima",
       "badge_challenge": "Desafio",
       "badge_bonus_xp": "XP+",
+      "incoming_call": {
+        "ringing": "Ligação de {name}",
+        "answered": "Ligação de {name}",
+        "status_ringing": "Tocando...",
+        "status_answered": "Atendida"
+      },
       "color_preview": {
         "aria_label": "Prévia dos símbolos de acessibilidade",
         "attachment_title": "Amostra: Padrões Cromáticos",
@@ -528,24 +715,24 @@
     },
     "stages": {
       "stage1": {
-        "title": "Onboarding: Padrões Corrompidos",
-        "description": "Restaure a integridade dos primeiros arquivos corrompidos da Dra. Helena."
+        "title": "Rotações e Padrões",
+        "description": "A Dra. Helena mandou um lote de figuras todas tortas, meu bem. Dá um jeitinho de encaixar a sequência pra mim?"
       },
       "stage2": {
-        "title": "Operações: Arquivos Corrompidos Nível 2",
-        "description": "Casos mais complexos com sequências rotacionais e paletas estendidas."
+        "title": "Rotações, Padrões e Espelhamentos",
+        "description": "Esse aqui chegou tudo girado e espelhado. Eu até ia tentar, mas tenho um compromisso super urgente… confio em você, viu?"
       },
       "stage3": {
-        "title": "Diagnóstico Avançado de Padrões",
-        "description": "Análise crítica de anomalias com sequências profundas."
+        "title": "Sequência de Cores",
+        "description": "Agora é um chamado só com padrões de cores, meu anjo. Rapidinho você mata esse!"
       },
       "stage4": {
         "title": "Espelhamento de Matrizes",
-        "description": "Calibre e espelhe os blocos de dados na matriz para restaurar os setores lógicos corrompidos."
+        "description": "Chegou um monte de matrizes pra espelhar e marcar por Linha e Coluna. Parte técnica é contigo mesmo!"
       },
       "stage5": {
-        "title": "Matrizes Avançadas",
-        "description": "Enfrente matrizes maiores e cálculos entre Linha e Coluna neste desafio especial."
+        "title": "Espelhamento de Matrizes Avançadas",
+        "description": "Grades maiores e umas continhas de Linha e Coluna. Se resolver esse, o Sérgio vai amar — e eu também!"
       }
     },
     "dashboard": {
@@ -577,24 +764,24 @@
     },
     "scenes": {
       "intro": {
-        "_system": "Criptografia Ativada. Você entrou na rede corporativa.",
-        "intro": "Olá! Bem-vindo(a) à {companyName}! Eu sou a {assistantName} e vou ajudar você com seu onboarding. Tô vendo aqui no sistema que hoje é o seu primeiro dia. Seja bem-vindo(a)! Foi difícil chegar aqui?",
+        "_system": "Criptografia ativada. Você entrou na rede da empresa.",
+        "intro": "Oi, meu bem! Eu sou a {assistantName}, do suporte e… bom, de quase tudo por aqui. Hoje é seu primeiro dia na {companyName}, né? Foi difícil chegar aqui?",
         "choiceA": "Eu quase me perdi no caminho, mas cheguei a tempo!",
         "choiceB": "Foram muitos anos de estudo...",
-        "replyA": "HAHAHA! Ainda bem que você não se atrasou!",
-        "replyB": "Eu estava falando do prédio, mas ok... (ᵕ—ᴗ—)",
-        "call_manager": "Ai, só um segundo, o Gerente tá me ligando",
-        "manager_enters": "{assistantName}, ainda bem que você me atendeu! Eu preciso que você me ajude com o... oh!",
-        "manager_explains": "Quem é essa pessoa aí com você? Bom, não importa... Preciso de alguém para resolver os bugs da última atualização. {assistantName}, mostre o painel para o nosso novato A.S.A.P.",
-        "assistant_finish": "Tá bom, Chefe! ദ്ദി(˵ •̀ ᴗ - ˵ )",
-        "assistant_finish_player": "Vamos lá, meu bem. Abra seu Painel de Chamados para iniciar sua primeira tarefa."
+        "replyA": "HAHAHA! Ainda bem que não se atrasou!",
+        "replyB": "Eu tava falando do prédio, mas ok... (ᵕ—ᴗ—)",
+        "call_manager": "Ai, só um segundo, o chefe tá ligando.",
+        "manager_enters": "{assistantName}, ainda bem que atendeu! Cara, preciso de ajuda urgente com… opa!",
+        "manager_explains": "Quem é essa pessoa aí com você?",
+        "manager_interrupts": "Bom, não importa! Estamos precisando de ajuda desde a última atualização. {assistantName}, mostra o painel de chamados aí ASAP!",
+        "assistant_finish": "Pode deixar, chefe! ദ്ദി(˵ •̀ ᴗ - ˵ )",
+        "assistant_finish_player": "É isso, meu anjo. Abre o Painel de Chamados aí pra começar sua primeira tarefa. Qualquer coisa me chama (se eu não estiver no café rs)."
       },
       "pre-pattern-recognition": {
-        "briefing": "O cliente deste chamado é a {taskGiver01Name}. Ela me contou por cima o que aconteceu, vamos reler a mensagem dela pra entender melhor:",
-        "client_call": "Socorro, equipe da {companyName}! Eu estava rodando uma consulta num banco de dados milenar e, sem querer, apaguei algumas tabelas. O sistema está exigindo uma restauração lógica do HD e, pra isso, preciso da ajuda de vocês pra entender o que esses símbolos querem dizer!",
-        "analysis": "Analisando o que ela disse... Vamos precisar conversar com a máquina na língua dela pra conseguir restaurar esse banco de dados.",
-        "former_it": "Bom, pelo menos é isso que o {formerITguyName} costumava dizer... Ele saiu no último corte de gastos, hahaha! *rindo de nervoso*",
-        "notes_handoff": "Ele deixou as anotações dele e uma prancheta de testes na sua mesa de trabalho. Dá uma olhada e pratica as ferramentas antes de iniciar a restauração! Boa sorte.",
+        "briefing": "Esse primeiro chamado é da {taskGiver01Name}. Vou te encaminhar o que ela mandou:",
+        "client_call": "Socorro, pessoal da {companyName}! Fui mexer nos meus arquivos e as figuras saíram todas giradas fora de ordem. Vocês conseguem alinhar essa sequência pra mim?",
+        "former_it": "Olha, eu até explicaria a parte técnica, mas quem manjava disso era o {formerITguyName}… e ele saiu no último corte de gastos, hahaha! *rindo de nervoso*",
+        "notes_handoff": "Por sorte ele deixou as anotações e uma prancheta de treino na sua mesa. Dá uma olhada lá antes de começar, tá? Boa sorte, meu bem!",
         "notes": {
           "rotation": "Algumas formas precisam ser rotacionadas conforme as anteriores.",
           "repeat": "Certos padrões se repetem!",
@@ -603,58 +790,55 @@
         }
       },
       "post-pattern-recognition-1": {
-        "client_thanks": "Incrível, equipe do {companyName}! Os dados geométricos voltaram ao normal.",
-        "assistant_praise_3stars": "Muito bem, querido(a), você foi perfeito nesse chamado! Que ótima primeira impressão!",
-        "assistant_praise_2stars": "Para seu primeiro chamado, você foi bem!",
-        "assistant_praise_1star": "Sabia que você não iria desistir! Quando eu entrei aqui, eu também fiquei meio perdida, mas olha pra mim agora! hahaha!",
-        "manager_enters": "Com licença, {assistantName}. Eu conheço um prodígio quando vejo um. Faça o possível para que esse(a) estagiário se sinta em casa.",
-        "manager_whisper": "*falando baixo* Não quero abrir outra vaga de novo...",
-        "assistant_reactions_1": "Viu só? O big boss gostou de você!",
-        "assistant_reactions_2": "O expediente está quase acabando... Mas chegaram uns chamados mais difíceis aqui que eu ia resolver com IA. Achou esse primeiro lote muito fácil? Se quiser, pode tentar fazer sozinho!",
+        "client_thanks": "Ufa, muito obrigada, equipe da {companyName}! Agora os arquivos voltaram ao normal.",
+        "assistant_praise_3stars": "Arrasou, meu bem! Zero erros logo de cara... Você vai me salvar muito por aqui!",
+        "assistant_praise_2stars": "Mandou bem pro primeiro chamado, viu?",
+        "assistant_praise_1star": "Sabia que você ia dar conta! No meu primeiro dia eu fingi que sabia tudo e olha onde eu tô agora, hahaha!",
+        "manager_enters": "Com licença, {assistantName}. Eu reconheço um talento quando vejo um! Faça essa pessoa se sentir em casa, beleza?",
+        "manager_whisper": "*falando baixo* não quero ter que anunciar outra vaga no TrampoLean®…",
+        "assistant_reactions_1": "Viu só? O big boss já gostou de você!",
+        "assistant_reactions_2": "O expediente tá quase no fim… mas pingou um lote mais chatinho aqui. Se quiser encarar agora, eu super agradeço — senão fica pra amanhã!",
         "choiceContinueTask": "Pode mandar",
-        "choiceContinueTaskMessage": "Pode mandar! Quero tentar resolver esses mais difíceis sozinho.",
+        "choiceContinueTaskMessage": "Pode mandar! Quero tentar resolver esses mais difíceis agora.",
         "choiceCallItADay": "Já deu minha hora",
         "choiceCallItADayMessage": "Acho que já deu minha hora por hoje, né?",
-        "replyContinueTask": "Adorei a iniciativa! Vou jogar esse lote mais difícil no seu painel — só cuidado pra não perder a hora, porque eu já tô quase indo embora. Te vejo por aí!",
-        "replyCallItADay": "Ah, uhmm, sim! As leis preveem que os estagiários devem ter uma carga horária reduzida. Ainda bem que você me avisou, haha!",
-        "malu_night_scared": "Oi, eu já acabei meu expediente. Vejo que está bem focado aí com suas tarefas... Te vejo amanhã!",
-        "malu_morning_greeting": "Bom dia! Prontinho(a) para mais um dia de trabalho? Abra seu painel de chamados, já temos novas tarefas nos esperando!"
+        "replyContinueTask": "Adorei a proatividade, meu anjo! Já joguei o lote no seu painel. Vou indo que hoje eu tenho um compromisso. Não perde a hora!",
+        "replyCallItADay": "Ah, verdade! Carga horária reduzida, né? Ainda bem que você lembrou, haha! Até amanhã!",
+        "malu_morning_greeting": "Bom dia, meu bem! Dormiu bem? Já tem chamado novo esperando no painel!"
       },
       "post-pattern-recognition-2": {
-        "tipster_bot_intro": "Bip-bop... me chamo Tipster. Notei que você é o único aqui nesse expediente...",
-        "tipster_bot_advice": "Os chamados da fila noturna acabaram por hoje. Não posso permitir que fique aqui. Vá para casa descansar e volte amanhã!",
-        "night_day2_ready": "Bom dia! Os chamados de ontem foram concluídos e sua área de trabalho já está liberada. Até o próximo chamado!",
-        "assistant_all_done": "Prontinho! Os chamados de hoje acabaram.",
-        "assistant_go_to_lobby": "Você já pode esperar lá na área de trabalho até algo novo aparecer, tá bom? Qualquer novidade eu te chamo!",
-        "manager_eval": "Impressionante! Você completou este lote com excelência e acumulou XP suficiente para a diretoria autorizar sua promoção!",
-        "assistant_celebrate": "Olha só isso! Você recebeu uma promoção oficial no sistema! Parabéns pelo novo cargo!"
+        "tipster_bot_intro": "Bip-bop… sou o Tipster, sistema do turno noturno. Só sobrou você aqui no prédio.",
+        "tipster_bot_advice": "A fila da noite zerou. Regra do prédio: luzes apagam em breve. Vai descansar e volta amanhã!",
+        "night_day2_ready": "Bom dia! Vi que você matou tudo ontem à noite — sua área de trabalho já tá liberada. Qualquer coisa me chama!",
+        "assistant_all_done": "Prontinho! Os chamados desse turno acabaram.",
+        "assistant_go_to_lobby": "Pode relaxar lá na área de trabalho enquanto não chega nada novo, tá? Se aparecer pepino eu te aviso!"
       },
       "pre-pattern-recognition-2": {
         "placeholder_title": "Placeholder Fase {stage}",
         "placeholder_desc": "O briefing narrativo desta fase está em desenvolvimento."
       },
       "post-pattern-recognition-3": {
-        "assistant_colors_restored": "Excelente trabalho com os padrões cromáticos! Conseguimos restaurar as sequências de alta prioridade sem qualquer anomalia de contraste.",
-        "assistant_intro_matrix": "Acabamos de receber um chamado crítico nos servidores centrais: anomalias em matrizes bidimensionais. Abra o Chamado #04 para calibrarmos o espelhamento de matrizes!"
+        "assistant_colors_restored": "Show! Esse chamado das cores saiu rapidinho, né?",
+        "assistant_intro_matrix": "Agora chegou um pedido cheio de matrizes pra espelhar — parece coisa bem técnica, então já joguei o Chamado #04 direto pro seu painel!"
       },
       "pre-pattern-recognition-3": {
-        "intro_chromatic": "Agora vamos lidar com o reconhecimento de padrões cromáticos! Não se preocupe: caso tenha dificuldade para diferenciar alguma cor, você pode ativar os símbolos de acessibilidade agora ou depois nas configurações.",
+        "intro_chromatic": "Agora chegou um chamado só com sequências de cores! Se preferir, dá pra ligar símbolos em cima de cada cor pra facilitar — e você pode mudar isso depois nas configurações.",
         "intro_chromatic_attachment": "Dá uma olhada nessa amostra antes de escolher:",
         "choiceEnableColorSymbols": "Sim, ativar símbolos",
-        "choiceEnableColorSymbolsMessage": "Sim! Prefiro ativar os símbolos nas cores para facilitar.",
+        "choiceEnableColorSymbolsMessage": "Sim! Prefiro ativar os símbolos nas cores pra facilitar.",
         "choiceKeepColorsOnly": "Não precisa, só cores",
-        "choiceKeepColorsOnlyMessage": "Não precisa, quero tentar resolver usando apenas as cores.",
-        "replyEnableColorSymbols": "Combinado! Já deixei os símbolos ativados para você. Se quiser mudar depois, é só voltar ao menu e ajustar!",
-        "replyKeepColorsOnly": "Beleza! Vamos seguir só com as cores então. Lembra que dá pra ajustar no menu caso mude de ideia!"
+        "choiceKeepColorsOnlyMessage": "Não precisa, vou resolver usando só as cores mesmo.",
+        "replyEnableColorSymbols": "Combinado! Já deixei os símbolos ligados pra você. Se mudar de ideia, é só ajustar no menu.",
+        "replyKeepColorsOnly": "Beleza! Vamos só com as cores então. Qualquer coisa dá pra ativar no menu depois."
       },
       "post-matrix-mirror-1": {
-        "matrix_batch_done": "Mandou muito bem! Você concluiu todo o lote de 10 desafios de matrizes. Chegaram matrizes maiores e com cálculos entre Linha e Coluna — topa encarar esse desafio avançado?",
+        "matrix_batch_done": "Mandou muito bem nesse lote de matrizes! Chegaram mais algumas maiores e com continhas de Linha e Coluna — topa encarar agora?",
         "choiceAcceptMatrixChallenge": "Aceitar desafio",
         "choiceAcceptMatrixChallengeMessage": "Com certeza! Pode mandar o desafio avançado de matrizes.",
         "choiceRestAfterMatrix": "Deixar para depois",
-        "choiceRestAfterMatrixMessage": "Por enquanto vou descansar um pouco e explorar o Lobby.",
-        "replyAcceptMatrixChallenge": "Ótima atitude! Liberei o Chamado #05 no seu painel com 10 desafios avançados de matrizes. Boa sorte!",
-        "replyRestAfterMatrix": "Sem problemas! Deixei o Chamado #05 salvo no seu painel para quando quiser encarar depois — te vejo no Lobby!"
+        "choiceRestAfterMatrixMessage": "Por enquanto vou dar uma pausa e explorar o Lobby.",
+        "replyAcceptMatrixChallenge": "Aí sim, meu bem! Liberei o Chamado #05 no seu painel. Boa sorte!",
+        "replyRestAfterMatrix": "Tranquilo! Deixei o Chamado #05 salvo no painel pra quando bater a vontade — te vejo no Lobby!"
       }
     }
   },

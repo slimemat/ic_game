@@ -8,7 +8,13 @@
  *   haptic – duração (ms) da vibração do aparelho (mobile), se suportado
  */
 export const dialogueEffects = {
-  phoneRing: { sfx: "telephone_ring", volume: 0.1, shake: true, haptic: 20 },
+  phoneRing: {
+    sfx: "telephone_ring",
+    volume: 0.14,
+    loop: true,
+    shake: true,
+    haptic: 20,
+  },
   suspiciousSteps: {
     sfx: "suspicious_steps",
     volume: 0.9,
