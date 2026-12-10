@@ -225,9 +225,10 @@ export default class PatternRecognitionScene extends Phaser.Scene {
 
   loadLevel({ animateIn = false } = {}) {
     const level = this.registry.get("level") ?? 1;
+    const registryLevelData = this.registry.get("levelData");
     const rawConfig =
       LEVEL_CONFIGS[Math.min(level - 1, LEVEL_CONFIGS.length - 1)];
-    this.levelData = prepareLevelConfig(rawConfig);
+    this.levelData = registryLevelData || prepareLevelConfig(rawConfig);
     this.currentStepIndex = 0;
     this.slot.clear();
     this.tray.reset(this.levelData.answerOptions.length);
@@ -1209,7 +1210,8 @@ export default class PatternRecognitionScene extends Phaser.Scene {
         sprite.setFlip(flipX, flipY);
 
         const isSplitShape = this.levelData.shape?.startsWith("split_");
-        if (!this.levelData.preserveColors && !isSplitShape) {
+        const hasOwnColors = this.levelData.shape === "pointer" || isSplitShape;
+        if (!(this.levelData.preserveColors && hasOwnColors) && !isSplitShape) {
           sprite.setTint(this.theme.ui.shape);
         }
         return sprite;

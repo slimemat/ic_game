@@ -12,6 +12,7 @@ import { storeToRefs } from "pinia";
 import Phaser from "phaser";
 import PatternRecognitionScene from "../game/scenes/PatternRecognitionScene";
 import { LEVEL_CONFIGS } from "../game/data/PatternRecognitionLevels";
+import { resolvePatternLevel } from "../game/logic/patternLevelGenerator";
 import { getThemeIdForLevel } from "../game/utils/patternTheme";
 import { useStoryStore } from "../stores/story";
 import { useSettingsStore } from "../stores/settings";
@@ -120,10 +121,12 @@ const progressPercent = computed(() =>
   Math.min(100, Math.round((stageLevel.value / totalLevels.value) * 100)),
 );
 
-const currentLevelConfig = computed(() => {
-  const idx = Math.min(currentLevel.value - 1, LEVEL_CONFIGS.length - 1);
-  return LEVEL_CONFIGS[idx];
-});
+function resolveLevelConfig(levelNumber) {
+  const idx = Math.min(Math.max(0, levelNumber - 1), LEVEL_CONFIGS.length - 1);
+  return resolvePatternLevel(LEVEL_CONFIGS[idx]);
+}
+
+const currentLevelConfig = ref(resolveLevelConfig(currentLevel.value));
 
 const currentLevelSteps = computed(
   () => currentLevelConfig.value?.steps || null,
@@ -269,6 +272,7 @@ const resolvedTimeOfDay = computed(() => {
 /** Passa para a cena Phaser os dados que ela precisa (via registry). */
 function syncRegistry() {
   game.value?.registry.set("level", currentLevel.value);
+  game.value?.registry.set("levelData", currentLevelConfig.value);
   game.value?.registry.set("stageLevel", stageLevel.value);
   game.value?.registry.set("totalLevels", totalLevels.value);
   game.value?.registry.set("stage2TimeOfDay", resolvedTimeOfDay.value);
@@ -332,6 +336,7 @@ onMounted(() => {
       currentLevel.value = props.storyMode
         ? stageStartLevel.value + currentPatternCount.value
         : currentLevel.value + 1;
+      currentLevelConfig.value = resolveLevelConfig(currentLevel.value);
       syncRegistry();
       gameScene.value?.resetLevel({ animateIn: true });
     }
@@ -397,6 +402,7 @@ onMounted(() => {
       preBoot: (gameInstance) => {
         gameInstance.registry.set("inputLocked", isGameInputLocked.value);
         gameInstance.registry.set("level", currentLevel.value);
+        gameInstance.registry.set("levelData", currentLevelConfig.value);
         gameInstance.registry.set("stageLevel", stageLevel.value);
         gameInstance.registry.set("totalLevels", totalLevels.value);
         gameInstance.registry.set("stage2TimeOfDay", resolvedTimeOfDay.value);
@@ -430,6 +436,7 @@ onBeforeUnmount(() => {
 const resetGame = () => {
   performance.resetPerformance();
   currentLevel.value = props.storyMode ? stageStartLevel.value : 1;
+  currentLevelConfig.value = resolveLevelConfig(currentLevel.value);
   resetLevelUxState();
   syncRegistry();
   gameScene.value?.resetLevel();
@@ -450,6 +457,7 @@ const nextLevel = () => {
   currentLevel.value = props.storyMode
     ? stageStartLevel.value + currentPatternCount.value
     : currentLevel.value + 1;
+  currentLevelConfig.value = resolveLevelConfig(currentLevel.value);
   resetLevelUxState();
   syncRegistry();
   gameScene.value?.resetLevel();
