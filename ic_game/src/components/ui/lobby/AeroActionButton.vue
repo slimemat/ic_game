@@ -215,15 +215,17 @@ onBeforeUnmount(() => {
 }
 
 .aero-btn--tech {
+  color: #1b1b1b;
   border-width: 1px;
   border-radius: 6px;
-  box-shadow: none;
+  box-shadow: var(--lobby-badge-secondary-shadow);
   gap: 10px;
   transition: background-color 0.25s ease;
 }
 
 .aero-btn--tech:hover:not(:disabled) {
   transform: none;
+  color: #f1f5f9;
   box-shadow: none;
 }
 

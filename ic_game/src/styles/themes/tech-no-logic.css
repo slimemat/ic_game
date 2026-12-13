@@ -48,7 +48,7 @@
   --lobby-settings-btn-hover-color: #f51161;
 
   /* Cards */
-  --lobby-card-radius: 10px;
+  --lobby-card-radius: 0px;
   --lobby-card-border: rgba(255, 255, 255, 0.24);
   --lobby-card-bg: linear-gradient(
     180deg,
@@ -150,7 +150,7 @@
   --lobby-divider-color: rgba(255, 255, 255, 0.14);
 
   /* Lobby Buttons (scoped to AeroActionButton) */
-  --lobby-btn-primary-bg: rgb(41, 41, 41);
+  --lobby-btn-primary-bg: #12f423;
   --lobby-btn-primary-bg-hover: rgb(51, 51, 51);
   --lobby-btn-primary-border: rgba(255, 255, 255, 0.16);
   --lobby-btn-primary-shadow: transparent;
