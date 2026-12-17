@@ -16,6 +16,9 @@ import { resolvePatternLevel } from "../game/logic/patternLevelGenerator";
 import { getThemeIdForLevel } from "../game/utils/patternTheme";
 import { useStoryStore } from "../stores/story";
 import { useSettingsStore } from "../stores/settings";
+import { useProgressionStore } from "../stores/progression";
+import { useGameSessionStore } from "../stores/gameSession";
+import { getChallengeXpConfig } from "../game/data/challengesCatalog";
 import { useStagePerformance } from "../composables/useStagePerformance";
 import AudioManager from "../game/managers/AudioManager";
 import PauseModal from "./ui/PauseModal.vue";
@@ -29,21 +32,37 @@ import { resolveVisualHintForLevel } from "../game/data/tutorialsConfig";
 
 const INACTIVITY_HINT_DELAY_MS = 8000;
 
+const NORMAL_CHALLENGE_LEVELS = [1, 2, 3, 5, 8, 11, 12, 13, 14, 21];
+const HARD_CHALLENGE_LEVELS = [16, 17, 18, 19, 20, 21, 22, 23, 24, 25];
+
 const props = defineProps({
   /** true quando aberto pelo Modo História (progresso vem da story store). */
   storyMode: { type: Boolean, default: false },
+  /** Dificuldade selecionada na aba Desafios ('normal' | 'hard'). */
+  difficulty: { type: String, default: "normal" },
 });
 const emit = defineEmits(["back"]);
 
 const story = useStoryStore();
 const settings = useSettingsStore();
+const progression = useProgressionStore();
+const session = useGameSessionStore();
 const { isPaused, currentPatternCount, targetPatternCount } =
   storeToRefs(story);
+
+const challengePool = computed(() =>
+  props.difficulty === "hard" ? HARD_CHALLENGE_LEVELS : NORMAL_CHALLENGE_LEVELS,
+);
+const challengeStepIndex = ref(0);
+const challengeXpEarned = ref(0);
+const storyClockLabel = computed(() =>
+  props.storyMode ? `${story.currentDay} · ${story.formattedWorkdayTime}` : "",
+);
 
 const performance = useStagePerformance({
   storyMode: () => props.storyMode,
   totalChallenges: () =>
-    props.storyMode ? targetPatternCount.value : LEVEL_CONFIGS.length,
+    props.storyMode ? targetPatternCount.value : challengePool.value.length,
 });
 
 // --- VUE STATE ---
@@ -90,7 +109,7 @@ function getStartLevel() {
     );
     return stageStartLevel.value + offset;
   }
-  return 1;
+  return challengePool.value[0] || 1;
 }
 
 const { t } = useI18n();
@@ -108,13 +127,13 @@ const {
 });
 
 const totalLevels = computed(() =>
-  props.storyMode ? targetPatternCount.value : LEVEL_CONFIGS.length,
+  props.storyMode ? targetPatternCount.value : challengePool.value.length,
 );
 
 const stageLevel = computed(() =>
   props.storyMode
     ? currentPatternCount.value + 1
-    : ((currentLevel.value - 1) % totalLevels.value) + 1,
+    : challengeStepIndex.value + 1,
 );
 
 const progressPercent = computed(() =>
@@ -264,7 +283,8 @@ function closeHint() {
 }
 
 const resolvedTimeOfDay = computed(() => {
-  if (!props.storyMode) return "night";
+  if (!props.storyMode) return "day";
+  if (story.workdayPeriod === "overtime") return "night";
   if (story.currentStage?.stageNumber !== 2) return "day";
   return story.storyDecisions?.stage2TimeOfDay || "night";
 });
@@ -324,8 +344,24 @@ onMounted(() => {
       // Registra o acerto e XP na store
       reachedGoal = story.registerCorrectPattern();
     } else {
-      const maxLevels = game.value?.registry.get("totalLevels") ?? 10;
-      reachedGoal = isGroupComplete || currentLevel.value >= maxLevels;
+      const xpCfg = getChallengeXpConfig(
+        "pattern-recognition",
+        props.difficulty,
+      );
+      if (!session.challengeUnlockedByCheat && xpCfg.perLevel > 0) {
+        progression.addXp(xpCfg.perLevel, "challenge_grind");
+        challengeXpEarned.value += xpCfg.perLevel;
+      }
+      reachedGoal =
+        isGroupComplete ||
+        challengeStepIndex.value >= challengePool.value.length - 1;
+      if (reachedGoal && !session.challengeUnlockedByCheat) {
+        const bonus = xpCfg.completionBonus || 0;
+        if (bonus > 0) {
+          progression.addXp(bonus, "challenge_batch_bonus");
+          challengeXpEarned.value += bonus;
+        }
+      }
     }
 
     if (reachedGoal || isGroupComplete) {
@@ -333,9 +369,12 @@ onMounted(() => {
       hasWon.value = true;
     } else {
       // Tarefa intermediária: atualiza o nível da etapa e transiciona
-      currentLevel.value = props.storyMode
-        ? stageStartLevel.value + currentPatternCount.value
-        : currentLevel.value + 1;
+      if (props.storyMode) {
+        currentLevel.value = stageStartLevel.value + currentPatternCount.value;
+      } else {
+        challengeStepIndex.value += 1;
+        currentLevel.value = challengePool.value[challengeStepIndex.value] || 1;
+      }
       currentLevelConfig.value = resolveLevelConfig(currentLevel.value);
       syncRegistry();
       gameScene.value?.resetLevel({ animateIn: true });
@@ -435,7 +474,11 @@ onBeforeUnmount(() => {
 /** Reinicia o jogo inteiro: volta ao nível 1 da etapa atual (e zera o progresso salvo na história). */
 const resetGame = () => {
   performance.resetPerformance();
-  currentLevel.value = props.storyMode ? stageStartLevel.value : 1;
+  challengeStepIndex.value = 0;
+  challengeXpEarned.value = 0;
+  currentLevel.value = props.storyMode
+    ? stageStartLevel.value
+    : challengePool.value[0] || 1;
   currentLevelConfig.value = resolveLevelConfig(currentLevel.value);
   resetLevelUxState();
   syncRegistry();
@@ -454,9 +497,13 @@ const nextLevel = () => {
   }
 
   performance.resetPerformance();
-  currentLevel.value = props.storyMode
-    ? stageStartLevel.value + currentPatternCount.value
-    : currentLevel.value + 1;
+  if (props.storyMode) {
+    currentLevel.value = stageStartLevel.value + currentPatternCount.value;
+  } else {
+    challengeStepIndex.value = 0;
+    challengeXpEarned.value = 0;
+    currentLevel.value = challengePool.value[0] || 1;
+  }
   currentLevelConfig.value = resolveLevelConfig(currentLevel.value);
   resetLevelUxState();
   syncRegistry();
@@ -499,6 +546,8 @@ const triggerWarning = (msg, type = "info") => {
       :shouldPulseHint="shouldPulseHint"
       :hintAriaLabel="$t('pattern.hint_button_aria')"
       :hintButtonLabel="$t('pattern.hint_button_label')"
+      :clockText="storyClockLabel"
+      :clockPeriod="story.workdayPeriod"
       @toggle-hint="toggleHint"
       @pause="pauseGame"
     />
@@ -574,6 +623,15 @@ const triggerWarning = (msg, type = "info") => {
                 count: performance.mistakes.value,
               })
             }}
+          </p>
+          <p v-if="!storyMode && challengeXpEarned > 0">
+            <strong>
+              {{
+                $t("global.modals.stats_xp_earned", {
+                  xp: challengeXpEarned,
+                })
+              }}
+            </strong>
           </p>
           <p v-if="storyMode && performance.perfectBonusXp.value > 0">
             <strong>

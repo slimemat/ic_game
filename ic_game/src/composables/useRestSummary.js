@@ -39,7 +39,10 @@ export function useRestSummary() {
     return {
       hasProgress,
       currentDay: story.currentDay || 1,
+      workdayTime: story.formattedWorkdayTime,
+      workdayPeriod: story.workdayPeriod,
       chapterNumber: 1,
+      allInitialCompleted: story.allInitialStagesCompleted,
       rank: {
         title: t(rank.titleKey),
         badgeLabel: rank.badgeLabel,

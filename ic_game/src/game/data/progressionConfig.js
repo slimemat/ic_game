@@ -110,6 +110,12 @@ export const STORY_STAGES = Object.freeze([
     introCutsceneId: "pre-pattern-recognition",
     postStageCutsceneId: "post-pattern-recognition-1",
     nextStageId: "stage-2-corrupted-archives",
+    workday: {
+      startMinutes: 510,
+      durationMinutes: 180,
+      endsDay: false,
+    },
+    learnedKey: "story.workday.learned.stage1",
   },
   {
     id: "stage-2-corrupted-archives",
@@ -138,6 +144,13 @@ export const STORY_STAGES = Object.freeze([
     introCutsceneId: null,
     postStageCutsceneId: "post-pattern-recognition-2",
     nextStageId: "stage-3-advanced-system",
+    workday: {
+      startMinutes: 510,
+      nightStartMinutes: 1110,
+      durationMinutes: 150,
+      endsDay: false,
+    },
+    learnedKey: "story.workday.learned.stage2",
   },
   {
     id: "stage-3-advanced-system",
@@ -160,6 +173,12 @@ export const STORY_STAGES = Object.freeze([
     introCutsceneId: "pre-pattern-recognition-3",
     postStageCutsceneId: "post-pattern-recognition-3",
     nextStageId: "stage-4-matrix-manipulation",
+    workday: {
+      startMinutes: 810,
+      durationMinutes: 150,
+      endsDay: false,
+    },
+    learnedKey: "story.workday.learned.stage3",
   },
   {
     id: "stage-4-matrix-manipulation",
@@ -182,6 +201,12 @@ export const STORY_STAGES = Object.freeze([
     introCutsceneId: null,
     postStageCutsceneId: "post-matrix-mirror-1",
     nextStageId: "stage-5-matrix-hard",
+    workday: {
+      startMinutes: 960,
+      durationMinutes: 120,
+      endsDay: "always",
+    },
+    learnedKey: "story.workday.learned.stage4",
   },
   {
     id: "stage-5-matrix-hard",
@@ -204,6 +229,12 @@ export const STORY_STAGES = Object.freeze([
     introCutsceneId: null,
     postStageCutsceneId: null,
     nextStageId: null, // Fim das etapas disponíveis nesta versão
+    workday: {
+      startMinutes: 540,
+      durationMinutes: 180,
+      endsDay: "always",
+    },
+    learnedKey: "story.workday.learned.stage5",
   },
 ]);
 

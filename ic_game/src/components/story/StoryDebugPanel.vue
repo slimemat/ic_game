@@ -216,6 +216,38 @@ function handleJump(presetId) {
         <button
           type="button"
           class="btn-debug btn-debug-jump"
+          @click="handleJump('game-stage-4')"
+        >
+          {{ $t("hub.debug.presets.game_stage_4") }}
+        </button>
+
+        <button
+          type="button"
+          class="btn-debug btn-debug-jump"
+          @click="handleJump('game-stage-5')"
+        >
+          {{ $t("hub.debug.presets.game_stage_5") }}
+        </button>
+
+        <button
+          type="button"
+          class="btn-debug btn-debug-jump"
+          @click="handleJump('screen-day-transition')"
+        >
+          {{ $t("hub.debug.presets.screen_day_transition") }}
+        </button>
+
+        <button
+          type="button"
+          class="btn-debug btn-debug-jump"
+          @click="handleJump('screen-campaign-complete')"
+        >
+          {{ $t("hub.debug.presets.screen_campaign_complete") }}
+        </button>
+
+        <button
+          type="button"
+          class="btn-debug btn-debug-jump"
           @click="handleJump('screen-promotion')"
         >
           {{ $t("hub.debug.presets.screen_promotion") }}

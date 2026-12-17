@@ -2,6 +2,14 @@ import { defineStore } from "pinia";
 import { computed, ref } from "vue";
 import { STORY_STAGES } from "../game/data/progressionConfig";
 import { calculateStarRating } from "../game/logic/performanceRating";
+import {
+  WORKDAY_PERIODS,
+  advanceWorkdayClock,
+  buildDaySummary,
+  createInitialWorkdayClock,
+  formatWorkdayTime,
+  normalizeWorkdayClock,
+} from "../game/logic/workdayClock";
 import { useProgressionStore } from "./progression";
 
 /**
@@ -21,12 +29,16 @@ export const STORY_CHECKPOINTS = Object.freeze({
   POST_STAGE_CUTSCENE: "post-stage-cutscene",
   /** Promotion celebration screen/modal */
   PROMOTION: "promotion",
+  /** Unified end-of-day Visual Novel summary & fade-out transition */
+  DAY_TRANSITION: "day-transition",
+  /** Partial campaign completion notice & grind unlocked modal */
+  CAMPAIGN_COMPLETE: "campaign-complete",
   /** Redirects to the Hub/Lobby (HubShell.vue) */
   LOBBY: "lobby",
 });
 
 const STORAGE_KEY = "ic_game:story-progress";
-const SAVE_VERSION = 2;
+const SAVE_VERSION = 3;
 const VALID_CHECKPOINTS = Object.values(STORY_CHECKPOINTS);
 
 /**
@@ -34,10 +46,11 @@ const VALID_CHECKPOINTS = Object.values(STORY_CHECKPOINTS);
  *
  * Responsibilities:
  *   - Orchestrate story narrative checkpoints and active stages
+ *   - Track unified workday clock, daily activity log, and Visual Novel summaries
  *   - Manage active task and granular in-game challenge count
  *   - Global pause state (Vue ⇄ Phaser bridge)
  *   - Coordinate with useProgressionStore for XP gains and promotions
- *   - LocalStorage persistence with backward-compatible migrations
+ *   - LocalStorage persistence with backward-compatible migrations (v1/v2 → v3)
  */
 export const useStoryStore = defineStore("story", () => {
   const progression = useProgressionStore();
@@ -68,8 +81,20 @@ export const useStoryStore = defineStore("story", () => {
   /** Player choices made in story cutscenes (e.g. { stage2TimeOfDay: 'day' | 'night', workedLateDay1: boolean }). */
   const storyDecisions = ref({});
 
-  /** Current narrative day in the story (starts at Day 1). */
-  const currentDay = ref(1);
+  /** Unified workday clock state ({ day, minutesOfDay, period }). */
+  const workdayClock = ref(createInitialWorkdayClock(1));
+
+  /** Log of completed activities and narrative choices for the current day. */
+  const dailyLog = ref([]);
+
+  /** Archived Visual Novel summaries of completed days. */
+  const daySummaries = ref([]);
+
+  /** Pending end-of-day transition payload for WorkdayTransitionOverlay. */
+  const pendingDayTransition = ref(null);
+
+  /** Whether the player has seen the partial campaign completion modal. */
+  const hasSeenCampaignComplete = ref(false);
 
   /** Whether the player has been introduced to the Lobby (HubShell.vue). */
   const lobbyUnlocked = ref(false);
@@ -87,6 +112,18 @@ export const useStoryStore = defineStore("story", () => {
 
   // ── Getters ─────────────────────────────────────────────────────────────
 
+  /** Backward-compatible reactive day getter/setter synced with workdayClock.day. */
+  const currentDay = computed({
+    get: () => workdayClock.value.day,
+    set: (day) => setCurrentDay(day),
+  });
+
+  const formattedWorkdayTime = computed(() =>
+    formatWorkdayTime(workdayClock.value.minutesOfDay),
+  );
+
+  const workdayPeriod = computed(() => workdayClock.value.period);
+
   /** Resolved active stage configuration. */
   const currentStage = computed(() => {
     return (
@@ -94,7 +131,7 @@ export const useStoryStore = defineStore("story", () => {
     );
   });
 
-  /** Data-driven challenge target for the active stage (replaces hardcoded 10). */
+  /** Data-driven challenge target for the active stage. */
   const targetPatternCount = computed(() => {
     return currentStage.value.targetChallengesCount || 3;
   });
@@ -115,6 +152,11 @@ export const useStoryStore = defineStore("story", () => {
     return currentStage.value.perfectBonusXp || 0;
   });
 
+  /** True when all 5 initial campaign stages have been completed. */
+  const allInitialStagesCompleted = computed(() =>
+    STORY_STAGES.every((s) => progression.completedStageIds.includes(s.id)),
+  );
+
   // ── Persistence ────────────────────────────────────────────────────────
 
   /** Persists story progress to localStorage. */
@@ -132,7 +174,12 @@ export const useStoryStore = defineStore("story", () => {
           currentStageMistakes: currentStageMistakes.value,
           lastStageStars: lastStageStars.value,
           storyDecisions: storyDecisions.value,
-          currentDay: currentDay.value,
+          currentDay: workdayClock.value.day,
+          workdayClock: workdayClock.value,
+          dailyLog: dailyLog.value,
+          daySummaries: daySummaries.value,
+          pendingDayTransition: pendingDayTransition.value,
+          hasSeenCampaignComplete: hasSeenCampaignComplete.value,
           lobbyUnlocked: lobbyUnlocked.value,
           hasSeenLobbyTutorial: hasSeenLobbyTutorial.value,
           completedTasks: completedTasks.value,
@@ -144,7 +191,7 @@ export const useStoryStore = defineStore("story", () => {
   }
 
   /**
-   * Loads saved progress with backward compatibility.
+   * Loads saved progress with backward compatibility (v1/v2 → v3).
    * @returns {boolean}
    */
   function load() {
@@ -155,14 +202,13 @@ export const useStoryStore = defineStore("story", () => {
       const data = JSON.parse(raw);
       if (!data) return false;
 
-      // Migrate version 1 or validate version 2
       if (data.version === 1) {
         currentStageId.value = STORY_STAGES[0].id;
         activeCutsceneId.value = "intro";
         checkpoint.value = VALID_CHECKPOINTS.includes(data.checkpoint)
           ? data.checkpoint
           : STORY_CHECKPOINTS.INTRO_CUTSCENE;
-      } else if (data.version === SAVE_VERSION) {
+      } else if (data.version === 2 || data.version === SAVE_VERSION) {
         checkpoint.value = VALID_CHECKPOINTS.includes(data.checkpoint)
           ? data.checkpoint
           : STORY_CHECKPOINTS.INTRO_CUTSCENE;
@@ -192,7 +238,36 @@ export const useStoryStore = defineStore("story", () => {
         data.storyDecisions && typeof data.storyDecisions === "object"
           ? data.storyDecisions
           : {};
-      currentDay.value = Math.max(1, Math.trunc(Number(data.currentDay) || 1));
+
+      const legacyDay = Math.max(1, Math.trunc(Number(data.currentDay) || 1));
+      if (data.version === SAVE_VERSION && data.workdayClock) {
+        workdayClock.value = normalizeWorkdayClock(
+          data.workdayClock,
+          legacyDay,
+        );
+      } else {
+        const isStage2Overtime =
+          currentStageId.value === "stage-2-corrupted-archives" &&
+          storyDecisions.value?.stage2TimeOfDay === "night";
+        workdayClock.value = isStage2Overtime
+          ? createInitialWorkdayClock(1, 1110, WORKDAY_PERIODS.OVERTIME)
+          : createInitialWorkdayClock(legacyDay);
+      }
+
+      dailyLog.value = Array.isArray(data.dailyLog) ? data.dailyLog : [];
+      daySummaries.value = Array.isArray(data.daySummaries)
+        ? data.daySummaries
+        : [];
+      pendingDayTransition.value =
+        data.pendingDayTransition &&
+        typeof data.pendingDayTransition === "object"
+          ? data.pendingDayTransition
+          : null;
+      hasSeenCampaignComplete.value =
+        typeof data.hasSeenCampaignComplete === "boolean"
+          ? data.hasSeenCampaignComplete
+          : allInitialStagesCompleted.value;
+
       lobbyUnlocked.value = Boolean(data.lobbyUnlocked);
       hasSeenLobbyTutorial.value = Boolean(data.hasSeenLobbyTutorial);
       completedTasks.value = Array.isArray(data.completedTasks)
@@ -221,8 +296,27 @@ export const useStoryStore = defineStore("story", () => {
   }
 
   /**
+   * Logs a narrative choice into the current day's Visual Novel log.
+   * @param {string} choiceKey
+   */
+  function recordDayChoice(choiceKey) {
+    if (!choiceKey) return;
+    const exists = dailyLog.value.some(
+      (entry) => entry.kind === "choice" && entry.choiceKey === choiceKey,
+    );
+    if (exists) return;
+    dailyLog.value.push({
+      id: `choice-${Date.now()}-${Math.random()}`,
+      kind: "choice",
+      choiceKey,
+      timestampMinutes: workdayClock.value.minutesOfDay,
+      period: workdayClock.value.period,
+    });
+  }
+
+  /**
    * Starts a task from the Dashboard.
-   * Resets pattern count and loads task briefing cutscene if available.
+   * Resets pattern count, syncs workday start clock, and loads briefing cutscene if available.
    * @param {string} taskId
    * @param {{ withBriefing?: boolean }} [options]
    */
@@ -231,8 +325,28 @@ export const useStoryStore = defineStore("story", () => {
     currentPatternCount.value = 0;
     currentStageMistakes.value = 0;
 
-    if (withBriefing && currentStage.value.introCutsceneId) {
-      activeCutsceneId.value = currentStage.value.introCutsceneId;
+    const stage = currentStage.value;
+    const isNightStage2 =
+      stage.stageNumber === 2 &&
+      storyDecisions.value?.stage2TimeOfDay === "night";
+    const stageStartMinutes = isNightStage2
+      ? stage.workday?.nightStartMinutes || 1110
+      : stage.workday?.startMinutes;
+
+    if (Number.isFinite(stageStartMinutes)) {
+      const needsAdvance =
+        isNightStage2 || workdayClock.value.minutesOfDay < stageStartMinutes;
+      if (needsAdvance) {
+        workdayClock.value = createInitialWorkdayClock(
+          isNightStage2 ? 1 : workdayClock.value.day,
+          stageStartMinutes,
+          isNightStage2 ? WORKDAY_PERIODS.OVERTIME : undefined,
+        );
+      }
+    }
+
+    if (withBriefing && stage.introCutsceneId) {
+      activeCutsceneId.value = stage.introCutsceneId;
       checkpoint.value = STORY_CHECKPOINTS.TASK_INTRO_CUTSCENE;
     } else {
       checkpoint.value = STORY_CHECKPOINTS.MINIGAME;
@@ -259,7 +373,6 @@ export const useStoryStore = defineStore("story", () => {
       targetPatternCount.value,
     );
 
-    // Award XP per challenge
     progression.addXp(
       currentStage.value.xpRewardPerChallenge || 0,
       "challenge_solved",
@@ -270,32 +383,117 @@ export const useStoryStore = defineStore("story", () => {
   }
 
   /**
-   * Concludes the active stage and routes either to the Lobby (if configured)
-   * or back to the Story Dashboard.
+   * Snapshots the current day's log into `daySummaries` and transitions `workdayClock` to `nextDay`.
+   * Used by both WorkdayTransitionOverlay and chat-based day transitions.
+   */
+  function commitDayRollover(nextDay, perception = null) {
+    const summaryDay = workdayClock.value.day;
+    if (dailyLog.value.length > 0) {
+      const summary = buildDaySummary({
+        day: summaryDay,
+        dailyLog: dailyLog.value,
+        perception,
+      });
+      daySummaries.value = [
+        ...daySummaries.value.filter((s) => s.day !== summaryDay),
+        summary,
+      ];
+      dailyLog.value = [];
+    }
+    workdayClock.value = createInitialWorkdayClock(
+      Math.max(1, Math.trunc(Number(nextDay) || summaryDay + 1)),
+    );
+    save();
+  }
+
+  /**
+   * Builds a preview payload for a chat-initiated day transition (without clearing until confirmed).
+   */
+  function buildCurrentDayTransitionPayload(toDay) {
+    const fromDay = workdayClock.value.day;
+    const endMinutes = Math.max(
+      workdayClock.value.minutesOfDay,
+      storyDecisions.value?.stage2TimeOfDay === "night" ? 1290 : 1050,
+    );
+    return {
+      fromDay,
+      toDay: Math.max(fromDay + 1, Math.trunc(Number(toDay) || fromDay + 1)),
+      fromMinutes: Math.max(510, endMinutes - 90),
+      toMinutes: Math.min(1380, endMinutes),
+      period: workdayClock.value.period,
+      summary: buildDaySummary({ day: fromDay, dailyLog: dailyLog.value }),
+      nextCheckpoint: null,
+    };
+  }
+
+  /**
+   * Concludes the active stage and routes to Day Transition, Campaign Complete, Lobby, or Dashboard.
    */
   function concludeStageAndRoute() {
+    const completedStage = currentStage.value;
     const deferredHardMatrix =
-      currentStage.value.id === "stage-4-matrix-manipulation" &&
+      completedStage.id === "stage-4-matrix-manipulation" &&
       storyDecisions.value?.acceptedMatrixHard === false;
     const shouldOpenLobby =
-      Boolean(currentStage.value.opensLobbyOnComplete) || deferredHardMatrix;
-    if (currentStage.value.opensLobbyOnComplete) {
-      currentDay.value = Math.max(currentDay.value, 2);
+      Boolean(completedStage.opensLobbyOnComplete) || deferredHardMatrix;
+    const isFinalCampaignStage = !completedStage.nextStageId;
+
+    if (completedStage.opensLobbyOnComplete) {
+      if (workdayClock.value.day < 2) {
+        workdayClock.value = createInitialWorkdayClock(2);
+      }
       lobbyUnlocked.value = true;
     }
+
+    if (isFinalCampaignStage || deferredHardMatrix) {
+      lobbyUnlocked.value = true;
+    }
+
+    const targetCheckpoint = isFinalCampaignStage
+      ? STORY_CHECKPOINTS.CAMPAIGN_COMPLETE
+      : shouldOpenLobby
+        ? STORY_CHECKPOINTS.LOBBY
+        : STORY_CHECKPOINTS.DASHBOARD;
+
+    const endsDayRule = completedStage.workday?.endsDay;
+    const shouldShowDayTransition =
+      dailyLog.value.length > 0 &&
+      (endsDayRule === "always" ||
+        (endsDayRule === "if_overtime" &&
+          workdayClock.value.period === WORKDAY_PERIODS.OVERTIME));
+
     advanceToNextStage();
-    checkpoint.value = shouldOpenLobby
-      ? STORY_CHECKPOINTS.LOBBY
-      : STORY_CHECKPOINTS.DASHBOARD;
+
+    if (shouldShowDayTransition) {
+      const fromDay = workdayClock.value.day;
+      const toMinutes = Math.min(
+        1380,
+        Math.max(1050, workdayClock.value.minutesOfDay),
+      );
+      pendingDayTransition.value = {
+        fromDay,
+        toDay: fromDay + 1,
+        fromMinutes: Math.max(510, toMinutes - 90),
+        toMinutes,
+        period: workdayClock.value.period,
+        summary: buildDaySummary({ day: fromDay, dailyLog: dailyLog.value }),
+        nextCheckpoint: targetCheckpoint,
+      };
+      checkpoint.value = STORY_CHECKPOINTS.DAY_TRANSITION;
+      return;
+    }
+
+    checkpoint.value = targetCheckpoint;
   }
 
   /**
    * Concludes the current stage run:
-   * - Awards completion bonus XP
-   * - Marks stage completed
-   * - Transitions to post-stage cutscene, promotion modal, or next stage
+   * - Awards completion & perfect bonus XP
+   * - Advances unified workday clock and logs Visual Novel activity
+   * - Transitions to post-stage cutscene, promotion modal, day transition, or next stage
    */
   function completeTask() {
+    const stage = currentStage.value;
     if (
       activeTaskId.value &&
       !completedTasks.value.includes(activeTaskId.value)
@@ -303,18 +501,17 @@ export const useStoryStore = defineStore("story", () => {
       completedTasks.value.push(activeTaskId.value);
     }
 
-    // Award stage completion bonus XP
-    let promoResult = progression.addXp(
-      currentStage.value.completionBonusXp || 0,
-      "stage_completion_bonus",
-    );
+    const challengeXpTotal =
+      (stage.targetChallengesCount || 0) * (stage.xpRewardPerChallenge || 0);
+    const completionXp = stage.completionBonusXp || 0;
+    const perfectXp = currentStageRating.value.isPerfect
+      ? currentStagePerfectBonusXp.value
+      : 0;
 
-    // Award extra perfect-run bonus XP if completed with 3 stars (0 mistakes)
-    if (currentStageRating.value.isPerfect) {
-      const perfectPromo = progression.addXp(
-        currentStagePerfectBonusXp.value,
-        "perfect_stage_bonus",
-      );
+    let promoResult = progression.addXp(completionXp, "stage_completion_bonus");
+
+    if (perfectXp > 0) {
+      const perfectPromo = progression.addXp(perfectXp, "perfect_stage_bonus");
       if (perfectPromo.promoted) {
         promoResult = perfectPromo;
       }
@@ -322,15 +519,40 @@ export const useStoryStore = defineStore("story", () => {
 
     lastStageStars.value = currentStageRating.value.stars;
 
+    // Advance unified workday clock and record Visual Novel daily entry
+    const wasOvertime =
+      workdayClock.value.period === WORKDAY_PERIODS.OVERTIME ||
+      (stage.stageNumber === 2 &&
+        storyDecisions.value?.stage2TimeOfDay === "night");
+    workdayClock.value = advanceWorkdayClock(
+      workdayClock.value,
+      stage.workday?.durationMinutes || 120,
+      { forceOvertime: wasOvertime },
+    );
+
+    dailyLog.value.push({
+      id: `stage-${stage.id}-${Date.now()}`,
+      kind: "stage",
+      stageId: stage.id,
+      stageNumber: stage.stageNumber,
+      gameId: stage.gameId,
+      titleKey: stage.titleKey,
+      stars: lastStageStars.value,
+      xpEarned: challengeXpTotal + completionXp + perfectXp,
+      period: workdayClock.value.period,
+      timestampMinutes: workdayClock.value.minutesOfDay,
+      learnedKey: stage.learnedKey || null,
+      choiceKeys: [],
+    });
+
     progression.markStageCompleted(currentStageId.value);
 
     activeTaskId.value = null;
     currentPatternCount.value = 0;
     currentStageMistakes.value = 0;
 
-    // Check for post-stage cutscene
-    if (currentStage.value.postStageCutsceneId) {
-      activeCutsceneId.value = currentStage.value.postStageCutsceneId;
+    if (stage.postStageCutsceneId) {
+      activeCutsceneId.value = stage.postStageCutsceneId;
       checkpoint.value = STORY_CHECKPOINTS.POST_STAGE_CUTSCENE;
     } else if (promoResult.promoted || progression.pendingPromotion) {
       checkpoint.value = STORY_CHECKPOINTS.PROMOTION;
@@ -359,6 +581,34 @@ export const useStoryStore = defineStore("story", () => {
   function finishPromotion() {
     progression.consumePendingPromotion();
     concludeStageAndRoute();
+    save();
+  }
+
+  /**
+   * Completes the unified WorkdayTransitionOverlay and advances into the next day.
+   * @param {string | null} [perception=null]
+   */
+  function finishDayTransition(perception = null) {
+    const transition = pendingDayTransition.value;
+    if (!transition) {
+      checkpoint.value = STORY_CHECKPOINTS.LOBBY;
+      save();
+      return;
+    }
+    commitDayRollover(transition.toDay, perception);
+    const nextCp = transition.nextCheckpoint || STORY_CHECKPOINTS.DASHBOARD;
+    pendingDayTransition.value = null;
+    checkpoint.value = nextCp;
+    save();
+  }
+
+  /**
+   * Marks the partial campaign completion notice as seen and returns to Lobby.
+   */
+  function finishCampaignComplete() {
+    hasSeenCampaignComplete.value = true;
+    lobbyUnlocked.value = true;
+    checkpoint.value = STORY_CHECKPOINTS.LOBBY;
     save();
   }
 
@@ -394,11 +644,44 @@ export const useStoryStore = defineStore("story", () => {
 
   function recordDecision(key, value) {
     storyDecisions.value[key] = value;
+
+    if (key === "stage2TimeOfDay") {
+      if (value === "night") {
+        workdayClock.value = createInitialWorkdayClock(
+          1,
+          1110,
+          WORKDAY_PERIODS.OVERTIME,
+        );
+        recordDayChoice("story.workday.choices.worked_late");
+      } else {
+        recordDayChoice("story.workday.choices.rested_early");
+      }
+    } else if (key === "acceptedMatrixHard") {
+      recordDayChoice(
+        value
+          ? "story.workday.choices.accepted_matrix_hard"
+          : "story.workday.choices.deferred_matrix_hard",
+      );
+    }
+
     save();
   }
 
   function setCurrentDay(day) {
-    currentDay.value = Math.max(1, Math.trunc(Number(day) || 1));
+    const safeDay = Math.max(1, Math.trunc(Number(day) || 1));
+    if (safeDay > workdayClock.value.day && dailyLog.value.length > 0) {
+      commitDayRollover(safeDay);
+      return;
+    }
+    workdayClock.value = createInitialWorkdayClock(safeDay);
+    save();
+  }
+
+  function setWorkdayClock(nextClock) {
+    workdayClock.value = normalizeWorkdayClock(
+      nextClock,
+      workdayClock.value.day,
+    );
     save();
   }
 
@@ -426,7 +709,11 @@ export const useStoryStore = defineStore("story", () => {
     currentStageMistakes.value = 0;
     lastStageStars.value = 3;
     storyDecisions.value = {};
-    currentDay.value = 1;
+    workdayClock.value = createInitialWorkdayClock(1);
+    dailyLog.value = [];
+    daySummaries.value = [];
+    pendingDayTransition.value = null;
+    hasSeenCampaignComplete.value = false;
     lobbyUnlocked.value = false;
     hasSeenLobbyTutorial.value = false;
     completedTasks.value = [];
@@ -455,6 +742,11 @@ export const useStoryStore = defineStore("story", () => {
     lastStageStars,
     storyDecisions,
     currentDay,
+    workdayClock,
+    dailyLog,
+    daySummaries,
+    pendingDayTransition,
+    hasSeenCampaignComplete,
     lobbyUnlocked,
     hasSeenLobbyTutorial,
     completedTasks,
@@ -465,6 +757,9 @@ export const useStoryStore = defineStore("story", () => {
     isGoalReached,
     currentStageRating,
     currentStagePerfectBonusXp,
+    formattedWorkdayTime,
+    workdayPeriod,
+    allInitialStagesCompleted,
     // actions
     advanceCheckpoint,
     startTask,
@@ -473,8 +768,14 @@ export const useStoryStore = defineStore("story", () => {
     completeTask,
     finishPostStageCutscene,
     finishPromotion,
+    finishDayTransition,
+    finishCampaignComplete,
+    commitDayRollover,
+    buildCurrentDayTransitionPayload,
     recordDecision,
+    recordDayChoice,
     setCurrentDay,
+    setWorkdayClock,
     markLobbyTutorialSeen,
     setPatternProgress,
     setPaused,

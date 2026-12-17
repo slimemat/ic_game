@@ -22,6 +22,9 @@ import {
 import { isLevelUnlocked } from "../game/logic/pythonBlocksRules";
 import { PythonBlocksScene } from "../game/scenes/PythonBlocksScene";
 import { usePythonBlocksTimer } from "../composables/usePythonBlocksTimer";
+import { useProgressionStore } from "../stores/progression";
+import { useGameSessionStore } from "../stores/gameSession";
+import { getChallengeXpConfig } from "../game/data/challengesCatalog";
 import {
   pythonBlocksConfig,
   pythonBlocksProgress,
@@ -43,8 +46,10 @@ import PauseModal from "./ui/PauseModal.vue";
 import WarningCard from "./ui/WarningCard.vue";
 import AppIcon from "./ui/AppIcon.vue";
 
-defineProps({
+const props = defineProps({
   storyMode: { type: Boolean, default: false },
+  difficulty: { type: String, default: "normal" },
+  unlockAllOverride: { type: Boolean, default: false },
 });
 
 const emit = defineEmits(["back", "quit"]);
@@ -52,6 +57,8 @@ const emit = defineEmits(["back", "quit"]);
 const { t, tm } = useI18n();
 const toque = isTouchDevice();
 const cron = usePythonBlocksTimer();
+const progression = useProgressionStore();
+const session = useGameSessionStore();
 
 const gameRoot = ref(null);
 const game = shallowRef(null);
@@ -136,7 +143,7 @@ const desbloqueada = (index) =>
     levels: ALL_LEVELS,
     days: DAYS,
     totalNormal: TOTAL_NORMAL,
-    freeMode: pythonBlocksConfig.modoLivre,
+    freeMode: pythonBlocksConfig.modoLivre || props.unlockAllOverride,
   });
 
 const trancadas = computed(() =>
@@ -379,8 +386,20 @@ const confirmar = async () => {
 };
 
 const concluirFase = async () => {
+  const isFirstCompletion = !estado.concluidos.includes(estado.id);
   pythonBlocksProgress.marcar(estado.id);
   estado.concluidos = pythonBlocksProgress.listar();
+
+  if (isFirstCompletion && !session.challengeUnlockedByCheat) {
+    const xpCfg = getChallengeXpConfig(
+      "python-blocks",
+      estado.hard ? "hard" : "normal",
+    );
+    if (xpCfg.perLevel > 0) {
+      progression.addXp(xpCfg.perLevel, "python_blocks_service");
+    }
+  }
+
   if (!estado.hard) return;
 
   const tempoMs = Math.round(cron.parar());
@@ -541,7 +560,10 @@ const aoTecla = (e) => {
 };
 
 onMounted(() => {
-  const startIndex = findNextPendingIndex(estado.concluidos);
+  const startIndex =
+    props.difficulty === "hard" && desbloqueada(TOTAL_NORMAL)
+      ? TOTAL_NORMAL
+      : findNextPendingIndex(estado.concluidos);
   const scene = new PythonBlocksScene({
     initialLevel: startIndex,
     translate: t,

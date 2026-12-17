@@ -8,9 +8,8 @@ import { ref } from "vue";
  *   - Who is playing  (playerName)
  *   - Where they are  (currentLevel)
  *   - What mode is active (activeMode)
- *
- * The store follows the Composition-API style of defineStore so it
- * stays consistent with the rest of the Vue 3 codebase.
+ *   - Active challenge difficulty & cheat-unlock flag
+ *   - Cross-screen Hub tab routing (requestedHubTab)
  */
 export const useGameSessionStore = defineStore("gameSession", () => {
   // ── State ───────────────────────────────────────────────────────────────
@@ -33,6 +32,15 @@ export const useGameSessionStore = defineStore("gameSession", () => {
    */
   const activeMode = ref("menu");
 
+  /** Selected difficulty for free-play Challenges ('normal' | 'hard'). */
+  const selectedDifficulty = ref("normal");
+
+  /** Whether the currently launched challenge was accessed solely via cheat override. */
+  const challengeUnlockedByCheat = ref(false);
+
+  /** Optional tab id to focus automatically when returning to HubShell. */
+  const requestedHubTab = ref(null);
+
   // ── Actions ─────────────────────────────────────────────────────────────
 
   /** Set the player's display name. */
@@ -46,6 +54,28 @@ export const useGameSessionStore = defineStore("gameSession", () => {
    */
   function setActiveMode(mode) {
     activeMode.value = mode;
+  }
+
+  /** Set selected difficulty for Challenges tab launches. */
+  function setDifficulty(difficulty) {
+    selectedDifficulty.value = difficulty === "hard" ? "hard" : "normal";
+  }
+
+  /** Track whether the active challenge launch relies on cheat override. */
+  function setChallengeUnlockedByCheat(unlockedByCheat) {
+    challengeUnlockedByCheat.value = Boolean(unlockedByCheat);
+  }
+
+  /** Queue a Hub tab switch (e.g. 'challenges') upon returning to HubShell. */
+  function requestHubTab(tabId) {
+    requestedHubTab.value = tabId || null;
+  }
+
+  /** Consume and clear any pending Hub tab redirect. */
+  function consumeRequestedHubTab() {
+    const tab = requestedHubTab.value;
+    requestedHubTab.value = null;
+    return tab;
   }
 
   /** Advance to a specific level number (must be positive). */
@@ -65,6 +95,9 @@ export const useGameSessionStore = defineStore("gameSession", () => {
     playerName.value = "";
     currentLevel.value = 1;
     activeMode.value = "menu";
+    selectedDifficulty.value = "normal";
+    challengeUnlockedByCheat.value = false;
+    requestedHubTab.value = null;
   }
 
   return {
@@ -72,9 +105,16 @@ export const useGameSessionStore = defineStore("gameSession", () => {
     playerName,
     currentLevel,
     activeMode,
+    selectedDifficulty,
+    challengeUnlockedByCheat,
+    requestedHubTab,
     // actions
     setPlayerName,
     setActiveMode,
+    setDifficulty,
+    setChallengeUnlockedByCheat,
+    requestHubTab,
+    consumeRequestedHubTab,
     setCurrentLevel,
     advanceLevel,
     resetSession,

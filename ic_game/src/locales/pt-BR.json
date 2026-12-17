@@ -36,7 +36,8 @@
       "rating_good": "Aprovado",
       "rating_completed": "Ok",
       "stats_mistakes": "Erros cometidos: {count}",
-      "stats_perfect_bonus": "Bônus Sem Erros: +{xp} XP"
+      "stats_perfect_bonus": "Bônus Sem Erros: +{xp} XP",
+      "stats_xp_earned": "XP conquistado: +{xp} XP"
     },
     "categories": {
       "platform": "Plataforma",
@@ -117,14 +118,58 @@
     },
     "home": {
       "chapter_badge": "Capítulo {chapter} • Dia {day}",
+      "chapter_badge_clock": "Capítulo {chapter} • Dia {day} • {time}",
       "active_ticket": "Chamado Ativo",
       "btn_start": "Iniciar Jogo",
       "btn_continue": "Continuar Jogo",
-      "all_done": "Você concluiu todos os chamados desta versão. Aproveite o café! ☕"
+      "all_done": "Você concluiu todos os chamados desta versão. Aproveite o café!",
+      "grind_title": "Chamados iniciais concluídos!",
+      "grind_desc": "Esta parte da história chegou ao fim por enquanto. Treine na aba Desafios (faltam {xp} XP para {rank}) ou revisite capítulos.",
+      "grind_btn_challenges": "Ir para Desafios (Ganhar XP)"
     },
     "challenges": {
       "title": "Desafios",
-      "subtitle": "Selecione um jogo para treinar suas habilidades"
+      "subtitle": "Desbloqueie novos jogos avançando na história e acumule XP",
+      "locked_btn": "Bloqueado",
+      "difficulty_aria": "Selecionar dificuldade",
+      "mode_normal": "Normal",
+      "mode_hard": "Hard",
+      "cheat_unlocked_badge": "Via código",
+      "cheat_no_xp_note": "Liberado via código: não concede XP nem altera progressão.",
+      "unlock_hint": {
+        "pattern_recognition": "Conclua o Chamado #01 na História para desbloquear.",
+        "matrix_mirror": "Conclua o Chamado #04 na História para desbloquear.",
+        "charade_game": "Conclua os 5 chamados iniciais da Logicompany para desbloquear.",
+        "python_blocks": "Alcance o cargo Analista Júnior (2.000 XP) para desbloquear."
+      },
+      "hard_hint": {
+        "pattern_recognition": "Modo Hard desbloqueia após o Chamado #02.",
+        "matrix_mirror": "Modo Hard desbloqueia após o Chamado #05.",
+        "python_blocks": "Disponível ao atingir Analista Júnior."
+      }
+    },
+    "cheats": {
+      "toggle_btn": "Inserir código",
+      "title": "Código de acesso",
+      "placeholder": "Ex.: UNLOCKLEVELS",
+      "apply_btn": "Aplicar",
+      "invalid_code": "Código inválido. Confira e tente novamente.",
+      "active_label": "Códigos ativos:",
+      "disable_aria": "Desativar código {code}",
+      "codes": {
+        "unlock_levels": {
+          "label": "Desbloquear Fases",
+          "desc": "Libera todos os capítulos, jogos e modos Hard sem alterar XP.",
+          "enabled": "UNLOCKLEVELS ativado! Fases e desafios liberados (XP preservado).",
+          "disabled": "UNLOCKLEVELS desativado. Travas normais restauradas."
+        },
+        "dev_mode": {
+          "label": "Painel Dev",
+          "desc": "Exibe ferramentas de debug e jogos experimentais.",
+          "enabled": "DEVMODE ativado! Painel de debug habilitado na aba História.",
+          "disabled": "DEVMODE desativado."
+        }
+      }
     },
     "story": {
       "title": "Modo História",
@@ -139,6 +184,9 @@
       "recap_new_journey": "Você está prestes a iniciar seu primeiro dia na {companyName}.",
       "recap_prologue_done": "Boas-vindas concluídas na {companyName}",
       "recap_all_done": "Todos os chamados atuais foram concluídos!",
+      "grind_banner_title": "Grind de XP liberado!",
+      "grind_banner_desc": "Você concluiu os 5 chamados iniciais desta versão. Jogue na aba Desafios para somar os {xp} XP restantes até {rank}.",
+      "grind_banner_btn": "Abrir aba Desafios",
       "chapters_title": "Pontos da História",
       "chapters_aria": "Selecionar ponto da história",
       "prologue_eyebrow": "Prólogo",
@@ -147,6 +195,8 @@
       "status_done": "Concluído",
       "status_current": "Atual",
       "status_available": "Disponível",
+      "status_locked": "Bloqueado",
+      "locked_feedback": "Conclua o chamado anterior para liberar este capítulo.",
       "reset_btn": "Recomeçar história do zero",
       "reset_confirm_title": "Recomeçar do Dia 1?",
       "reset_confirm_message": "Isso reinicia sua história para o Dia 1 e zera o XP acumulado.",
@@ -204,6 +254,10 @@
         "game_stage_2_day": "🎮 Jogo Etapa 2: Transformações Diurnas Normais (Fases 11–15)",
         "game_stage_2_multi": "⚡ Jogo Etapa 2: Fase Final Multi-Passos (2 Etapas)",
         "game_stage_3": "🎨 Jogo Etapa 3: Sequência de Cores (Fases 21+)",
+        "game_stage_4": "🧩 Jogo Etapa 4: Matrizes Básicas (Fases 1–10)",
+        "game_stage_5": "🔥 Jogo Etapa 5: Matrizes Avançadas (Fases 11–20)",
+        "screen_day_transition": "🌇 Transição de Expediente (Resumo do Dia)",
+        "screen_campaign_complete": "🏁 Tela de Fechamento Parcial (Pós-5 Chamados)",
         "screen_promotion": "🏆 Modal de Promoção de Cargo"
       },
       "feedback_shift_changed": "✓ Estado atualizado: {shift}",
@@ -754,6 +808,61 @@
       "reward_short": "+{xp} XP",
       "task_goal": "{count} fases",
       "btn_start": "Iniciar Chamado"
+    },
+    "workday": {
+      "clock_badge": "Dia {day} · {time}",
+      "periods": {
+        "morning": "Manhã",
+        "lunch": "Intervalo",
+        "afternoon": "Tarde",
+        "overtime": "Hora-extra"
+      },
+      "transition_end_kicker": "Fim do expediente",
+      "transition_end_title": "Resumo do Dia {day}",
+      "summary_xp_earned": "XP ganho no expediente: +{xp} XP",
+      "summary_tasks_title": "Chamados entregues",
+      "summary_choices_title": "Suas escolhas hoje",
+      "summary_learned_title": "O que você praticou",
+      "perception_question": "Como sentiu o ritmo de hoje?",
+      "perception_options": {
+        "easy": "Tranquilo",
+        "challenging": "Desafiador",
+        "hard": "Difícil"
+      },
+      "btn_next_day": "Encerrar e ir para o Dia {day}",
+      "day_fade_title": "DIA {day}",
+      "learned": {
+        "stage1": "Sequências de rotação horária, anti-horária e passos diagonais de 45°.",
+        "stage2": "Espelhamento horizontal/vertical e transformações espaciais em duas etapas.",
+        "stage3": "Identificação de padrões cromáticos e ciclos visuais.",
+        "stage4": "Espelhamento vertical e leitura de coordenadas (Linha, Coluna) em matrizes.",
+        "stage5": "Relações lógicas entre Linha e Coluna em grades maiores."
+      },
+      "choices": {
+        "worked_late": "Aceitou fazer hora-extra no turno noturno",
+        "rested_early": "Encerrou o expediente no horário para descansar",
+        "accepted_matrix_hard": "Topou encarar imediatamente as matrizes avançadas",
+        "deferred_matrix_hard": "Pausou no Lobby antes de encarar o lote avançado"
+      }
+    },
+    "campaignComplete": {
+      "window_title": "Marco da Campanha",
+      "eyebrow": "5/5 Chamados Iniciais Concluídos",
+      "title": "Jornada inicial concluída na Logicompany!",
+      "subtitle": "Você resolveu todos os 5 chamados iniciais disponíveis nesta versão da história.",
+      "grind_title": "Grind de carreira liberado",
+      "grind_desc": "Agora você já pode acumular XP na aba Desafios (incluindo Modos Hard) para subir até {rank} e se preparar para a próxima etapa.",
+      "grind_progress": "{xp} XP atuais · faltam {remaining} XP para {rank}",
+      "grind_reached": "{xp} XP · Cargo {rank} alcançado!",
+      "partial_notice_title": "Conteúdo da história em desenvolvimento",
+      "partial_notice_desc": "Novos capítulos e a trilha de programação chegarão em atualizações futuras. Enquanto isso, você pode rejogar desafios ou recomeçar do zero para testar outras escolhas.",
+      "btn_go_challenges": "Ir para Desafios",
+      "btn_go_lobby": "Voltar ao Lobby",
+      "btn_reset": "Recomeçar história para testar outras escolhas",
+      "reset_confirm_title": "Recomeçar a história do zero?",
+      "reset_confirm_desc": "Isso reinicia seu progresso para o Dia 1 e zera o XP acumulado.",
+      "reset_cancel": "Cancelar",
+      "reset_confirm": "Sim, recomeçar"
     },
     "promotion": {
       "title": "Parabéns! Você foi Promovido(a)!",

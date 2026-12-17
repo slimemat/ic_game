@@ -24,6 +24,8 @@ import {
   validateLevelSolution,
 } from "../game/logic/charadeRules";
 import { useProgressionStore } from "../stores/progression";
+import { useGameSessionStore } from "../stores/gameSession";
+import { getChallengeXpConfig } from "../game/data/challengesCatalog";
 import { useStagePerformance } from "../composables/useStagePerformance";
 import AudioManager from "../game/managers/AudioManager";
 import GameHud from "./ui/GameHud.vue";
@@ -34,9 +36,14 @@ import CharadePixelIcon from "./ui/CharadePixelIcon.vue";
 import RardiHintPostIt from "./tutorials/RardiHintPostIt.vue";
 import SpotlightTutorialOverlay from "./tutorials/SpotlightTutorialOverlay.vue";
 
+const props = defineProps({
+  difficulty: { type: String, default: "normal" },
+});
 const emit = defineEmits(["back"]);
 const { t } = useI18n();
 const progression = useProgressionStore();
+const session = useGameSessionStore();
+const lastAwardedXp = ref(0);
 
 // --- PHASER BACKDROP ---
 const gameRoot = ref(null);
@@ -305,6 +312,17 @@ function confirmSolution() {
   }
 
   AudioManager.play("win");
+  lastAwardedXp.value = 0;
+  if (!usedAnswerHint.value && !session.challengeUnlockedByCheat) {
+    const xpCfg = getChallengeXpConfig("charade-game", props.difficulty);
+    const isLast = currentLevelIndex.value >= totalLevels - 1;
+    const gain =
+      (xpCfg.perLevel || 0) + (isLast ? xpCfg.completionBonus || 0 : 0);
+    if (gain > 0) {
+      progression.addXp(gain, "challenge_grind");
+      lastAwardedXp.value = gain;
+    }
+  }
   hasWon.value = true;
 }
 
@@ -949,6 +967,11 @@ onBeforeUnmount(() => {
           </p>
           <p v-if="usedAnswerHint" class="victory-no-xp">
             {{ $t("charade.stats_no_xp_hint") }}
+          </p>
+          <p v-else-if="lastAwardedXp > 0">
+            <strong>
+              {{ $t("global.modals.stats_xp_earned", { xp: lastAwardedXp }) }}
+            </strong>
           </p>
         </div>
       </template>

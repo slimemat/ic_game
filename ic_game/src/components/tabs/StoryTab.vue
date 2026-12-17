@@ -1,5 +1,8 @@
 <script setup>
 import { ref } from "vue";
+import { useI18n } from "vue-i18n";
+import { useCheatsStore } from "../../stores/cheats";
+import { useProgressionStore } from "../../stores/progression";
 import StoryDebugPanel from "../story/StoryDebugPanel.vue";
 import LobbySectionHeader from "../ui/lobby/LobbySectionHeader.vue";
 import AeroGlassCard from "../ui/lobby/AeroGlassCard.vue";
@@ -7,7 +10,11 @@ import AeroActionButton from "../ui/lobby/AeroActionButton.vue";
 import AppIcon from "../ui/AppIcon.vue";
 import { useStoryChapterSelect } from "../../composables/useStoryChapterSelect";
 
-const emit = defineEmits(["start-story"]);
+const emit = defineEmits(["start-story", "open-challenges"]);
+
+const { t } = useI18n();
+const cheats = useCheatsStore();
+const progression = useProgressionStore();
 
 const {
   companyName,
@@ -16,18 +23,25 @@ const {
   currentDay,
   recap,
   chapters,
+  allInitialCompleted,
   feedbackMessage,
   selectChapter,
   resetStoryProgress,
 } = useStoryChapterSelect();
 
-const isDev = import.meta.env.DEV;
-const isDebugOpen = ref(false);
 const isConfirmingReset = ref(false);
+const isCheatInputOpen = ref(false);
+const cheatInput = ref("");
+const cheatFeedback = ref("");
+const cheatFeedbackOk = ref(true);
 
-function handleSelectChapter(chapterId) {
+function handleSelectChapter(chapter) {
   isConfirmingReset.value = false;
-  if (selectChapter(chapterId)) {
+  if (chapter.status === "locked") {
+    selectChapter(chapter.id);
+    return;
+  }
+  if (selectChapter(chapter.id)) {
     emit("start-story");
   }
 }
@@ -35,6 +49,15 @@ function handleSelectChapter(chapterId) {
 function handleConfirmReset() {
   resetStoryProgress();
   isConfirmingReset.value = false;
+}
+
+function handleApplyCheat() {
+  const res = cheats.applyCode(cheatInput.value);
+  cheatFeedbackOk.value = res.ok;
+  cheatFeedback.value = t(res.messageKey);
+  if (res.ok) {
+    cheatInput.value = "";
+  }
 }
 </script>
 
@@ -85,6 +108,38 @@ function handleConfirmReset() {
       </AeroActionButton>
     </AeroGlassCard>
 
+    <!-- Marco Pós-5 Chamados: Aviso de Grind Liberado + Fim da Versão Atual -->
+    <AeroGlassCard
+      v-if="allInitialCompleted"
+      variant="elevated"
+      padding="md"
+      class="grind-banner-card"
+    >
+      <div class="grind-banner-top">
+        <AppIcon name="challenges" :size="18" />
+        <strong>{{ $t("hub.story.grind_banner_title") }}</strong>
+      </div>
+      <p class="grind-banner-desc">
+        {{
+          $t("hub.story.grind_banner_desc", {
+            xp: progression.xpToNextRank,
+            rank: progression.nextRank
+              ? $t(progression.nextRank.titleKey)
+              : $t(progression.currentRank.titleKey),
+          })
+        }}
+      </p>
+      <AeroActionButton
+        variant="secondary"
+        size="sm"
+        block
+        icon="challenges"
+        @click="emit('open-challenges')"
+      >
+        {{ $t("hub.story.grind_banner_btn") }}
+      </AeroActionButton>
+    </AeroGlassCard>
+
     <!-- Linha do Tempo / Pontos da História -->
     <section class="chapters-section">
       <h3 class="section-eyebrow">{{ $t("hub.story.chapters_title") }}</h3>
@@ -98,9 +153,10 @@ function handleConfirmReset() {
             interactive
             class="chapter-card"
             :class="`is-${chapter.status}`"
+            :aria-disabled="chapter.status === 'locked' || undefined"
             :aria-label="`${chapter.eyebrow}: ${chapter.title} (${chapter.statusLabel})`"
             :aria-current="chapter.status === 'current' ? 'step' : undefined"
-            @click="handleSelectChapter(chapter.id)"
+            @click="handleSelectChapter(chapter)"
           >
             <span class="chapter-status" aria-hidden="true">
               <AppIcon
@@ -112,6 +168,11 @@ function handleConfirmReset() {
                 v-else-if="chapter.status === 'current'"
                 name="play"
                 :size="13"
+              />
+              <AppIcon
+                v-else-if="chapter.status === 'locked'"
+                name="lock"
+                :size="14"
               />
               <span v-else class="status-dot"></span>
             </span>
@@ -128,7 +189,9 @@ function handleConfirmReset() {
               >
                 {{ chapter.statusLabel }}
               </span>
-              <span v-else class="chapter-meta">{{ chapter.meta }}</span>
+              <span v-else class="chapter-meta">{{
+                chapter.status === "locked" ? chapter.statusLabel : chapter.meta
+              }}</span>
               <span class="chapter-arrow" aria-hidden="true">›</span>
             </span>
           </AeroGlassCard>
@@ -136,7 +199,7 @@ function handleConfirmReset() {
       </ol>
     </section>
 
-    <!-- Limpeza Segura de Progresso (Link discreto no rodapé) -->
+    <!-- Limpeza Segura de Progresso + Entrada Discreta de Cheat Codes -->
     <section class="reset-section">
       <Transition name="fade">
         <p v-if="feedbackMessage" class="story-feedback" role="status">
@@ -178,7 +241,7 @@ function handleConfirmReset() {
         </div>
       </AeroGlassCard>
 
-      <div v-else class="reset-link-wrap">
+      <div v-else class="footer-links-row">
         <AeroActionButton
           variant="ghost-link"
           size="sm"
@@ -188,34 +251,82 @@ function handleConfirmReset() {
         >
           {{ $t("hub.story.reset_btn") }}
         </AeroActionButton>
+
+        <AeroActionButton
+          variant="ghost-link"
+          size="sm"
+          icon="key"
+          :aria-expanded="isCheatInputOpen"
+          @click="isCheatInputOpen = !isCheatInputOpen"
+        >
+          {{ $t("hub.cheats.toggle_btn") }}
+        </AeroActionButton>
       </div>
+
+      <!-- Painel Discreto de Cheat Codes (DEV e PRD) -->
+      <AeroGlassCard
+        v-if="isCheatInputOpen || cheats.activeCheats.length"
+        padding="sm"
+        class="cheat-card"
+      >
+        <form
+          v-if="isCheatInputOpen"
+          class="cheat-form"
+          @submit.prevent="handleApplyCheat"
+        >
+          <label class="cheat-label" for="story-cheat-input">
+            {{ $t("hub.cheats.title") }}
+          </label>
+          <div class="cheat-input-row">
+            <input
+              id="story-cheat-input"
+              v-model="cheatInput"
+              type="text"
+              autocomplete="off"
+              autocapitalize="characters"
+              spellcheck="false"
+              class="cheat-input"
+              :placeholder="$t('hub.cheats.placeholder')"
+            />
+            <button type="submit" class="cheat-apply-btn">
+              {{ $t("hub.cheats.apply_btn") }}
+            </button>
+          </div>
+        </form>
+
+        <p
+          v-if="cheatFeedback"
+          class="cheat-feedback"
+          :class="{ 'is-error': !cheatFeedbackOk }"
+          role="status"
+        >
+          {{ cheatFeedback }}
+        </p>
+
+        <div v-if="cheats.activeCheats.length" class="active-cheats-wrap">
+          <span class="active-cheats-label">
+            {{ $t("hub.cheats.active_label") }}
+          </span>
+          <div class="active-cheats-chips">
+            <button
+              v-for="cheat in cheats.activeCheats"
+              :key="cheat.id"
+              type="button"
+              class="cheat-chip"
+              :aria-label="$t('hub.cheats.disable_aria', { code: cheat.code })"
+              @click="cheats.disableCheat(cheat.id)"
+            >
+              <span>{{ cheat.code }}</span>
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+        </div>
+      </AeroGlassCard>
     </section>
 
-    <!-- Painel Técnico de Debug Recolhível (Apenas DEV) -->
-    <footer v-if="isDev" class="dev-debug-footer">
-      <button
-        type="button"
-        class="btn-debug-toggle"
-        :aria-expanded="isDebugOpen"
-        @click="isDebugOpen = !isDebugOpen"
-      >
-        <span>
-          {{
-            isDebugOpen
-              ? $t("hub.debug.toggle_hide")
-              : $t("hub.debug.toggle_show")
-          }}
-        </span>
-        <span
-          class="debug-chevron"
-          :class="{ 'is-open': isDebugOpen }"
-          aria-hidden="true"
-        >
-          ▾
-        </span>
-      </button>
-
-      <StoryDebugPanel v-if="isDebugOpen" @start-story="emit('start-story')" />
+    <!-- Painel de Debug ativável via Cheat Code DEVMODE (DEV e PRD) -->
+    <footer v-if="cheats.showDebugPanel" class="dev-debug-footer">
+      <StoryDebugPanel @start-story="emit('start-story')" />
     </footer>
   </div>
 </template>
@@ -284,6 +395,28 @@ function handleConfirmReset() {
   color: var(--lobby-text-primary, #0f172a);
 }
 
+/* ── Banner Pós-5 Chamados (Grind Liberado) ── */
+.grind-banner-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.grind-banner-top {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--lobby-accent, #0284c7);
+  font-size: 0.94rem;
+}
+
+.grind-banner-desc {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.38;
+  color: var(--lobby-text-secondary, #334155);
+}
+
 /* ── Timeline de Pontos da História ── */
 .chapters-section {
   display: flex;
@@ -322,6 +455,11 @@ function handleConfirmReset() {
 
 .chapter-card.is-available {
   opacity: 0.88;
+}
+
+.chapter-card.is-locked {
+  opacity: 0.56;
+  cursor: not-allowed;
 }
 
 .chapter-status {
@@ -417,7 +555,7 @@ function handleConfirmReset() {
   color: var(--lobby-text-muted, #475569);
 }
 
-/* ── Reset Seguro (Demoted Link + Glass Confirm) ── */
+/* ── Reset Seguro + Cheat Codes Discretos ── */
 .reset-section {
   display: flex;
   flex-direction: column;
@@ -425,9 +563,11 @@ function handleConfirmReset() {
   padding-top: 4px;
 }
 
-.reset-link-wrap {
+.footer-links-row {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
+  gap: 10px;
 }
 
 .story-feedback {
@@ -473,47 +613,115 @@ function handleConfirmReset() {
   flex: 1;
 }
 
-/* ── Debug Recolhível (Apenas DEV) ── */
+.cheat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cheat-form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.cheat-label {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--lobby-text-muted, #475569);
+}
+
+.cheat-input-row {
+  display: flex;
+  gap: 6px;
+}
+
+.cheat-input {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 9px;
+  border: 1px solid var(--lobby-surface-soft-border, rgba(148, 163, 184, 0.4));
+  background: var(--lobby-surface-soft-bg, rgba(255, 255, 255, 0.75));
+  color: var(--lobby-text-primary, #0f172a);
+  font-family: var(--font-mono);
+  font-size: 0.84rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.cheat-apply-btn {
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 9px;
+  border: 1px solid var(--lobby-pill-accent-border, rgba(2, 132, 199, 0.4));
+  background: var(--lobby-badge-primary-bg, #0284c7);
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.cheat-feedback {
+  margin: 0;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #059669;
+}
+
+.cheat-feedback.is-error {
+  color: #dc2626;
+}
+
+.active-cheats-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.active-cheats-label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--lobby-text-muted, #475569);
+}
+
+.active-cheats-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cheat-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(245, 158, 11, 0.5);
+  background: rgba(245, 158, 11, 0.16);
+  color: #b45309;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+:global([data-lobby-theme="tech-no-logic"]) .cheat-chip {
+  color: #fde047;
+}
+
 .dev-debug-footer {
   display: flex;
   flex-direction: column;
   gap: 12px;
   padding-top: 12px;
   border-top: 1px solid var(--lobby-divider-color);
-}
-
-.btn-debug-toggle {
-  align-self: center;
-  min-height: 40px;
-  padding: 6px 14px;
-  border-radius: 999px;
-  border: 1px dashed var(--lobby-debug-btn-border);
-  background: var(--lobby-debug-btn-bg);
-  color: var(--lobby-debug-btn-color);
-  font-family: var(--font-mono);
-  font-size: 0.74rem;
-  font-weight: 700;
-  cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  transition:
-    background-color 0.15s ease,
-    border-color 0.15s ease;
-}
-
-.btn-debug-toggle:hover {
-  background: var(--lobby-debug-btn-bg-hover);
-  border-color: rgba(225, 29, 72, 0.75);
-}
-
-.debug-chevron {
-  display: inline-block;
-  transition: transform 0.2s ease;
-}
-
-.debug-chevron.is-open {
-  transform: rotate(180deg);
 }
 
 .fade-enter-active,
@@ -527,8 +735,6 @@ function handleConfirmReset() {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .btn-debug-toggle,
-  .debug-chevron,
   .fade-enter-active,
   .fade-leave-active {
     transition: none;

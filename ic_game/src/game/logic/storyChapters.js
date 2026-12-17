@@ -59,6 +59,7 @@ export function buildStoryChapters({
   checkpoint,
   completedStageIds = [],
   introCheckpoint,
+  unlockAllLevels = false,
 }) {
   const isAtIntro = checkpoint === introCheckpoint;
 
@@ -69,10 +70,23 @@ export function buildStoryChapters({
     status: isAtIntro ? "current" : "done",
   };
 
-  const stageItems = (stages || []).map((stage) => {
+  const stageItems = (stages || []).map((stage, idx) => {
     const isCurrent = !isAtIntro && currentStageId === stage.id;
     const isDone = !isCurrent && completedStageIds.includes(stage.id);
-    const status = isCurrent ? "current" : isDone ? "done" : "available";
+    const prevStage = idx > 0 ? stages[idx - 1] : null;
+    const isReachable =
+      unlockAllLevels ||
+      (!isAtIntro &&
+        (idx === 0 ||
+          (prevStage ? completedStageIds.includes(prevStage.id) : false)));
+
+    const status = isCurrent
+      ? "current"
+      : isDone
+        ? "done"
+        : isReachable
+          ? "available"
+          : "locked";
 
     return {
       id: stage.id,

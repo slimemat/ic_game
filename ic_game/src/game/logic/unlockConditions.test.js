@@ -66,3 +66,59 @@ test("registerUnlockEvaluator: supports extending with new condition types (OCP)
   );
   assert.equal(after.unlocked, true);
 });
+
+test("evaluateUnlockCondition: stage_completed, any_stage_completed e all_stages_completed", () => {
+  assert.equal(
+    evaluateUnlockCondition(
+      { type: "stage_completed", stageId: "stage-1" },
+      { completedStageIds: [] },
+    ).unlocked,
+    false,
+  );
+  assert.equal(
+    evaluateUnlockCondition(
+      { type: "stage_completed", stageId: "stage-1" },
+      { completedStageIds: ["stage-1"] },
+    ).unlocked,
+    true,
+  );
+
+  assert.equal(
+    evaluateUnlockCondition(
+      { type: "any_stage_completed", stageIds: ["stage-1", "stage-2"] },
+      { completedStageIds: ["stage-2"] },
+    ).unlocked,
+    true,
+  );
+
+  const partial = evaluateUnlockCondition(
+    { type: "all_stages_completed", stageIds: ["stage-1", "stage-2"] },
+    { completedStageIds: ["stage-1"] },
+  );
+  assert.equal(partial.unlocked, false);
+  assert.equal(partial.current, 1);
+  assert.equal(partial.target, 2);
+});
+
+test("evaluateUnlockCondition: rank_reached e override não-destrutivo de cheat", () => {
+  const intern = evaluateUnlockCondition(
+    { type: "rank_reached", rankId: "junior_analyst" },
+    { currentRankId: "intern" },
+  );
+  assert.equal(intern.unlocked, false);
+  assert.equal(intern.unlockedByCheat, false);
+
+  const junior = evaluateUnlockCondition(
+    { type: "rank_reached", rankId: "junior_analyst" },
+    { currentRankId: "junior_analyst" },
+  );
+  assert.equal(junior.unlocked, true);
+  assert.equal(junior.unlockedByCheat, false);
+
+  const viaCheat = evaluateUnlockCondition(
+    { type: "rank_reached", rankId: "junior_analyst" },
+    { currentRankId: "intern", cheats: { unlockAllLevels: true } },
+  );
+  assert.equal(viaCheat.unlocked, true);
+  assert.equal(viaCheat.unlockedByCheat, true);
+});

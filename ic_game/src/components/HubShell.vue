@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useGameSessionStore } from "../stores/gameSession";
 import { useStoryStore } from "../stores/story";
@@ -63,6 +63,21 @@ function completeLobbyTutorial() {
 function goToIndex(index) {
   if (index >= 0 && index < TABS.length) activeTab.value = index;
 }
+
+function goToTab(tabId) {
+  const index = TABS.findIndex((tab) => tab.id === tabId);
+  if (index !== -1) activeTab.value = index;
+}
+
+watch(
+  () => session.requestedHubTab,
+  (tabId) => {
+    if (!tabId) return;
+    goToTab(tabId);
+    session.consumeRequestedHubTab();
+  },
+  { immediate: true },
+);
 
 const swipe = useSwipe({
   onSwipeLeft: () => goToIndex(activeTab.value + 1),
@@ -142,6 +157,7 @@ function playGame(gameId) {
             :is="tab.component"
             @start-story="selectMode('story')"
             @select-game="playGame"
+            @open-challenges="goToTab('challenges')"
           />
         </section>
       </div>

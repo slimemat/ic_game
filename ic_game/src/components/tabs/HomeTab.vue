@@ -4,7 +4,7 @@ import AeroActionButton from "../ui/lobby/AeroActionButton.vue";
 import AppIcon from "../ui/AppIcon.vue";
 import { useRestSummary } from "../../composables/useRestSummary";
 
-defineEmits(["start-story"]);
+defineEmits(["start-story", "open-challenges"]);
 
 const { summary } = useRestSummary();
 </script>
@@ -63,12 +63,13 @@ const { summary } = useRestSummary();
     <!-- 2. Airy Center Space showcasing Chapter Sky Backdrop -->
     <div class="hero-spacer">
       <span class="chapter-pill">
-        <AppIcon name="sparkles" :size="14" />
+        <AppIcon name="clock" :size="14" />
         <span>
           {{
-            $t("hub.home.chapter_badge", {
+            $t("hub.home.chapter_badge_clock", {
               chapter: summary.chapterNumber,
               day: summary.currentDay,
+              time: summary.workdayTime,
             })
           }}
         </span>
@@ -129,7 +130,29 @@ const { summary } = useRestSummary();
       </template>
 
       <div v-else class="all-done-block">
-        <p class="all-done-copy">{{ $t("hub.home.all_done") }}</p>
+        <div class="all-done-header">
+          <AppIcon name="sparkles" :size="16" />
+          <strong>{{ $t("hub.home.grind_title") }}</strong>
+        </div>
+        <p class="all-done-copy">
+          {{
+            summary.xp.isMax
+              ? $t("hub.home.all_done")
+              : $t("hub.home.grind_desc", {
+                  xp: Math.max(0, summary.xp.target - summary.xp.current),
+                  rank: summary.xp.nextRankTitle,
+                })
+          }}
+        </p>
+        <AeroActionButton
+          variant="primary"
+          size="lg"
+          block
+          icon="challenges"
+          @click="$emit('open-challenges')"
+        >
+          {{ $t("hub.home.grind_btn_challenges") }}
+        </AeroActionButton>
         <AeroActionButton
           variant="secondary"
           size="md"
@@ -343,7 +366,15 @@ const { summary } = useRestSummary();
 .all-done-block {
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
+}
+
+.all-done-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--lobby-accent, #0284c7);
+  font-size: 0.96rem;
 }
 
 .all-done-copy {

@@ -19,6 +19,7 @@ import ChatSystemNotice from "./story/ChatSystemNotice.vue";
 import StickyNotesCarousel from "./story/StickyNotesCarousel.vue";
 import ColorSymbolsPreview from "./story/ColorSymbolsPreview.vue";
 import IncomingCallWidget from "./story/IncomingCallWidget.vue";
+import WorkdayTransitionOverlay from "./story/WorkdayTransitionOverlay.vue";
 import { resolveChatBackdropTheme } from "../game/data/lobbyThemes";
 import { getUiTheme } from "../game/data/uiThemes";
 import spritepaintImg from "../assets/images/spritepaint.png";
@@ -106,6 +107,8 @@ let clearChatTimeout = null;
 const pendingChoiceNextId = ref(null);
 const isFading = ref(false);
 const transitionText = ref("");
+const chatDayTransition = ref(null);
+const pendingTransitionNode = ref(null);
 
 const isPlaceholder = computed(
   () => currentDialogue.value?.type === "placeholder",
@@ -293,6 +296,14 @@ function playBranch(node) {
 }
 
 function playTransition(node) {
+  if (node.showDaySummary && story.dailyLog.length > 0) {
+    pendingTransitionNode.value = node;
+    chatDayTransition.value = story.buildCurrentDayTransitionPayload(
+      node.targetDay,
+    );
+    return;
+  }
+
   node.onTransition?.({ story });
   transitionText.value = node.overlayTextKey
     ? t(node.overlayTextKey, storyVariables.value)
@@ -312,6 +323,23 @@ function playTransition(node) {
     transitionText.value = "";
     processNode(node.next);
   }, duration);
+}
+
+function completeChatDayTransition(perception) {
+  const node = pendingTransitionNode.value;
+  const payload = chatDayTransition.value;
+  pendingTransitionNode.value = null;
+  chatDayTransition.value = null;
+
+  if (node?.clearChat) {
+    chatLog.value = [];
+  }
+  if (payload) {
+    story.commitDayRollover(payload.toDay, perception);
+  } else {
+    node?.onTransition?.({ story });
+  }
+  processNode(node?.next ?? null);
 }
 
 function playPlaceholder(node) {
@@ -707,6 +735,12 @@ onUnmounted(() => {
         {{ transitionText }}
       </span>
     </div>
+
+    <WorkdayTransitionOverlay
+      v-if="chatDayTransition"
+      :transition="chatDayTransition"
+      @complete="completeChatDayTransition"
+    />
 
     <!-- OPÇÕES FLUTUANTES ACIMA DO RODAPÉ (evita clique acidental no lugar do Continuar) -->
     <div v-if="hasActiveChoices" class="floating-choices-overlay">

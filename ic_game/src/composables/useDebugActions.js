@@ -9,10 +9,12 @@ import {
 } from "../game/data/progressionConfig";
 
 const FEEDBACK_MS = 4000;
-const [STAGE_1, STAGE_2, STAGE_3] = STORY_STAGES;
+const [STAGE_1, STAGE_2, STAGE_3, STAGE_4, STAGE_5] = STORY_STAGES;
 const STAGE_2_START_XP = calculateStageTotalPayout(STAGE_1);
 const STAGE_3_START_XP =
   calculateStageTotalPayout(STAGE_1) + calculateStageTotalPayout(STAGE_2);
+const STAGE_4_START_XP = STAGE_3_START_XP + calculateStageTotalPayout(STAGE_3);
+const STAGE_5_START_XP = STAGE_4_START_XP + calculateStageTotalPayout(STAGE_4);
 
 /**
  * Ações de desenvolvimento (switches de decisões, reset e atalhos para qualquer checkpoint).
@@ -259,6 +261,122 @@ export function useDebugActions() {
         flash(
           t("hub.debug.feedback_jumped", {
             target: t("hub.debug.presets.game_stage_3"),
+          }),
+        );
+        break;
+      }
+
+      case "game-stage-4": {
+        setShiftDecision(selectedShift.value, { silent: true });
+        progression.totalXp = Math.max(progression.totalXp, STAGE_4_START_XP);
+        [STAGE_1.id, STAGE_2.id, STAGE_3.id].forEach((id) =>
+          progression.markStageCompleted(id),
+        );
+        progression.save();
+
+        story.currentStageId = STAGE_4.id;
+        story.currentDay = 2;
+        story.lobbyUnlocked = true;
+        story.startTask(STAGE_4.gameId, { withBriefing: false });
+        flash(
+          t("hub.debug.feedback_jumped", {
+            target: t("hub.debug.presets.game_stage_4"),
+          }),
+        );
+        break;
+      }
+
+      case "game-stage-5": {
+        setShiftDecision(selectedShift.value, { silent: true });
+        progression.totalXp = Math.max(progression.totalXp, STAGE_5_START_XP);
+        [STAGE_1.id, STAGE_2.id, STAGE_3.id, STAGE_4.id].forEach((id) =>
+          progression.markStageCompleted(id),
+        );
+        progression.save();
+
+        story.currentStageId = STAGE_5.id;
+        story.currentDay = 3;
+        story.lobbyUnlocked = true;
+        story.startTask(STAGE_5.gameId, { withBriefing: false });
+        flash(
+          t("hub.debug.feedback_jumped", {
+            target: t("hub.debug.presets.game_stage_5"),
+          }),
+        );
+        break;
+      }
+
+      case "screen-day-transition": {
+        story.currentDay = 2;
+        story.dailyLog = [
+          {
+            id: "debug-log-1",
+            kind: "stage",
+            stageId: STAGE_3.id,
+            stageNumber: 3,
+            gameId: STAGE_3.gameId,
+            titleKey: STAGE_3.titleKey,
+            stars: 3,
+            xpEarned: 315,
+            period: "afternoon",
+            timestampMinutes: 960,
+            learnedKey: STAGE_3.learnedKey,
+            choiceKeys: [],
+          },
+          {
+            id: "debug-log-2",
+            kind: "stage",
+            stageId: STAGE_4.id,
+            stageNumber: 4,
+            gameId: STAGE_4.gameId,
+            titleKey: STAGE_4.titleKey,
+            stars: 3,
+            xpEarned: 500,
+            period: "overtime",
+            timestampMinutes: 1080,
+            learnedKey: STAGE_4.learnedKey,
+            choiceKeys: ["story.workday.choices.accepted_matrix_hard"],
+          },
+        ];
+        story.pendingDayTransition = {
+          fromDay: 2,
+          toDay: 3,
+          fromMinutes: 960,
+          toMinutes: 1080,
+          period: "afternoon",
+          summary: {
+            day: 2,
+            totalXp: 815,
+            tasksCount: 2,
+            averageStars: 3,
+            entries: story.dailyLog,
+            learnedKeys: [STAGE_3.learnedKey, STAGE_4.learnedKey],
+            choiceKeys: ["story.workday.choices.accepted_matrix_hard"],
+            perception: null,
+          },
+          nextCheckpoint: STORY_CHECKPOINTS.DASHBOARD,
+        };
+        story.advanceCheckpoint(STORY_CHECKPOINTS.DAY_TRANSITION);
+        flash(
+          t("hub.debug.feedback_jumped", {
+            target: t("hub.debug.presets.screen_day_transition"),
+          }),
+        );
+        break;
+      }
+
+      case "screen-campaign-complete": {
+        [STAGE_1.id, STAGE_2.id, STAGE_3.id, STAGE_4.id, STAGE_5.id].forEach(
+          (id) => progression.markStageCompleted(id),
+        );
+        progression.totalXp = Math.max(progression.totalXp, 1525);
+        progression.save();
+        story.currentStageId = STAGE_5.id;
+        story.lobbyUnlocked = true;
+        story.advanceCheckpoint(STORY_CHECKPOINTS.CAMPAIGN_COMPLETE);
+        flash(
+          t("hub.debug.feedback_jumped", {
+            target: t("hub.debug.presets.screen_campaign_complete"),
           }),
         );
         break;

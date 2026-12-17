@@ -14,6 +14,9 @@ import MatrixMirrorScene from "../game/scenes/MatrixMirrorScene";
 import { LEVELS, resolveLevelConfig } from "../game/data/MatrixMirrorLevels";
 import { VISUAL_CONCEPT_CARDS } from "../game/data/tutorialsConfig";
 import { useStoryStore } from "../stores/story";
+import { useProgressionStore } from "../stores/progression";
+import { useGameSessionStore } from "../stores/gameSession";
+import { getChallengeXpConfig } from "../game/data/challengesCatalog";
 import { useStagePerformance } from "../composables/useStagePerformance";
 import { useTutorialTrigger } from "../composables/useTutorialTrigger";
 import AudioManager from "../game/managers/AudioManager";
@@ -26,17 +29,24 @@ import RardiHintPostIt from "./tutorials/RardiHintPostIt.vue";
 
 const props = defineProps({
   storyMode: { type: Boolean, default: false },
+  difficulty: { type: String, default: "normal" },
 });
 
 const emit = defineEmits(["back"]);
 
 const { t } = useI18n();
 const story = useStoryStore();
+const progression = useProgressionStore();
+const session = useGameSessionStore();
 const {
   isPaused: isStoryPaused,
   currentPatternCount,
   targetPatternCount,
 } = storeToRefs(story);
+const challengeXpEarned = ref(0);
+const storyClockLabel = computed(() =>
+  props.storyMode ? `${story.currentDay} · ${story.formattedWorkdayTime}` : "",
+);
 
 // --- VUE STATE ---
 const gameRoot = ref(null);
@@ -59,8 +69,13 @@ const isPaused = computed(() =>
   props.storyMode ? isStoryPaused.value : localPaused.value,
 );
 
-const totalLevels = computed(() =>
-  props.storyMode ? targetPatternCount.value : LEVELS.length,
+const totalLevels = computed(() => {
+  if (props.storyMode) return targetPatternCount.value;
+  return 10;
+});
+
+const challengeBaseLevel = computed(() =>
+  props.difficulty === "hard" ? 11 : 1,
 );
 
 function getStartLevel() {
@@ -72,7 +87,7 @@ function getStartLevel() {
     );
     return Math.min(startIndex + offset, LEVELS.length);
   }
-  return 1;
+  return challengeBaseLevel.value;
 }
 
 const currentLevel = ref(getStartLevel());
@@ -97,7 +112,7 @@ const {
 const stageLevel = computed(() =>
   props.storyMode
     ? currentPatternCount.value + 1
-    : ((currentLevel.value - 1) % totalLevels.value) + 1,
+    : ((currentLevel.value - challengeBaseLevel.value) % totalLevels.value) + 1,
 );
 
 const progressPercent = computed(() =>
@@ -226,7 +241,20 @@ onMounted(() => {
     if (props.storyMode) {
       reachedGoal = story.registerCorrectPattern();
     } else {
-      reachedGoal = currentLevel.value >= totalLevels.value;
+      const xpCfg = getChallengeXpConfig("matrix-mirror", props.difficulty);
+      if (!session.challengeUnlockedByCheat && xpCfg.perLevel > 0) {
+        progression.addXp(xpCfg.perLevel, "challenge_grind");
+        challengeXpEarned.value += xpCfg.perLevel;
+      }
+      const endLevel = challengeBaseLevel.value + totalLevels.value - 1;
+      reachedGoal = currentLevel.value >= endLevel;
+      if (reachedGoal && !session.challengeUnlockedByCheat) {
+        const bonus = xpCfg.completionBonus || 0;
+        if (bonus > 0) {
+          progression.addXp(bonus, "challenge_batch_bonus");
+          challengeXpEarned.value += bonus;
+        }
+      }
     }
 
     if (reachedGoal) {
@@ -307,9 +335,10 @@ onBeforeUnmount(() => {
 // --- CONTROLS ---
 const resetGame = () => {
   performance.resetPerformance();
+  challengeXpEarned.value = 0;
   currentLevel.value = props.storyMode
     ? story.currentStage?.levelStartIndex || 1
-    : 1;
+    : challengeBaseLevel.value;
   currentLevelData.value = resolveLevelConfig(currentLevel.value);
   isHintOpen.value = false;
   shouldPulseHint.value = false;
@@ -386,6 +415,8 @@ const triggerWarning = (msg, type = "info") => {
       :shouldPulseHint="shouldPulseHint"
       :hintAriaLabel="$t('pattern.hint_button_aria')"
       :hintButtonLabel="$t('pattern.hint_button_label')"
+      :clockText="storyClockLabel"
+      :clockPeriod="story.workdayPeriod"
       @toggle-hint="toggleHint"
       @pause="pauseGame"
     >
@@ -481,6 +512,15 @@ const triggerWarning = (msg, type = "info") => {
                 count: performance.mistakes.value,
               })
             }}
+          </p>
+          <p v-if="!storyMode && challengeXpEarned > 0">
+            <strong>
+              {{
+                $t("global.modals.stats_xp_earned", {
+                  xp: challengeXpEarned,
+                })
+              }}
+            </strong>
           </p>
           <p v-if="storyMode && performance.perfectBonusXp.value > 0">
             <strong>
