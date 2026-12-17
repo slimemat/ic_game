@@ -159,10 +159,10 @@ export const STORY_STAGES = Object.freeze([
     titleKey: "story.stages.stage3.title",
     descriptionKey: "story.stages.stage3.description",
     gameId: "pattern-recognition",
-    targetChallengesCount: 5,
+    targetChallengesCount: 10,
     tags: ["hard", "special"],
-    xpRewardPerChallenge: 35, // 5 * 35 = 175 XP
-    completionBonusXp: 100, // 175 + 100 = 275 XP
+    xpRewardPerChallenge: 20, // 10 * 20 = 200 XP
+    completionBonusXp: 75, // 200 + 75 = 275 XP (mantém total da campanha para grind)
     perfectBonusXp: 40, // Bônus extra ao concluir com 3 estrelas (0 erros) -> Total 315 XP
     patternConfig: {
       difficultyTier: 3,

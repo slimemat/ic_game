@@ -74,10 +74,11 @@ test("STORY_STAGES: Stage 1 + Stage 2 yields cumulative XP while keeping intern 
   assert.equal(getRankForXp(total).id, "intern");
 });
 
-test("STORY_STAGES: Stage 3 focuses exclusively on 5 pure color challenges and points to Stage 4", () => {
+test("STORY_STAGES: Stage 3 focuses exclusively on 10 color challenges (keeping 275 XP) and points to Stage 4", () => {
   const stage3 = STORY_STAGES.find((s) => s.id === "stage-3-advanced-system");
   assert.ok(stage3);
-  assert.equal(stage3.targetChallengesCount, 5);
+  assert.equal(stage3.targetChallengesCount, 10);
+  assert.equal(calculateStageTotalPayout(stage3), 275);
   assert.deepEqual(stage3.patternConfig.allowedTypes, ["color"]);
   assert.equal(stage3.postStageCutsceneId, "post-pattern-recognition-3");
   assert.equal(stage3.nextStageId, "stage-4-matrix-manipulation");

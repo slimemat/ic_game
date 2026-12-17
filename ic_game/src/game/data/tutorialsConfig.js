@@ -71,6 +71,27 @@ const CLOCK_SKETCH_CCW = Object.freeze([
 ]);
 
 export const VISUAL_CONCEPT_CARDS = Object.freeze({
+  rotate_30: {
+    concept: "rotate_30",
+    color: "#fef08a",
+    titleKey: "tutorials.rardi_notes.note_30_title",
+    badgeKey: "tutorials.diagram.badges.rotate_30",
+    tutorialId: "spatial_orientation",
+  },
+  rotate_60: {
+    concept: "rotate_60",
+    color: "#fef08a",
+    titleKey: "tutorials.rardi_notes.note_60_title",
+    badgeKey: "tutorials.diagram.badges.rotate_60",
+    tutorialId: "spatial_orientation",
+  },
+  rotate_ccw_60: {
+    concept: "rotate_ccw_60",
+    color: "#bfdbfe",
+    titleKey: "tutorials.rardi_notes.note_ccw_60_title",
+    badgeKey: "tutorials.diagram.badges.rotate_ccw_60",
+    tutorialId: "spatial_orientation",
+  },
   rotate_cw: {
     concept: "rotate_cw",
     color: "#fef08a",
@@ -85,6 +106,34 @@ export const VISUAL_CONCEPT_CARDS = Object.freeze({
     titleKey: "tutorials.rardi_notes.note_2_title",
     badgeKey: "tutorials.diagram.badges.rotate_ccw",
     sketchImages: CLOCK_SKETCH_CCW,
+    tutorialId: "spatial_orientation",
+  },
+  rotate_120: {
+    concept: "rotate_120",
+    color: "#fef08a",
+    titleKey: "tutorials.rardi_notes.note_120_title",
+    badgeKey: "tutorials.diagram.badges.rotate_120",
+    tutorialId: "spatial_orientation",
+  },
+  rotate_ccw_120: {
+    concept: "rotate_ccw_120",
+    color: "#bfdbfe",
+    titleKey: "tutorials.rardi_notes.note_ccw_120_title",
+    badgeKey: "tutorials.diagram.badges.rotate_ccw_120",
+    tutorialId: "spatial_orientation",
+  },
+  rotate_135: {
+    concept: "rotate_135",
+    color: "#fef08a",
+    titleKey: "tutorials.rardi_notes.note_135_title",
+    badgeKey: "tutorials.diagram.badges.rotate_135",
+    tutorialId: "spatial_orientation",
+  },
+  rotate_clock_pattern: {
+    concept: "rotate_clock_pattern",
+    color: "#bae6fd",
+    titleKey: "tutorials.rardi_notes.note_clock_pattern_title",
+    badgeKey: "tutorials.diagram.badges.rotate_clock_pattern",
     tutorialId: "spatial_orientation",
   },
   rotate_180: {
@@ -512,7 +561,8 @@ export function getTutorialForLevel(gameId, level, isCompletedFn = null) {
  * @returns {typeof VISUAL_CONCEPT_CARDS[keyof typeof VISUAL_CONCEPT_CARDS]|null}
  */
 export function resolveVisualHintForLevel(levelConfig, activeStepIndex = 0) {
-  if (!levelConfig || levelConfig.type === "color") return null;
+  if (!levelConfig) return null;
+  if (levelConfig.type === "color" && !levelConfig.hybridRotation) return null;
 
   let activeHintKey = levelConfig.hintKey || "";
   if (Array.isArray(levelConfig.steps) && levelConfig.steps.length > 0) {
@@ -530,6 +580,31 @@ export function resolveVisualHintForLevel(levelConfig, activeStepIndex = 0) {
   }
   if (activeHintKey.includes("180")) {
     return VISUAL_CONCEPT_CARDS.rotate_180;
+  }
+  if (activeHintKey.includes("135")) {
+    return activeHintKey.includes("ccw")
+      ? VISUAL_CONCEPT_CARDS.rotate_ccw_45
+      : VISUAL_CONCEPT_CARDS.rotate_135;
+  }
+  if (activeHintKey.includes("120")) {
+    return activeHintKey.includes("ccw")
+      ? VISUAL_CONCEPT_CARDS.rotate_ccw_120
+      : VISUAL_CONCEPT_CARDS.rotate_120;
+  }
+  if (activeHintKey.includes("60")) {
+    return activeHintKey.includes("ccw")
+      ? VISUAL_CONCEPT_CARDS.rotate_ccw_60
+      : VISUAL_CONCEPT_CARDS.rotate_60;
+  }
+  if (activeHintKey.includes("30")) {
+    return VISUAL_CONCEPT_CARDS.rotate_30;
+  }
+  if (
+    activeHintKey.includes("progressive_clock") ||
+    activeHintKey.includes("compound_clock") ||
+    activeHintKey.includes("clock_two_step")
+  ) {
+    return VISUAL_CONCEPT_CARDS.rotate_clock_pattern;
   }
   if (activeHintKey.includes("45") && activeHintKey.includes("ccw")) {
     return VISUAL_CONCEPT_CARDS.rotate_ccw_45;

@@ -84,9 +84,9 @@ export function getColorSwatches(
  * correctOptionIndex: índice (em answerOptions) da opção correta.
  */
 export const LEVEL_CONFIGS = [
-  // ── ETAPA 1: ROTAÇÃO GEOMÉTRICA (Fases 1 a 10) ───────────────────────────
-  // Degrau 1 (Fases 1-4): 4 quadros em cima (3 amarelos + '?'), 4 opções consistentes
-  // Começa com 2 fases seguidas no sentido horário (+90°) e depois 2 anti-horárias (-90°)
+  // ── ETAPA 1: ROTAÇÃO GEOMÉTRICA E RELÓGIO ANALÓGICO (Fases 1 a 10) ──────
+  // Começa com onboarding rápido (±90°), resgata '?' variável (Backward Fading)
+  // e evolui para múltiplos de 30° no mostrador de relógio e passos progressivos.
   {
     stageGroup: "stage1",
     difficulty: 1,
@@ -112,44 +112,6 @@ export const LEVEL_CONFIGS = [
     type: "rotation",
     shape: "arrow",
     promptKey: "pattern.prompts.rotation_sequence",
-    hintKey: "pattern.hints.rotate_cw_90",
-    sequence: [180, 270, 0], // Sentido horário -> 90°
-    answerOptions: [0, 90, 180, 270],
-    correctOptionIndex: 1, // 90°
-    generator: {
-      patternKind: "linear",
-      step: 90,
-      allowDirectionFlip: true,
-      sequenceLength: 4,
-      anglePool: [90, 180, 270],
-      shapePool: ["arrow", "triangle", "l_shape", "semicircle", "wedge"],
-    },
-  },
-  {
-    stageGroup: "stage1",
-    difficulty: 1,
-    type: "rotation",
-    shape: "l_shape",
-    promptKey: "pattern.prompts.rotation_sequence",
-    hintKey: "pattern.hints.rotate_ccw_90",
-    sequence: [0, 270, 180], // Sentido anti-horário -> 90°
-    answerOptions: [0, 90, 180, 270],
-    correctOptionIndex: 1, // 90°
-    generator: {
-      patternKind: "linear",
-      step: -90,
-      allowDirectionFlip: true,
-      sequenceLength: 4,
-      anglePool: [90, 180, 270],
-      shapePool: ["l_shape", "semicircle", "wedge", "arrow", "triangle"],
-    },
-  },
-  {
-    stageGroup: "stage1",
-    difficulty: 1,
-    type: "rotation",
-    shape: "semicircle",
-    promptKey: "pattern.prompts.rotation_sequence",
     hintKey: "pattern.hints.rotate_ccw_90",
     sequence: [180, 90, 0], // Sentido anti-horário -> 270°
     answerOptions: [0, 90, 180, 270],
@@ -157,48 +119,10 @@ export const LEVEL_CONFIGS = [
     generator: {
       patternKind: "linear",
       step: -90,
-      allowDirectionFlip: true,
+      allowDirectionFlip: false, // Fase 2: contraste imediato com giro anti-horário
       sequenceLength: 4,
       anglePool: [90, 180, 270],
-      shapePool: ["semicircle", "wedge", "l_shape", "triangle", "arrow"],
-    },
-  },
-  // Degrau 2 (Fases 5-7): Alternâncias e variações sem voltar ao ponto inicial
-  {
-    stageGroup: "stage1",
-    difficulty: 1,
-    type: "rotation",
-    shape: "t_shape",
-    promptKey: "pattern.prompts.rotation_cycle",
-    hintKey: "pattern.hints.alternate_180",
-    sequence: [0, 180, 0], // Alternância 180° -> 180°
-    answerOptions: [0, 90, 180, 270],
-    correctOptionIndex: 2, // 180°
-    generator: {
-      patternKind: "alternate",
-      altDelta: 180,
-      sequenceLength: 4,
-      anglePool: [0, 90, 180, 270],
-      shapePool: ["t_shape", "wedge", "l_shape", "arrow", "semicircle"],
-    },
-  },
-  {
-    stageGroup: "stage1",
-    difficulty: 1,
-    type: "rotation",
-    shape: "wedge",
-    promptKey: "pattern.prompts.rotation_sequence",
-    hintKey: "pattern.hints.rotate_cw_90",
-    sequence: [270, 0, 90], // Sentido horário -> 180° (sem voltar ao inicial)
-    answerOptions: [0, 90, 180, 270],
-    correctOptionIndex: 2, // 180°
-    generator: {
-      patternKind: "linear",
-      step: 90,
-      allowDirectionFlip: true,
-      sequenceLength: 4,
-      anglePool: [90, 180, 270],
-      shapePool: ["wedge", "t_shape", "l_shape", "chevron", "semicircle"],
+      shapePool: ["arrow", "l_shape", "semicircle", "wedge", "triangle"],
     },
   },
   {
@@ -206,21 +130,62 @@ export const LEVEL_CONFIGS = [
     difficulty: 1,
     type: "rotation",
     shape: "l_shape",
-    promptKey: "pattern.prompts.rotation_cycle",
-    hintKey: "pattern.hints.alternate_pingpong",
-    sequence: [0, 90, 0], // Alternância ping-pong -> 90° (sem voltar ao inicial)
-    answerOptions: [0, 45, 90, 180],
-    correctOptionIndex: 2, // 90°
+    promptKey: "pattern.prompts.rotation_sequence",
+    hintKey: "pattern.hints.rotate_cw_90",
+    sequence: [90, 270, 0], // Backward Fading: lacuna no meio da sequência
+    answerOptions: [0, 90, 180, 270],
+    correctOptionIndex: 2, // 180°
+    missingIndex: 1,
     generator: {
-      patternKind: "alternate",
-      altDelta: 90,
+      patternKind: "linear",
+      step: 90,
+      allowDirectionFlip: true,
       sequenceLength: 4,
       anglePool: [0, 90, 180, 270],
-      shapePool: ["l_shape", "t_shape", "wedge", "arrow", "triangle"],
-      missingIndexCandidates: [2, 3],
+      shapePool: ["l_shape", "semicircle", "wedge", "t_shape", "arrow"],
+      missingIndexCandidates: [1, 2],
     },
   },
-  // Degrau 3 (Fases 8-10): Passos de 45° com 5 quadros e 4 opções consistentes
+  {
+    stageGroup: "stage1",
+    difficulty: 1,
+    type: "rotation",
+    shape: "clock_hand",
+    preserveColors: true,
+    promptKey: "pattern.prompts.clock_step_1h",
+    hintKey: "pattern.hints.rotate_cw_30",
+    sequence: [0, 30, 60, 90], // +1h (+30°) no relógio -> 120° (4h)
+    answerOptions: [60, 90, 120, 150],
+    correctOptionIndex: 2,
+    generator: {
+      patternKind: "linear",
+      step: 30,
+      allowDirectionFlip: false,
+      sequenceLength: 5,
+      shapePool: ["clock_hand"],
+      anglePool: [0, 30, 60, 90, 120, 180, 270],
+    },
+  },
+  {
+    stageGroup: "stage1",
+    difficulty: 1,
+    type: "rotation",
+    shape: "clock_hand",
+    preserveColors: true,
+    promptKey: "pattern.prompts.clock_step_2h",
+    hintKey: "pattern.hints.rotate_cw_60",
+    sequence: [0, 60, 120, 180], // +2h (+60°) -> 240° (8h)
+    answerOptions: [120, 180, 240, 300],
+    correctOptionIndex: 2,
+    generator: {
+      patternKind: "linear",
+      step: 60,
+      allowDirectionFlip: true,
+      sequenceLength: 5,
+      shapePool: ["clock_hand"],
+      missingIndexCandidates: [2, 3, 4],
+    },
+  },
   {
     stageGroup: "stage1",
     difficulty: 1,
@@ -228,13 +193,13 @@ export const LEVEL_CONFIGS = [
     shape: "chevron",
     promptKey: "pattern.prompts.rotation_sequence",
     hintKey: "pattern.hints.rotate_cw_45",
-    sequence: [0, 45, 90, 135], // Rotação de 45° -> 180°
+    sequence: [0, 45, 90, 135], // Passos diagonais de 45° -> 180°
     answerOptions: [90, 135, 180, 225],
     correctOptionIndex: 2, // 180°
     generator: {
       patternKind: "linear",
       step: 45,
-      allowDirectionFlip: false,
+      allowDirectionFlip: true,
       sequenceLength: 5,
       anglePool: [0, 45, 90, 135, 180, 225, 270, 315],
       shapePool: ["chevron", "arrow", "wedge", "triangle", "l_shape"],
@@ -248,13 +213,13 @@ export const LEVEL_CONFIGS = [
     shape: "pointer",
     preserveColors: true,
     promptKey: "pattern.prompts.rotation_sequence",
-    hintKey: "pattern.hints.rotate_cw_45",
-    sequence: [45, 90, 135, 180], // Passos diagonais de 45° -> 225°
-    answerOptions: [135, 180, 225, 270],
-    correctOptionIndex: 2, // 225°
+    hintKey: "pattern.hints.rotate_cw_135",
+    sequence: [0, 135, 270, 45], // Salto amplo de 135° -> 180°
+    answerOptions: [180, 315, 45, 90],
+    correctOptionIndex: 0, // 180°
     generator: {
       patternKind: "linear",
-      step: 45,
+      step: 135,
       allowDirectionFlip: true,
       sequenceLength: 5,
       anglePool: [0, 45, 90, 135, 180, 225, 270, 315],
@@ -266,19 +231,58 @@ export const LEVEL_CONFIGS = [
     stageGroup: "stage1",
     difficulty: 1,
     type: "rotation",
-    shape: "arrow",
-    promptKey: "pattern.prompts.rotation_sequence",
-    hintKey: "pattern.hints.rotate_ccw_45",
-    sequence: [0, 315, 270, 225], // Passos de -45° anti-horário -> 180°
-    answerOptions: [135, 180, 225, 270],
-    correctOptionIndex: 1, // 180°
+    shape: "clock_hand",
+    preserveColors: true,
+    promptKey: "pattern.prompts.clock_step_4h",
+    hintKey: "pattern.hints.rotate_cw_120",
+    sequence: [0, 120, 240, 0], // +4h (+120°) -> 120°
+    answerOptions: [0, 120, 240, 60],
+    correctOptionIndex: 1,
     generator: {
       patternKind: "linear",
-      step: -45,
+      step: 120,
       allowDirectionFlip: true,
       sequenceLength: 5,
-      anglePool: [0, 45, 90, 135, 180, 225, 270, 315],
-      shapePool: ["arrow", "chevron", "pointer", "wedge", "semicircle"],
+      shapePool: ["clock_hand"],
+      missingIndexCandidates: [2, 3, 4],
+    },
+  },
+  {
+    stageGroup: "stage1",
+    difficulty: 1,
+    type: "rotation",
+    shape: "clock_hand",
+    preserveColors: true,
+    promptKey: "pattern.prompts.clock_progressive",
+    hintKey: "pattern.hints.rotate_progressive_clock",
+    sequence: [0, 30, 90, 180], // +30° (+1h), +60° (+2h), +90° (+3h) -> +120° (+4h) = 300°
+    answerOptions: [240, 270, 300, 330],
+    correctOptionIndex: 2,
+    generator: {
+      patternKind: "progressive",
+      initialStep: 30,
+      deltaStep: 30,
+      sequenceLength: 5,
+      shapePool: ["clock_hand"],
+      missingIndexCandidates: [3, 4],
+    },
+  },
+  {
+    stageGroup: "stage1",
+    difficulty: 1,
+    type: "rotation",
+    shape: "clock_hand",
+    preserveColors: true,
+    promptKey: "pattern.prompts.clock_compound_cycle",
+    hintKey: "pattern.hints.rotate_compound_clock",
+    sequence: [0, 90, 60, 150], // +3h (+90°), -1h (-30°), +3h (+90°) -> -1h (-30°) = 120°
+    answerOptions: [90, 120, 180, 240],
+    correctOptionIndex: 1,
+    generator: {
+      patternKind: "compound_cycle",
+      stepPattern: [90, -30],
+      sequenceLength: 5,
+      shapePool: ["clock_hand"],
       missingIndexCandidates: [3, 4],
     },
   },
@@ -542,86 +546,88 @@ export const LEVEL_CONFIGS = [
   {
     difficulty: 3,
     type: "transformation",
-    shape: "split_triangle",
-    promptKey: "pattern.prompts.transform_rotate_90_flip_h",
-    hintKey: "pattern.hints.transform_rotate_90_flip_h",
+    shape: "clock_hand",
+    preserveColors: true,
+    promptKey: "pattern.prompts.clock_transform_calibrate",
+    hintKey: "pattern.hints.transform_clock_two_step",
     baseShape: { angle: 0, flipX: false, flipY: false },
     answerOptions: [
       { angle: 0, flipX: false, flipY: false },
-      { angle: 90, flipX: false, flipY: false },
+      { angle: 60, flipX: false, flipY: false },
+      { angle: 120, flipX: false, flipY: false },
       { angle: 180, flipX: false, flipY: false },
-      { angle: 270, flipX: false, flipY: false },
-      { angle: 0, flipX: true, flipY: false },
-      { angle: 90, flipX: true, flipY: false },
+      { angle: 240, flipX: false, flipY: false },
+      { angle: 300, flipX: false, flipY: false },
     ],
-    correctOptionIndex: 5, // Espelho horizontal + giro 90° horário
+    correctOptionIndex: 4, // +60° -> +180° = 240° (8h)
     steps: [
       {
-        promptKey: "pattern.prompts.step_1_flip_h",
-        hintKey: "pattern.hints.step_1_flip_h",
+        promptKey: "pattern.prompts.step_1_rotate_60_cw",
+        hintKey: "pattern.hints.step_1_rotate_60_cw",
         baseShape: { angle: 0, flipX: false, flipY: false },
-        correctOptionIndex: 4, // 0° + flipX (Topo p/ cima, Azul na direita)
+        correctOptionIndex: 1, // 60° (2h)
       },
       {
-        promptKey: "pattern.prompts.step_2_rotate_90_cw_result",
-        hintKey: "pattern.hints.step_2_rotate_90_cw_result",
-        baseShape: { angle: 0, flipX: true, flipY: false },
-        correctOptionIndex: 5, // 90° + flipX (Ponta p/ direita, Azul na base)
+        promptKey: "pattern.prompts.step_2_rotate_180_result",
+        hintKey: "pattern.hints.step_2_rotate_180_result",
+        baseShape: { angle: 60, flipX: false, flipY: false },
+        correctOptionIndex: 4, // 240° (8h)
       },
     ],
     generator: {
       mode: "two_step",
       optionCount: 6,
-      shapePool: ["split_triangle", "split_shield"],
+      shapePool: ["clock_hand"],
       opPairs: [
-        ["flip_h", "rotate_90_cw"],
-        ["flip_h", "rotate_90_ccw"],
-        ["flip_v", "rotate_90_cw"],
-        ["flip_v", "rotate_90_ccw"],
+        ["rotate_60_cw", "rotate_180"],
+        ["rotate_60_ccw", "rotate_180"],
+        ["rotate_120_cw", "rotate_60_cw"],
       ],
     },
   },
   {
     difficulty: 3,
     type: "transformation",
-    shape: "split_circle",
-    promptKey: "pattern.prompts.transform_rotate_90_flip_h",
-    hintKey: "pattern.hints.transform_rotate_90_flip_h",
-    baseShape: { angle: 0, flipX: false, flipY: false },
+    shape: "clock_hand",
+    preserveColors: true,
+    promptKey: "pattern.prompts.clock_transform_sync",
+    hintKey: "pattern.hints.transform_clock_two_step",
+    baseShape: { angle: 30, flipX: false, flipY: false },
     answerOptions: [
-      { angle: 0, flipX: false, flipY: false },
+      { angle: 30, flipX: false, flipY: false },
       { angle: 90, flipX: false, flipY: false },
-      { angle: 180, flipX: false, flipY: false },
+      { angle: 150, flipX: false, flipY: false },
+      { angle: 210, flipX: false, flipY: false },
       { angle: 270, flipX: false, flipY: false },
+      { angle: 330, flipX: false, flipY: false },
     ],
-    correctOptionIndex: 1, // Meia-volta + 90° anti-horário = 90° horário
+    correctOptionIndex: 1, // 30° + 120° = 150° -> -60° = 90° (3h)
     steps: [
       {
-        promptKey: "pattern.prompts.step_1_rotate_180",
-        hintKey: "pattern.hints.step_1_rotate_180",
-        baseShape: { angle: 0, flipX: false, flipY: false },
-        correctOptionIndex: 2, // 180° (Azul na direita)
+        promptKey: "pattern.prompts.step_1_rotate_120_cw",
+        hintKey: "pattern.hints.step_1_rotate_120_cw",
+        baseShape: { angle: 30, flipX: false, flipY: false },
+        correctOptionIndex: 2, // 150° (5h)
       },
       {
-        promptKey: "pattern.prompts.step_2_rotate_90_ccw_result",
-        hintKey: "pattern.hints.step_2_rotate_90_ccw_result",
-        baseShape: { angle: 180, flipX: false, flipY: false },
-        correctOptionIndex: 1, // 90° (Azul no topo)
+        promptKey: "pattern.prompts.step_2_rotate_60_ccw_result",
+        hintKey: "pattern.hints.step_2_rotate_60_ccw_result",
+        baseShape: { angle: 150, flipX: false, flipY: false },
+        correctOptionIndex: 1, // 90° (3h)
       },
     ],
     generator: {
       mode: "two_step",
-      optionCount: 4,
-      shapePool: ["split_circle", "split_square", "split_diamond"],
+      optionCount: 6,
+      shapePool: ["clock_hand"],
       opPairs: [
-        ["rotate_180", "rotate_90_ccw"],
-        ["rotate_180", "rotate_90_cw"],
-        ["rotate_90_cw", "flip_h"],
-        ["rotate_90_ccw", "flip_v"],
+        ["rotate_120_cw", "rotate_60_ccw"],
+        ["rotate_120_ccw", "rotate_60_cw"],
+        ["rotate_120_cw", "rotate_180"],
       ],
     },
   },
-  // ── ETAPA 3+: CORES E COMPLEXIDADE ESTENDIDA (Fases 21+) ─────────────────
+  // ── ETAPA 3: CORES, DUAS ETAPAS E HÍBRIDA (Fases 21 a 30) ────────────────
   {
     stageGroup: "stage3",
     difficulty: 2,
@@ -672,7 +678,7 @@ export const LEVEL_CONFIGS = [
     },
   },
   {
-    difficulty: 3,
+    difficulty: 2,
     type: "color",
     shape: "circle",
     promptKey: "pattern.prompts.color_pairs",
@@ -692,7 +698,7 @@ export const LEVEL_CONFIGS = [
     },
   },
   {
-    difficulty: 3,
+    difficulty: 2,
     type: "color",
     shape: "circle",
     promptKey: "pattern.prompts.color_intercalated",
@@ -709,6 +715,132 @@ export const LEVEL_CONFIGS = [
     generator: {
       colorRule: "intercalated",
       missingIndexCandidates: [2, 4, 5],
+    },
+  },
+  {
+    difficulty: 3,
+    type: "color",
+    shape: "circle",
+    promptKey: "pattern.prompts.color_growing_run",
+    hintKey: "pattern.hints.color_growing_run",
+    sequence: [
+      COLORS.RED,
+      COLORS.BLUE,
+      COLORS.BLUE,
+      COLORS.GREEN,
+      COLORS.GREEN,
+    ],
+    answerOptions: [COLORS.RED, COLORS.BLUE, COLORS.GREEN, COLORS.YELLOW],
+    correctOptionIndex: 2, // Verde (1×A, 2×B, 3×C)
+    generator: {
+      colorRule: "growing_run",
+      missingIndexCandidates: [2, 4, 5],
+    },
+  },
+  {
+    difficulty: 3,
+    type: "color",
+    shape: "circle",
+    promptKey: "pattern.prompts.color_cycle_4",
+    hintKey: "pattern.hints.color_cycle_4",
+    sequence: [
+      COLORS.RED,
+      COLORS.BLUE,
+      COLORS.GREEN,
+      COLORS.YELLOW,
+      COLORS.RED,
+    ],
+    answerOptions: [
+      COLORS.RED,
+      COLORS.BLUE,
+      COLORS.GREEN,
+      COLORS.YELLOW,
+      COLORS.PURPLE,
+    ],
+    correctOptionIndex: 1, // Azul
+    generator: {
+      colorRule: "cycle_4",
+      missingIndexCandidates: [4, 5],
+    },
+  },
+  {
+    difficulty: 3,
+    type: "color",
+    shape: "circle",
+    promptKey: "pattern.prompts.color_double_interleave",
+    hintKey: "pattern.hints.color_double_interleave",
+    sequence: [
+      COLORS.RED,
+      COLORS.GREEN,
+      COLORS.BLUE,
+      COLORS.GREEN,
+      COLORS.RED,
+      COLORS.GREEN,
+    ],
+    answerOptions: [COLORS.RED, COLORS.BLUE, COLORS.GREEN, COLORS.YELLOW],
+    correctOptionIndex: 1, // Azul (trilha ímpar alterna RED/BLUE, par fixa GREEN)
+    generator: {
+      colorRule: "double_interleave",
+      missingIndexCandidates: [4, 5, 6],
+    },
+  },
+  {
+    difficulty: 3,
+    type: "color",
+    shape: "circle",
+    promptKey: "pattern.prompts.color_two_step",
+    hintKey: "pattern.hints.color_two_step",
+    fullSequence: [
+      COLORS.RED,
+      COLORS.BLUE,
+      COLORS.GREEN,
+      COLORS.RED,
+      COLORS.BLUE,
+      COLORS.GREEN,
+    ],
+    sequence: [COLORS.RED, COLORS.BLUE, COLORS.GREEN, COLORS.RED, COLORS.BLUE],
+    answerOptions: [COLORS.RED, COLORS.BLUE, COLORS.GREEN, COLORS.YELLOW],
+    correctOptionIndex: 2,
+    steps: [
+      {
+        promptKey: "pattern.prompts.color_step_1",
+        hintKey: "pattern.hints.color_cycle_3",
+        missingIndex: 4,
+        correctOptionIndex: 1,
+      },
+      {
+        promptKey: "pattern.prompts.color_step_2",
+        hintKey: "pattern.hints.color_cycle_3",
+        missingIndex: 5,
+        correctOptionIndex: 2,
+      },
+    ],
+    generator: {
+      colorRule: "color_two_step",
+    },
+  },
+  {
+    difficulty: 3,
+    type: "color",
+    shape: "circle",
+    hybridRotation: true,
+    promptKey: "pattern.prompts.color_rotation_hybrid",
+    hintKey: "pattern.hints.color_rotation_hybrid_cw",
+    sequence: [
+      { color: COLORS.RED, angle: 0 },
+      { color: COLORS.BLUE, angle: 90 },
+      { color: COLORS.GREEN, angle: 180 },
+      { color: COLORS.RED, angle: 270 },
+    ],
+    answerOptions: [
+      { color: COLORS.BLUE, angle: 0 },
+      { color: COLORS.BLUE, angle: 90 },
+      { color: COLORS.GREEN, angle: 0 },
+      { color: COLORS.RED, angle: 180 },
+    ],
+    correctOptionIndex: 0,
+    generator: {
+      colorRule: "color_rotation_hybrid",
     },
   },
 ];

@@ -32,8 +32,8 @@ import { resolveVisualHintForLevel } from "../game/data/tutorialsConfig";
 
 const INACTIVITY_HINT_DELAY_MS = 8000;
 
-const NORMAL_CHALLENGE_LEVELS = [1, 2, 3, 5, 8, 11, 12, 13, 14, 21];
-const HARD_CHALLENGE_LEVELS = [16, 17, 18, 19, 20, 21, 22, 23, 24, 25];
+const NORMAL_CHALLENGE_LEVELS = [1, 3, 4, 5, 6, 11, 12, 14, 21, 22];
+const HARD_CHALLENGE_LEVELS = [8, 9, 10, 16, 17, 19, 20, 26, 29, 30];
 
 const props = defineProps({
   /** true quando aberto pelo Modo História (progresso vem da story store). */

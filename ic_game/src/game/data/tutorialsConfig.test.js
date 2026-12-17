@@ -186,26 +186,26 @@ test("TUTORIALS_CONFIG: spatial_orientation e spatial_reflection seguem fluxo Le
   ]);
 });
 
-test("resolveVisualHintForLevel: retorna o card visual do Rardi para fases espaciais e null para fases de cor", () => {
+test("resolveVisualHintForLevel: retorna o card visual do Rardi para fases espaciais/relógio e null para cores puras", () => {
   // Fase 1 (90° Horário)
   const hintL1 = resolveVisualHintForLevel(LEVEL_CONFIGS[0], 0);
   assert.ok(hintL1);
   assert.equal(hintL1.concept, "rotate_cw");
 
-  // Fase 2 (90° Horário)
+  // Fase 2 (-90° Anti-horário)
   const hintL2 = resolveVisualHintForLevel(LEVEL_CONFIGS[1], 0);
   assert.ok(hintL2);
-  assert.equal(hintL2.concept, "rotate_cw");
+  assert.equal(hintL2.concept, "rotate_ccw");
 
-  // Fase 3 (90° Anti-horário)
-  const hintL3 = resolveVisualHintForLevel(LEVEL_CONFIGS[2], 0);
-  assert.ok(hintL3);
-  assert.equal(hintL3.concept, "rotate_ccw");
+  // Fase 4 (+30° / 1h no relógio)
+  const hintL4 = resolveVisualHintForLevel(LEVEL_CONFIGS[3], 0);
+  assert.ok(hintL4);
+  assert.equal(hintL4.concept, "rotate_30");
 
-  // Fase 10 (-45° Anti-horário)
+  // Fase 10 (Ciclo composto no relógio)
   const hintL10 = resolveVisualHintForLevel(LEVEL_CONFIGS[9], 0);
   assert.ok(hintL10);
-  assert.equal(hintL10.concept, "rotate_ccw_45");
+  assert.equal(hintL10.concept, "rotate_clock_pattern");
   assert.equal(hintL10.tutorialId, "spatial_orientation");
 
   // Fase 11 (90° Horário dentro de transformation -> deve abrir tutorial de Rotação)
@@ -224,9 +224,19 @@ test("resolveVisualHintForLevel: retorna o card visual do Rardi para fases espac
   assert.ok(hintL14);
   assert.equal(hintL14.concept, "flip_v");
 
-  // Fase 21 (Padrão de Cores -> não deve exibir post-it espacial do Rardi)
+  // Fase 19 passo 1 (+60° no relógio)
+  const hintL19Step1 = resolveVisualHintForLevel(LEVEL_CONFIGS[18], 0);
+  assert.ok(hintL19Step1);
+  assert.equal(hintL19Step1.concept, "rotate_60");
+
+  // Fase 21 (Padrão de Cores puro -> não deve exibir post-it espacial do Rardi)
   const hintL21 = resolveVisualHintForLevel(LEVEL_CONFIGS[20], 0);
   assert.equal(hintL21, null);
+
+  // Fase 30 (Híbrida Cor + Rotação -> exibe apoio de rotação)
+  const hintL30 = resolveVisualHintForLevel(LEVEL_CONFIGS[29], 0);
+  assert.ok(hintL30);
+  assert.equal(hintL30.concept, "rotate_cw");
 });
 
 test("VISUAL_CONCEPT_CARDS: todos os cards e sketches possuem chaves i18n válidas em pt-BR.json", () => {

@@ -298,3 +298,16 @@ Para futuras expansões do `MatrixMirror` (pós-Etapa 5 ou modos avançados), os
    - Exigir reflexão espacial combinada com critério de posição (ex.: *"Espelhe o padrão original na vertical, mas marque apenas o que cair nas colunas ímpares"*).
 4. **Modo Rascunho / Lápis no Canvas (Evolução de UX):**
    - Introduzir um alternador opcional de rascunho (ou toque longo) permitindo marcar células candidatas em estado visual neutro/cinza antes de consolidar os post-its definitivos.
+
+---
+
+## 9. Especificação Futura: Enunciados Elaborados e Planejamento no Canvas (`PatternRecognition`)
+
+Para evoluir a profundidade cognitiva sem retomar a repetitividade de sequências idênticas, futuras atualizações de `PatternRecognition` devem explorar:
+
+1. **Enunciados Situacionais Multi-Restrição:**
+   - Problemas contextualizados como auditorias da Logicompany (ex.: calibração de relógios em turnos ou sequências com condição dupla), estimulando o jogador a reordenar e comparar peças na bandeja (`TrayArrangement`) antes de confirmar no slot `?`.
+2. **Aritmética Angular Composta no Relógio:**
+   - Combinar múltiplos de $30^\circ$ (`1h = 30°`) e $45^\circ$ em regras de aceleração (`+1h, +2h, +3h…`), regressão ou ciclos assimétricos de 3 passos (`+2h, +2h, -1h`).
+3. **Sequências Multidimensionais (Híbridas):**
+   - Expandir a mecânica híbrida (`color_rotation_hybrid`) para combinar até 3 variáveis visuais (Cor + Símbolo + Ângulo ou Cor + Espelho) em 2 etapas encadeadas no Modo Hard.
