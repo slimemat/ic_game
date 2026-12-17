@@ -37,7 +37,7 @@ const CLOUD_CONFIG = {
  */
 export default class MatrixMirrorScene extends Phaser.Scene {
   /**
-   * @param {(correct:number,total:number)=>void} onMatchUpdate
+   * @param {(marked:number,target:number)=>void} onMatchUpdate
    * @param {()=>void} onWin
    * @param {(msg:string,opts:{isMistake:boolean})=>void} [onError]
    */
@@ -373,17 +373,6 @@ export default class MatrixMirrorScene extends Phaser.Scene {
     };
 
     if (this.isSelectMode()) {
-      this.trackUi(
-        this.add
-          .text(
-            layout.centerX,
-            layout.bottomLabelY,
-            t("canvas.matrix.select"),
-            labelStyle,
-          )
-          .setOrigin(0.5, 1),
-      );
-
       this.playerContainer = this.track(
         this.add.container(layout.centerX, layout.bottomPanelY),
       );
@@ -394,6 +383,7 @@ export default class MatrixMirrorScene extends Phaser.Scene {
         COLORS.PLAYER,
         true,
         animateIn,
+        { showCoords: true, dimensionTag: true },
       );
       return;
     }
@@ -436,6 +426,7 @@ export default class MatrixMirrorScene extends Phaser.Scene {
       COLORS.ORIGINAL,
       false,
       animateIn,
+      { showCoords: true, dimensionTag: true },
     );
     this.drawMatrix(
       this.playerContainer,
@@ -444,6 +435,7 @@ export default class MatrixMirrorScene extends Phaser.Scene {
       COLORS.PLAYER,
       true,
       animateIn,
+      { showCoords: false, dimensionTag: false },
     );
   }
 
@@ -451,7 +443,11 @@ export default class MatrixMirrorScene extends Phaser.Scene {
   drawMirror(layout) {
     const { centerX, mirrorY, mirrorW: w, mirrorH: h } = layout;
     const axis = this.levelData?.axis || "vertical";
-    const axisSymbol = axis === "vertical" ? "⇅" : "⇄";
+    const axisLabel = t(
+      axis === "vertical"
+        ? "canvas.matrix.axis_vertical"
+        : "canvas.matrix.axis_horizontal",
+    );
 
     const frame = this.add.graphics();
     frame.fillStyle(0xe0f2fe, 0.3);
@@ -471,17 +467,24 @@ export default class MatrixMirrorScene extends Phaser.Scene {
       .setAlpha(0);
     this.mirrorGlint = glint;
 
-    const badgeBg = this.add
-      .rectangle(0, 0, 34, h + 4, 0x0f172a, 0.9)
-      .setStrokeStyle(1.5, 0x38bdf8, 0.85);
     const badgeText = this.add
-      .text(0, 0, axisSymbol, {
+      .text(0, 0, axisLabel, {
         fontFamily: FONT_MAIN,
-        fontSize: `${Math.max(13, h * 0.65)}px`,
+        fontSize: `${Math.max(10, Math.round(h * 0.56))}px`,
         fontStyle: "bold",
         color: "#38bdf8",
       })
       .setOrigin(0.5);
+    const badgeBg = this.add
+      .rectangle(
+        0,
+        0,
+        Math.max(76, badgeText.width + 16),
+        h + 4,
+        0x0f172a,
+        0.92,
+      )
+      .setStrokeStyle(1.5, 0x38bdf8, 0.85);
 
     this.trackUi(
       this.add.container(centerX, mirrorY, [frame, glint, badgeBg, badgeText]),
@@ -490,24 +493,83 @@ export default class MatrixMirrorScene extends Phaser.Scene {
 
   /**
    * Cada célula = slot "afundado" (sempre visível) + post-it (aparece quando ligada)
-   * + coordenada + área de toque do tamanho total do espaçamento (sem "zonas mortas").
+   * + coordenada opcional + área de toque do tamanho total do espaçamento (sem "zonas mortas").
    */
-  drawMatrix(container, grid, layout, palette, isInteractive, animateIn) {
+  drawMatrix(
+    container,
+    grid,
+    layout,
+    palette,
+    isInteractive,
+    animateIn,
+    { showCoords = true, dimensionTag = false } = {},
+  ) {
     const { rows, cols, spacing, size, pad } = layout;
+    const panelW = cols * spacing + pad * 2;
+    const panelH = rows * spacing + pad * 2;
     const startX = -(cols * spacing) / 2 + spacing / 2;
     const startY = -(rows * spacing) / 2 + spacing / 2;
 
     const panel = this.add
-      .rectangle(
-        0,
-        0,
-        cols * spacing + pad * 2,
-        rows * spacing + pad * 2,
-        COLORS.PANEL,
-        COLORS.PANEL_ALPHA,
-      )
+      .rectangle(0, 0, panelW, panelH, COLORS.PANEL, COLORS.PANEL_ALPHA)
       .setStrokeStyle(2, 0xffffff, 0.18);
     container.add(panel);
+
+    if (dimensionTag) {
+      const subText = `${rows}×${cols}`;
+      const placeAtSide = !this.isSelectMode() && panelW < 150;
+      const subStyle = {
+        fontFamily: FONT_MAIN,
+        fontSize: `${Math.max(10, Math.round(layout.labelSize * 0.72))}px`,
+        fontStyle: "bold",
+        color: "#e2e8f0",
+        stroke: "#0f172a",
+        strokeThickness: 2,
+      };
+      const letterStyle = {
+        fontFamily: FONT_MAIN,
+        fontSize: `${Math.max(12, Math.round(layout.labelSize * 0.95))}px`,
+        fontStyle: "bold italic",
+        color: "#e2e8f0",
+        stroke: "#0f172a",
+        strokeThickness: 2,
+      };
+
+      let dimLetter;
+      let dimSub;
+      if (placeAtSide) {
+        dimLetter = this.add
+          .text(panelW / 2 + 8, -panelH / 2 + 12, "A", letterStyle)
+          .setOrigin(0, 1)
+          .setAlpha(0.75);
+        dimSub = this.add
+          .text(
+            panelW / 2 + 8 + dimLetter.width + 1,
+            -panelH / 2 + 14,
+            subText,
+            subStyle,
+          )
+          .setOrigin(0, 1)
+          .setAlpha(0.75);
+      } else {
+        dimSub = this.add
+          .text(panelW / 2 - 2, -panelH / 2 - 4, subText, subStyle)
+          .setOrigin(1, 1)
+          .setAlpha(0.75);
+        dimLetter = this.add
+          .text(
+            panelW / 2 - 2 - dimSub.width - 1,
+            -panelH / 2 - 6,
+            "A",
+            letterStyle,
+          )
+          .setOrigin(1, 1)
+          .setAlpha(0.75);
+      }
+
+      container.add([dimLetter, dimSub]);
+      this.uiObjects.push(dimLetter, dimSub);
+    }
 
     for (let r = 0; r < rows; r++) {
       for (let c = 0; c < cols; c++) {
@@ -519,18 +581,21 @@ export default class MatrixMirrorScene extends Phaser.Scene {
           .setStrokeStyle(1.5, 0xffffff, 0.25);
 
         const piece = createPostIt(this, x, y, size, palette);
+        container.add([slot, piece.container]);
 
-        const label = this.add
-          .text(x, y + piece.stripH * 0.2, `${r + 1},${c + 1}`, {
-            fontFamily: FONT_MAIN,
-            fontSize: `${Math.max(11, size * 0.26)}px`,
-            fontStyle: "bold",
-            color: COLORS.TEXT_OFF,
-          })
-          .setOrigin(0.5);
-
-        container.add([slot, piece.container, label]);
-        this.labels.push(label);
+        let label = null;
+        if (showCoords) {
+          label = this.add
+            .text(x, y + piece.stripH * 0.2, `${r + 1},${c + 1}`, {
+              fontFamily: FONT_MAIN,
+              fontSize: `${Math.max(11, size * 0.26)}px`,
+              fontStyle: "bold",
+              color: COLORS.TEXT_OFF,
+            })
+            .setOrigin(0.5);
+          container.add(label);
+          this.labels.push(label);
+        }
 
         const cell = { r, c, x, y, slot, piece, label, isOn: false };
         this.setCellOn(cell, grid[r][c] === 1, {
@@ -558,7 +623,9 @@ export default class MatrixMirrorScene extends Phaser.Scene {
     cell.isOn = isOn;
 
     this.tweens.killTweensOf(node);
-    cell.label.setColor(isOn ? COLORS.TEXT_ON : COLORS.TEXT_OFF);
+    if (cell.label) {
+      cell.label.setColor(isOn ? COLORS.TEXT_ON : COLORS.TEXT_OFF);
+    }
 
     if (isOn) {
       node.setVisible(true);
@@ -670,6 +737,26 @@ export default class MatrixMirrorScene extends Phaser.Scene {
 
   // --- RESULTADO ---------------------------------------------------------
 
+  countMarked() {
+    let marked = 0;
+    for (const row of this.playerGrid) {
+      for (const cell of row) {
+        if (cell === 1) marked++;
+      }
+    }
+    return marked;
+  }
+
+  countTarget() {
+    let target = 0;
+    for (const row of this.expectedGrid) {
+      for (const cell of row) {
+        if (cell === 1) target++;
+      }
+    }
+    return target;
+  }
+
   countMatches() {
     const { rows, cols } = this.levelData.dimensions;
     let correct = 0;
@@ -682,8 +769,7 @@ export default class MatrixMirrorScene extends Phaser.Scene {
   }
 
   updateSync() {
-    const { correct, total } = this.countMatches();
-    this.onMatchUpdate?.(correct, total);
+    this.onMatchUpdate?.(this.countMarked(), this.countTarget());
   }
 
   checkAnswer() {

@@ -283,3 +283,18 @@ A camada futura de estilos de aprendizagem (baseada em pesquisa de mestrado/IC) 
 - Manter 100% das strings de UI e narrativa em `ic_game/src/locales/pt-BR.json` (e `pythonBlocks/pt-BR.json`) seguindo `documentacao/frontend_i18n.md`.
 - Respeitar `settings.reducedMotion` nas novas animações de transição de dia e modais.
 - Garantir migração retrocompatível de `localStorage` para usuários com saves anteriores (`v1`/`v2`).
+
+---
+
+## 8. Especificação Futura: Enunciados Elaborados e Raciocínio no Canvas (Matrizes)
+
+Para futuras expansões do `MatrixMirror` (pós-Etapa 5 ou modos avançados), os novos enunciados devem incentivar o uso do canvas do Phaser como ferramenta de planejamento e dedução, evitando resolução mecânica apressada:
+
+1. **Regras Compostas com Exceção / Interseção:**
+   - Combinar predicados numéricos simples com restrições posicionais (ex.: *"Selecione as células onde Linha + Coluna seja par, exceto na primeira e na última linha"* ou *"Marque onde Linha × Coluna ≥ 8 apenas nas colunas ímpares"*).
+2. **Enunciados Situacionais (Auditorias da Logicompany):**
+   - Mini-problemas ligados à operação da empresa (ex.: *"No painel de backup, ative a diagonal principal e todas as células imediatamente acima dela, deixando a última coluna vazia"*).
+3. **Espelho com Filtro (2 Etapas Mentais):**
+   - Exigir reflexão espacial combinada com critério de posição (ex.: *"Espelhe o padrão original na vertical, mas marque apenas o que cair nas colunas ímpares"*).
+4. **Modo Rascunho / Lápis no Canvas (Evolução de UX):**
+   - Introduzir um alternador opcional de rascunho (ou toque longo) permitindo marcar células candidatas em estado visual neutro/cinza antes de consolidar os post-its definitivos.

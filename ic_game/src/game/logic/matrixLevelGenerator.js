@@ -26,19 +26,45 @@ function isVerticallySymmetric(grid) {
   return true;
 }
 
+function isHorizontallySymmetric(grid) {
+  for (const row of grid) {
+    const cols = row.length;
+    for (let c = 0; c < Math.floor(cols / 2); c++) {
+      if (row[c] !== row[cols - 1 - c]) return false;
+    }
+  }
+  return true;
+}
+
 /**
- * Gera uma matriz aleatória para espelhamento vertical garantindo:
+ * Espelha uma matriz segundo o eixo escolhido ('vertical' ou 'horizontal').
+ */
+export function mirrorGrid(grid, axis = "vertical") {
+  if (axis === "horizontal") {
+    return grid.map((row) => [...row].reverse());
+  }
+  return [...grid].reverse().map((row) => [...row]);
+}
+
+/**
+ * Gera uma matriz aleatória para espelhamento ('vertical' ou 'horizontal') garantindo:
  *   - densidade dentro de [minOn, maxOn]
- *   - assimetria vertical (quando rows >= 2) para evitar tabuleiros já resolvidos
+ *   - assimetria no eixo ativo para evitar tabuleiros já resolvidos
  */
 export function generateMirrorGrid(
   rows,
   cols,
-  { minOn = 1, maxOn = rows * cols - 1, rng = Math.random } = {},
+  {
+    minOn = 1,
+    maxOn = rows * cols - 1,
+    axis = "vertical",
+    rng = Math.random,
+  } = {},
 ) {
   const total = rows * cols;
   const safeMin = Math.max(1, Math.min(minOn, total - 1));
   const safeMax = Math.max(safeMin, Math.min(maxOn, total - 1));
+  const canCheckAsymmetry = axis === "horizontal" ? cols >= 2 : rows >= 2;
 
   for (let attempt = 0; attempt < 40; attempt++) {
     const targetOn = randomInt(safeMin, safeMax, rng);
@@ -54,10 +80,15 @@ export function generateMirrorGrid(
       grid[Math.floor(idx / cols)][idx % cols] = 1;
     }
 
-    if (rows < 2 || !isVerticallySymmetric(grid)) {
+    const isSymmetric =
+      axis === "horizontal"
+        ? isHorizontallySymmetric(grid)
+        : isVerticallySymmetric(grid);
+
+    if (!canCheckAsymmetry || !isSymmetric) {
       return {
         input: grid,
-        expected: [...grid].reverse().map((row) => [...row]),
+        expected: mirrorGrid(grid, axis),
       };
     }
   }
@@ -96,13 +127,16 @@ export function resolveMatrixLevel(levelTemplate, rng = Math.random) {
   const { rows, cols } = levelTemplate.dimensions;
 
   if (mode === "mirror") {
+    const axis = levelTemplate.axis || "vertical";
     const generated = generateMirrorGrid(rows, cols, {
       ...(levelTemplate.density || {}),
+      axis,
       rng,
     });
     if (generated) {
       return {
         ...levelTemplate,
+        axis,
         input: generated.input,
         expected: generated.expected,
         promptParams: {},
@@ -110,6 +144,7 @@ export function resolveMatrixLevel(levelTemplate, rng = Math.random) {
     }
     return {
       ...levelTemplate,
+      axis,
       input: toGrid(levelTemplate.input),
       expected: toGrid(levelTemplate.expected),
       promptParams: {},

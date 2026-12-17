@@ -91,8 +91,8 @@ function getStartLevel() {
 }
 
 const currentLevel = ref(getStartLevel());
-const correctBlocks = ref(0);
-const totalBlocks = ref(0);
+const markedBlocks = ref(0);
+const targetBlocks = ref(0);
 
 const performance = useStagePerformance({
   storyMode: () => props.storyMode,
@@ -142,10 +142,6 @@ const currentVisualHint = computed(() => {
   const concept = currentLevelData.value?.visualHintConcept;
   return concept ? VISUAL_CONCEPT_CARDS[concept] || null : null;
 });
-
-const isSynced = computed(
-  () => totalBlocks.value > 0 && correctBlocks.value === totalBlocks.value,
-);
 
 const isGameInputLocked = computed(
   () =>
@@ -231,9 +227,9 @@ onMounted(() => {
     currentLevel.value = getStartLevel();
   }
 
-  const handleMatchUpdate = (correct, total) => {
-    correctBlocks.value = correct;
-    totalBlocks.value = total;
+  const handleMatchUpdate = (marked, target) => {
+    markedBlocks.value = marked;
+    targetBlocks.value = target;
   };
 
   const handleWin = () => {
@@ -421,11 +417,11 @@ const triggerWarning = (msg, type = "info") => {
       @pause="pauseGame"
     >
       <template #prompt-extra>
-        <div class="matrix-sync-pill" :class="{ 'is-synced': isSynced }">
+        <div class="matrix-sync-pill">
           {{
             $t("matrix.sync", {
-              correct: correctBlocks,
-              total: totalBlocks,
+              marked: markedBlocks,
+              target: targetBlocks,
             })
           }}
         </div>
@@ -505,7 +501,7 @@ const triggerWarning = (msg, type = "info") => {
       <template #stats>
         <div>
           <p>{{ $t("matrix.stats_level", { num: stageLevel }) }}</p>
-          <p>{{ $t("matrix.stats_blocks", { total: totalBlocks }) }}</p>
+          <p>{{ $t("matrix.stats_blocks", { total: targetBlocks }) }}</p>
           <p>
             {{
               $t("global.modals.stats_mistakes", {
@@ -554,16 +550,6 @@ const triggerWarning = (msg, type = "info") => {
   font-size: clamp(0.78rem, 2.5vw, 0.88rem);
   font-weight: 700;
   color: var(--hud-text-muted, #cbd5e1);
-  transition:
-    color 0.2s ease,
-    border-color 0.2s ease,
-    background-color 0.2s ease;
-}
-
-.matrix-sync-pill.is-synced {
-  color: var(--hud-step-done-color, #4ade80);
-  border-color: var(--hud-step-done-border, rgba(74, 222, 128, 0.5));
-  background: var(--hud-step-done-bg, rgba(16, 185, 129, 0.16));
 }
 
 .matrix-bottom-actions {

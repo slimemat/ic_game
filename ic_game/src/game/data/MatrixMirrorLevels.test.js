@@ -36,24 +36,17 @@ test("MatrixMirror LEVELS: dimensões, grades e chaves i18n são válidas", () =
       assert.equal(input.length, level.dimensions.rows);
       assert.equal(input[0].length, level.dimensions.cols);
 
-      assert.ok(
-        level.axis === "horizontal" || level.axis === "vertical",
-        `Eixo inválido em ${level.i18nKey}`,
+      assert.equal(
+        level.axis,
+        "vertical",
+        `Fase mirror ${level.i18nKey} deve usar apenas eixo vertical (foco mobile)`,
       );
 
-      if (level.axis === "vertical") {
-        assert.deepEqual(
-          expected,
-          [...input].reverse(),
-          `Espelhamento vertical incorreto em ${level.i18nKey}`,
-        );
-      } else {
-        assert.deepEqual(
-          expected,
-          input.map((row) => [...row].reverse()),
-          `Espelhamento horizontal incorreto em ${level.i18nKey}`,
-        );
-      }
+      assert.deepEqual(
+        expected,
+        [...input].reverse(),
+        `Espelhamento vertical incorreto em ${level.i18nKey}`,
+      );
     } else {
       const activeCount = expected.flat().filter((cell) => cell === 1).length;
       assert.ok(
@@ -78,6 +71,26 @@ test("MatrixMirror LEVELS: dimensões, grades e chaves i18n são válidas", () =
       VISUAL_CONCEPT_CARDS[level.visualHintConcept],
       `Concept card ausente: ${level.visualHintConcept}`,
     );
+
+    if (mode === "mirror") {
+      assert.notEqual(
+        level.visualHintConcept,
+        "matrix_coords",
+        `Fase mirror ${level.i18nKey} não deve usar visualHintConcept 'matrix_coords'`,
+      );
+    }
+
+    const levelTexts = [
+      getByPath(ptBr, `${level.i18nKey}.title`),
+      getByPath(ptBr, `${level.i18nKey}.description`),
+      getByPath(ptBr, level.hintKey),
+    ];
+    for (const txt of levelTexts) {
+      assert.ok(
+        !/[⇅⇄]/.test(txt) && !/desliz/i.test(txt),
+        `Texto da fase ${level.i18nKey} contém seta ou menção a deslizar: "${txt}"`,
+      );
+    }
   }
 });
 
