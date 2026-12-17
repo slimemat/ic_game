@@ -59,6 +59,19 @@ test("resolveChallengesList: desbloqueia progressivamente pela história e via U
   assert.equal(pattern.unlock.unlocked, true);
   assert.equal(pattern.hardUnlock.unlocked, false);
 
+  const charadeLocked = afterStage1.find((g) => g.id === "charade-game");
+  assert.equal(charadeLocked.unlock.unlocked, false);
+
+  const afterDevAttempt = resolveChallengesList({
+    totalXp: 2000,
+    currentRankId: "junior_analyst",
+    hasAttemptedDevTrack: true,
+    devTrackStatus: "in_progress",
+  });
+  const charadeUnlocked = afterDevAttempt.find((g) => g.id === "charade-game");
+  assert.equal(charadeUnlocked.unlock.unlocked, true);
+  assert.equal(charadeUnlocked.unlock.unlockedByCheat, false);
+
   const cheated = resolveChallengesList({
     totalXp: 0,
     currentRankId: "intern",

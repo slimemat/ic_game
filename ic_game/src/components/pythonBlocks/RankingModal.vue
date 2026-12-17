@@ -132,10 +132,11 @@ onBeforeUnmount(() => window.removeEventListener("keydown", aoTecla));
   flex-direction: column;
   width: min(640px, 100%);
   max-height: 92vh;
-  background: var(--pb-painel);
-  border: 1px solid #5a2a2f;
+  background: var(--os-window-body-bg, #ffffff);
+  color: var(--os-text-primary, #0f172a);
+  border: 2px solid var(--os-window-border, #cbd5e1);
   border-radius: 14px;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.48);
 }
 .rank__topo {
   display: flex;
@@ -150,14 +151,14 @@ onBeforeUnmount(() => window.removeEventListener("keydown", aoTecla));
 .rank__fechar {
   border: 0;
   background: transparent;
-  color: var(--pb-texto-suave);
+  color: var(--os-text-muted, #64748b);
   font-size: 1.6rem;
   line-height: 1;
   cursor: pointer;
 }
 .rank__aviso {
   margin: 6px 20px 0;
-  color: var(--pb-texto-suave);
+  color: var(--os-text-muted, #64748b);
   font-size: 0.85rem;
 }
 .rank__corpo {
@@ -170,7 +171,8 @@ onBeforeUnmount(() => window.removeEventListener("keydown", aoTecla));
 
 .rank__desafio {
   padding: 12px 14px;
-  background: #14202e;
+  background: var(--os-stats-bg, #f8fafc);
+  border: 1px solid var(--os-stats-border, #e2e8f0);
   border-radius: 10px;
   animation: pb-rank-item 0.32s ease-out both;
 }
@@ -185,7 +187,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", aoTecla));
 .rank__limite {
   font-size: 0.75rem;
   font-weight: 400;
-  color: var(--pb-texto-suave);
+  color: var(--os-text-muted, #64748b);
 }
 
 .rank__tabela {
@@ -199,25 +201,28 @@ onBeforeUnmount(() => window.removeEventListener("keydown", aoTecla));
   font-size: 0.7rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--pb-texto-suave);
+  color: var(--os-text-muted, #64748b);
 }
 .rank__tabela td {
   padding: 5px 8px;
-  border-top: 1px solid #1f2a37;
+  border-top: 1px solid var(--os-divider, rgba(148, 163, 184, 0.25));
 }
 .rank__melhor td {
-  color: #ffd166;
+  color: #d97706;
   font-weight: 700;
 }
+:global([data-ui-theme="tech-no-logic"]) .rank__melhor td {
+  color: #ffd166;
+}
 .rank__ok {
-  color: var(--pb-ok);
+  color: #16a34a;
 }
 .rank__atraso {
-  color: var(--pb-erro);
+  color: #dc2626;
 }
 .rank__vazio {
   margin: 0;
-  color: var(--pb-texto-suave);
+  color: var(--os-text-muted, #64748b);
   font-size: 0.9rem;
 }
 
@@ -229,18 +234,21 @@ onBeforeUnmount(() => window.removeEventListener("keydown", aoTecla));
 }
 .rank__limpar {
   padding: 8px 14px;
-  border: 1px solid #5a2a2f;
+  border: 1px solid rgba(239, 68, 68, 0.45);
   border-radius: 8px;
   background: transparent;
-  color: #ff8a8a;
+  color: #dc2626;
   cursor: pointer;
+}
+:global([data-ui-theme="tech-no-logic"]) .rank__limpar {
+  color: #ff8a8a;
 }
 .rank__ok-btn {
   padding: 8px 22px;
   border: 0;
   border-radius: 8px;
-  background: var(--pb-ok);
-  color: #06210f;
+  background: var(--os-card-border-accent, #0284c7);
+  color: #ffffff;
   font-weight: 700;
   cursor: pointer;
 }

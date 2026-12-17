@@ -94,3 +94,12 @@ registerCheat("DEVMODE", {
   feedbackOnKey: "hub.cheats.codes.dev_mode.enabled",
   feedbackOffKey: "hub.cheats.codes.dev_mode.disabled",
 });
+
+registerCheat("ALWAYSRIGHT", {
+  id: "always_right",
+  toggleable: true,
+  labelKey: "hub.cheats.codes.always_right.label",
+  descriptionKey: "hub.cheats.codes.always_right.desc",
+  feedbackOnKey: "hub.cheats.codes.always_right.enabled",
+  feedbackOffKey: "hub.cheats.codes.always_right.disabled",
+});

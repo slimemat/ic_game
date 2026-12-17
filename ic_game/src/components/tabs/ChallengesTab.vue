@@ -2,6 +2,7 @@
 import { computed, reactive } from "vue";
 import { resolveChallengesList } from "../../game/data/challengesCatalog";
 import { useUnlockContext } from "../../composables/useUnlockContext";
+import { useStoryStore } from "../../stores/story";
 import LobbySectionHeader from "../ui/lobby/LobbySectionHeader.vue";
 import AeroGlassCard from "../ui/lobby/AeroGlassCard.vue";
 import ChallengeThumbnail from "../ui/lobby/ChallengeThumbnail.vue";
@@ -10,10 +11,24 @@ import AppIcon from "../ui/AppIcon.vue";
 
 const emit = defineEmits(["select-game"]);
 
+const story = useStoryStore();
 const { unlockContext } = useUnlockContext();
 const selectedDifficultyByGame = reactive({});
 
 const challenges = computed(() => resolveChallengesList(unlockContext.value));
+const isDevTrackFocusActive = computed(
+  () =>
+    story.devTrackStatus === "in_progress" &&
+    !unlockContext.value.cheats.unlockAllLevels,
+);
+
+function isFocusedOut(game) {
+  return isDevTrackFocusActive.value && game.id !== "python-blocks";
+}
+
+function isCardPlayable(game) {
+  return game.unlock.unlocked && !isFocusedOut(game);
+}
 
 function getSelectedDifficulty(game) {
   if (!game.supportsHard) return "normal";
@@ -42,13 +57,25 @@ function isLaunchUnlockedByCheat(game) {
 }
 
 function handlePlay(game) {
-  if (!game.unlock.unlocked) return;
+  if (!isCardPlayable(game)) return;
   const difficulty = getSelectedDifficulty(game);
   emit("select-game", {
     gameId: game.id,
     difficulty,
     unlockedByCheat: isLaunchUnlockedByCheat(game),
   });
+}
+
+function resumeDevTrack() {
+  emit("select-game", {
+    gameId: "python-blocks",
+    difficulty: "normal",
+    unlockedByCheat: false,
+  });
+}
+
+function pauseDevTrackFocus() {
+  story.pauseDevTrack();
 }
 </script>
 
@@ -59,18 +86,51 @@ function handlePlay(game) {
       :subtitle="$t('hub.challenges.subtitle')"
     />
 
+    <AeroGlassCard
+      v-if="isDevTrackFocusActive"
+      padding="sm"
+      class="dev-focus-banner"
+    >
+      <div class="dev-focus-banner__copy">
+        <strong class="dev-focus-banner__title">
+          <AppIcon name="code" :size="15" />
+          <span>{{ $t("hub.challenges.dev_focus_banner_title") }}</span>
+        </strong>
+        <p class="dev-focus-banner__desc">
+          {{ $t("hub.challenges.dev_focus_banner_desc") }}
+        </p>
+      </div>
+      <div class="dev-focus-banner__actions">
+        <AeroActionButton
+          variant="primary"
+          size="sm"
+          icon="play"
+          @click="resumeDevTrack"
+        >
+          {{ $t("hub.challenges.dev_focus_resume_btn") }}
+        </AeroActionButton>
+        <AeroActionButton
+          variant="secondary"
+          size="sm"
+          @click="pauseDevTrackFocus"
+        >
+          {{ $t("hub.challenges.dev_focus_pause_btn") }}
+        </AeroActionButton>
+      </div>
+    </AeroGlassCard>
+
     <ul class="games-list">
       <li v-for="game in challenges" :key="game.id">
         <AeroGlassCard
           padding="sm"
           class="game-row-card"
-          :class="{ 'is-locked': !game.unlock.unlocked }"
+          :class="{ 'is-locked': !isCardPlayable(game) }"
         >
           <div class="game-main-row">
             <ChallengeThumbnail
               :src="game.previewImage"
               :category="game.category"
-              :icon="game.unlock.unlocked ? game.icon : 'lock'"
+              :icon="isCardPlayable(game) ? game.icon : 'lock'"
             />
 
             <div class="game-info">
@@ -80,7 +140,7 @@ function handlePlay(game) {
                 </span>
                 <span
                   v-if="
-                    game.unlock.unlocked && getActiveXpConfig(game).perLevel > 0
+                    isCardPlayable(game) && getActiveXpConfig(game).perLevel > 0
                   "
                   class="game-xp-pill"
                 >
@@ -102,21 +162,25 @@ function handlePlay(game) {
                 <AppIcon name="lock" :size="13" />
                 <span>{{ $t(game.unlockHintKey) }}</span>
               </p>
+              <p v-else-if="isFocusedOut(game)" class="game-lock-hint">
+                <AppIcon name="lock" :size="13" />
+                <span>{{ $t("hub.challenges.dev_focus_card_hint") }}</span>
+              </p>
               <p v-else class="game-desc">
                 {{ $t(`games.${game.id}.description`) }}
               </p>
             </div>
 
             <AeroActionButton
-              :variant="game.unlock.unlocked ? 'primary' : 'secondary'"
+              :variant="isCardPlayable(game) ? 'primary' : 'secondary'"
               size="sm"
-              :icon="game.unlock.unlocked ? 'play' : 'lock'"
-              :disabled="!game.unlock.unlocked"
+              :icon="isCardPlayable(game) ? 'play' : 'lock'"
+              :disabled="!isCardPlayable(game)"
               class="game-play-btn"
               @click="handlePlay(game)"
             >
               {{
-                game.unlock.unlocked
+                isCardPlayable(game)
                   ? $t("global.buttons.play")
                   : $t("hub.challenges.locked_btn")
               }}
@@ -125,7 +189,7 @@ function handlePlay(game) {
 
           <!-- Switch de Modo Normal | Hard no card antes de entrar -->
           <div
-            v-if="game.unlock.unlocked && game.supportsHard"
+            v-if="isCardPlayable(game) && game.supportsHard"
             class="game-difficulty-bar"
           >
             <div
@@ -368,5 +432,40 @@ function handlePlay(game) {
   .game-main-row {
     gap: 10px;
   }
+}
+
+.dev-focus-banner {
+  margin-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border: 1px solid rgba(14, 165, 233, 0.35);
+}
+
+.dev-focus-banner__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.dev-focus-banner__title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9rem;
+  color: var(--lobby-text-primary, #0f172a);
+}
+
+.dev-focus-banner__desc {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--lobby-text-secondary, #334155);
+}
+
+.dev-focus-banner__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 </style>

@@ -10,6 +10,7 @@ const props = defineProps({
   contador: { type: String, default: "" },
   hard: { type: Boolean, default: false },
   tempoLimite: { type: Number, default: 0 },
+  toque: { type: Boolean, default: false },
   ativo: { type: Boolean, default: true },
 });
 const emit = defineEmits(["comecar"]);
@@ -50,12 +51,14 @@ onBeforeUnmount(() => window.removeEventListener("keydown", aoTecla));
     aria-modal="true"
     :aria-label="$t('pythonBlocks.email.ariaLabel')"
   >
-    <article class="mail__janela">
-      <header class="mail__barra">
-        <span class="mail__pontos" aria-hidden="true"
-          ><i></i><i></i><i></i
-        ></span>
-        <span class="mail__app">
+    <article class="os-window-chrome mail__janela">
+      <header class="os-window-bar mail__barra">
+        <div class="os-window-dots" aria-hidden="true">
+          <span class="os-dot os-dot--red" />
+          <span class="os-dot os-dot--yellow" />
+          <span class="os-dot os-dot--green" />
+        </div>
+        <span class="os-window-bar-title mail__app">
           {{ $t("pythonBlocks.email.inbox", { company: empresa }) }}
         </span>
         <span class="mail__contador">{{ contador }}</span>
@@ -89,7 +92,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", aoTecla));
             {{ iniciais }}
           </div>
           <div class="mail__meta">
-            <div>
+            <div class="mail__meta-linha">
               <strong>{{ cliente.contato }}</strong>
               <span class="mail__empresa">
                 · {{ cliente.empresa }} ({{ cliente.setor }})
@@ -137,14 +140,19 @@ onBeforeUnmount(() => window.removeEventListener("keydown", aoTecla));
       </div>
 
       <footer class="mail__rodape">
-        <button class="mail__btn" autofocus @click="comecar">
+        <button
+          type="button"
+          class="btn-tactile btn-tactile--primary btn-tactile--lg mail__btn"
+          autofocus
+          @click="comecar"
+        >
           {{
             hard
               ? $t("pythonBlocks.email.acceptHard")
               : $t("pythonBlocks.email.acceptNormal")
           }}
         </button>
-        <span class="mail__atalho">
+        <span v-if="!toque" class="mail__atalho">
           {{ $t("pythonBlocks.email.enterShortcut") }}
         </span>
       </footer>
@@ -160,173 +168,206 @@ onBeforeUnmount(() => window.removeEventListener("keydown", aoTecla));
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 16px;
-  background: rgba(5, 8, 12, 0.88);
-  backdrop-filter: blur(4px);
+  padding: max(12px, env(safe-area-inset-top)) 12px
+    max(12px, env(safe-area-inset-bottom));
+  background: var(--overlay-scrim, rgba(15, 23, 42, 0.72));
+  backdrop-filter: blur(8px);
 }
+
 .mail__janela {
   display: flex;
   flex-direction: column;
-  width: min(720px, 100%);
-  max-height: 94vh;
-  background: var(--pb-painel);
-  border: 1px solid #263445;
-  border-radius: 14px;
+  width: min(680px, 100%);
+  max-height: 92dvh;
+  background: var(--os-window-body-bg, #ffffff);
+  color: var(--os-text-primary, #0f172a);
   overflow: hidden;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
-  animation: pb-mail-in 0.28s ease-out;
+  animation: pb-mail-in 0.25s ease-out;
 }
 
 .mail__barra {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 14px;
-  background: #161b22;
-  border-bottom: 1px solid #263445;
-  font-size: 0.8rem;
-  color: var(--pb-texto-suave);
+  justify-content: space-between;
 }
-.mail__pontos {
-  display: flex;
-  gap: 6px;
-}
-.mail__pontos i {
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: #ff5f56;
-}
-.mail__pontos i:nth-child(2) {
-  background: #ffbd2e;
-}
-.mail__pontos i:nth-child(3) {
-  background: #27c93f;
-}
+
 .mail__app {
   flex: 1;
   text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
+
 .mail__contador {
-  padding: 2px 10px;
+  flex-shrink: 0;
+  padding: 2px 9px;
   border-radius: 999px;
-  background: #1b2a3a;
-  color: var(--pb-destaque);
-  font-weight: 700;
+  background: var(--os-surface-subtle, rgba(14, 165, 233, 0.14));
+  border: 1px solid var(--os-surface-subtle-border, rgba(14, 165, 233, 0.3));
+  color: var(--os-card-border-accent, #0284c7);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 800;
 }
 
 .mail__corpo {
-  padding: 20px 24px 8px;
+  padding: 18px 20px 10px;
   overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .mail__hard {
   margin-bottom: 12px;
-  padding: 10px 14px;
-  background: #2a1214;
-  border-left: 4px solid #ff6b6b;
-  border-radius: 6px;
-  font-size: 0.9rem;
+  padding: 10px 13px;
+  background: rgba(239, 68, 68, 0.1);
+  border-left: 4px solid #ef4444;
+  border-radius: 8px;
+  font-size: 0.88rem;
   line-height: 1.45;
+  color: #b91c1c;
+}
+
+:global([data-ui-theme="tech-no-logic"]) .mail__hard {
+  background: rgba(245, 17, 97, 0.14);
+  border-left-color: #f51161;
   color: #ffd0d0;
 }
+
 .mail__hard-titulo {
   display: block;
   margin-bottom: 2px;
   font-size: 0.72rem;
-  font-weight: 700;
+  font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: #ff6b6b;
+  color: #dc2626;
+}
+
+:global([data-ui-theme="tech-no-logic"]) .mail__hard-titulo {
+  color: #ff6b8b;
 }
 
 .mail__nota {
-  margin-bottom: 16px;
-  padding: 10px 14px;
-  background: #2a2412;
-  border-left: 4px solid #ffd166;
-  border-radius: 6px;
-  font-size: 0.9rem;
+  margin-bottom: 14px;
+  padding: 10px 13px;
+  background: rgba(245, 158, 11, 0.12);
+  border-left: 4px solid #d97706;
+  border-radius: 8px;
+  font-size: 0.88rem;
   line-height: 1.45;
+  color: #78350f;
+}
+
+:global([data-ui-theme="tech-no-logic"]) .mail__nota {
+  background: rgba(255, 209, 102, 0.12);
+  border-left-color: #ffd166;
   color: #f3e3b3;
 }
+
 .mail__nota-titulo {
   display: block;
   margin-bottom: 2px;
   font-size: 0.72rem;
-  font-weight: 700;
+  font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 0.06em;
+  color: #b45309;
+}
+
+:global([data-ui-theme="tech-no-logic"]) .mail__nota-titulo {
   color: #ffd166;
 }
 
 .mail__assunto {
-  margin: 0 0 14px;
-  font-size: 1.3rem;
-  line-height: 1.25;
+  margin: 0 0 12px;
+  font-size: clamp(1.08rem, 3.2vw, 1.28rem);
+  line-height: 1.28;
+  font-weight: 800;
+  color: var(--os-text-primary, #0f172a);
 }
 
 .mail__remetente {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 12px;
-  padding-bottom: 14px;
-  margin-bottom: 14px;
-  border-bottom: 1px solid #1f2a37;
+  gap: 10px 12px;
+  padding-bottom: 12px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--os-divider, rgba(148, 163, 184, 0.28));
 }
+
 .mail__avatar {
   flex: none;
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
+  width: 40px;
+  height: 40px;
   border-radius: 50%;
   color: #0b0f14;
   font-weight: 800;
+  font-size: 0.86rem;
 }
+
 .mail__meta {
-  flex: 1;
+  flex: 1 1 190px;
   min-width: 0;
-  font-size: 0.95rem;
+  font-size: 0.9rem;
 }
+
+.mail__meta-linha {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: baseline;
+}
+
 .mail__empresa {
-  color: var(--pb-texto-suave);
+  color: var(--os-text-secondary, #475569);
+  font-size: 0.84rem;
 }
+
 .mail__para {
   margin-top: 2px;
-  font-size: 0.8rem;
-  color: var(--pb-texto-suave);
+  font-size: 0.78rem;
+  color: var(--os-text-muted, #64748b);
 }
+
 .mail__hora {
   flex: none;
-  font-size: 0.8rem;
-  color: var(--pb-texto-suave);
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  color: var(--os-text-muted, #64748b);
 }
 
 .mail__texto {
-  line-height: 1.55;
-  font-size: 0.98rem;
+  line-height: 1.54;
+  font-size: 0.94rem;
+  color: var(--os-text-primary, #1e293b);
 }
+
 .mail__texto p {
-  margin: 0 0 12px;
+  margin: 0 0 11px;
 }
 
 .mail__pedidos {
-  margin: 16px 0;
-  padding: 12px 16px;
-  background: #14202e;
-  border-left: 4px solid var(--pb-destaque);
-  border-radius: 6px;
+  margin: 14px 0;
+  padding: 11px 14px;
+  background: var(--os-surface-subtle, #f1f5f9);
+  border-left: 4px solid var(--os-card-border-accent, #0284c7);
+  border-radius: 8px;
 }
+
 .mail__pedidos ol {
   margin: 8px 0 0;
-  padding-left: 22px;
+  padding-left: 20px;
 }
+
 .mail__pedidos li {
   margin: 4px 0;
 }
+
 .mail__pedidos li::marker {
-  color: var(--pb-destaque);
+  color: var(--os-card-border-accent, #0284c7);
   font-weight: 700;
 }
 
@@ -334,45 +375,52 @@ onBeforeUnmount(() => window.removeEventListener("keydown", aoTecla));
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 10px;
-  margin: 14px 0;
+  margin: 12px 0;
 }
+
 .mail__saida {
   display: flex;
   flex-direction: column;
   gap: 4px;
   padding: 10px 12px;
-  background: #0d1117;
-  border: 1px solid #30363d;
+  background: #0f172a;
+  border: 1px solid #334155;
   border-radius: 8px;
 }
+
 .mail__saida--erro {
-  border-color: #7a2f35;
+  border-color: #ef4444;
 }
+
 .mail__saida--ok {
-  border-color: #1f5a33;
+  border-color: #22c55e;
 }
+
 .mail__saida-rotulo {
   font-size: 0.7rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--pb-texto-suave);
+  color: #94a3b8;
 }
+
 .mail__saida code {
   white-space: pre-wrap;
   word-break: break-word;
-  font-family: var(--pb-fonte-codigo);
-  font-size: 0.9rem;
+  font-family: var(--pb-fonte-codigo, var(--font-mono));
+  font-size: 0.88rem;
 }
+
 .mail__saida--erro code {
-  color: var(--pb-erro);
+  color: #fca5a5;
 }
+
 .mail__saida--ok code {
-  color: #3fb950;
+  color: #4ade80;
 }
 
 .mail__assinatura {
   margin-top: 8px;
-  color: var(--pb-texto-suave);
+  color: var(--os-text-muted, #64748b);
   font-style: italic;
 }
 
@@ -381,32 +429,35 @@ onBeforeUnmount(() => window.removeEventListener("keydown", aoTecla));
   align-items: center;
   justify-content: center;
   flex-wrap: wrap;
-  gap: 14px;
-  padding: 14px 24px 18px;
-  border-top: 1px solid #1f2a37;
+  gap: 10px 14px;
+  padding: 12px 18px 16px;
+  background: var(--os-stats-bg, #f8fafc);
+  border-top: 1px solid var(--os-divider, rgba(148, 163, 184, 0.25));
 }
-.mail__btn {
-  padding: 12px 26px;
-  border: 0;
-  border-radius: 10px;
-  background: var(--pb-ok);
-  color: #06210f;
-  font-size: 1rem;
-  font-weight: 800;
-  cursor: pointer;
-}
-.mail__btn:hover {
-  filter: brightness(1.08);
-}
+
 .mail__atalho {
-  font-size: 0.8rem;
-  color: var(--pb-texto-suave);
+  font-size: 0.78rem;
+  color: var(--os-text-muted, #64748b);
+}
+
+@media (max-width: 560px) {
+  .mail__corpo {
+    padding: 14px 14px 8px;
+  }
+
+  .mail__saidas {
+    grid-template-columns: 1fr;
+  }
+
+  .mail__btn {
+    width: 100%;
+  }
 }
 
 @keyframes pb-mail-in {
   from {
     opacity: 0;
-    transform: translateY(16px) scale(0.97);
+    transform: translateY(14px) scale(0.98);
   }
   to {
     opacity: 1;

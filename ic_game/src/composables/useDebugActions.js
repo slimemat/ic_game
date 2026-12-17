@@ -439,6 +439,49 @@ export function useDebugActions() {
         );
         break;
       }
+
+      case "career-offer": {
+        progression.totalXp = Math.max(progression.totalXp, 2000);
+        progression.save();
+
+        story.lobbyUnlocked = true;
+        story.hasSeenLobbyTutorial = true;
+        story.devTrackStatus = "offered";
+        story.pendingCareerOffer = true;
+        story.save();
+        flash(
+          t("hub.debug.feedback_jumped", {
+            target: t("hub.debug.presets.career_offer"),
+          }),
+        );
+        break;
+      }
+
+      case "cutscene-pre-python": {
+        story.activeTaskId = "python-blocks";
+        story.activeCutsceneId = "pre-python-blocks";
+        story.markFeatureIntroSeen("pre-python-blocks");
+        story.advanceCheckpoint(STORY_CHECKPOINTS.TASK_INTRO_CUTSCENE);
+        flash(
+          t("hub.debug.feedback_jumped", {
+            target: t("hub.debug.presets.cutscene_pre_python"),
+          }),
+        );
+        break;
+      }
+
+      case "cutscene-pre-charade": {
+        story.activeTaskId = "charade-game";
+        story.activeCutsceneId = "pre-charade-game";
+        story.markFeatureIntroSeen("pre-charade-game");
+        story.advanceCheckpoint(STORY_CHECKPOINTS.TASK_INTRO_CUTSCENE);
+        flash(
+          t("hub.debug.feedback_jumped", {
+            target: t("hub.debug.presets.cutscene_pre_charade"),
+          }),
+        );
+        break;
+      }
     }
   }
 

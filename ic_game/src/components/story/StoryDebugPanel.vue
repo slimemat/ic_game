@@ -252,6 +252,30 @@ function handleJump(presetId) {
         >
           {{ $t("hub.debug.presets.screen_promotion") }}
         </button>
+
+        <button
+          type="button"
+          class="btn-debug btn-debug-jump"
+          @click="jumpToPreset('career-offer')"
+        >
+          {{ $t("hub.debug.presets.career_offer") }}
+        </button>
+
+        <button
+          type="button"
+          class="btn-debug btn-debug-jump"
+          @click="handleJump('cutscene-pre-python')"
+        >
+          {{ $t("hub.debug.presets.cutscene_pre_python") }}
+        </button>
+
+        <button
+          type="button"
+          class="btn-debug btn-debug-jump"
+          @click="handleJump('cutscene-pre-charade')"
+        >
+          {{ $t("hub.debug.presets.cutscene_pre_charade") }}
+        </button>
       </div>
     </div>
 

@@ -768,14 +768,23 @@ export class PythonBlocksScene extends Phaser.Scene {
     this.emitCallback("onLineMessage", "");
   }
 
-  validateLine() {
+  validateLine({ alwaysRight = false } = {}) {
     if (this.isTypingMode) return;
 
     if (this.ehBug && this.faseBug === "procurando") {
+      if (alwaysRight) {
+        this.aoEscolherLinha(this.nivel.defeito.linha);
+        return;
+      }
       this.emitCallback(
         "onLineMessage",
         this.translate("pythonBlocks.scene.bugSelectLine"),
       );
+      return;
+    }
+
+    if (alwaysRight) {
+      this.congelarLinha();
       return;
     }
 

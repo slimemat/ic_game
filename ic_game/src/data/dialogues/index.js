@@ -473,4 +473,153 @@ export const scenes = {
       },
     },
   },
+  // ── Trilha Dev / Blocos Python (Tech No Logic — Placeholder Etapa 3) ──────
+  "pre-python-blocks": {
+    start: "pb_welcome_manager",
+    header: true,
+    nodes: {
+      pb_welcome_manager: {
+        speaker: "manager",
+        emotion: "neutral",
+        header: {
+          variant: "default",
+          eyebrowKey: "story.chat.dev_track_eyebrow",
+          titleKey: "story.chat.dev_track_day1_title",
+          participants: ["manager", "assistant"],
+        },
+        next: "pb_welcome_assistant",
+      },
+      pb_welcome_assistant: {
+        speaker: "assistant",
+        emotion: "explaining",
+        next: "pb_welcome_manager_ready",
+      },
+      pb_welcome_manager_ready: {
+        speaker: "manager",
+        emotion: "explaining",
+        next: null,
+      },
+    },
+  },
+  "python-blocks-day-2": {
+    start: "pb_day2_open",
+    header: true,
+    nodes: {
+      pb_day2_open: {
+        speaker: "manager",
+        emotion: "explaining",
+        header: {
+          variant: "default",
+          eyebrowKey: "story.chat.dev_track_eyebrow",
+          titleKey: "story.chat.dev_track_day2_title",
+          participants: ["manager"],
+        },
+        next: "pb_day2_brief",
+      },
+      pb_day2_brief: {
+        speaker: "manager",
+        emotion: "neutral",
+        next: null,
+      },
+    },
+  },
+  "python-blocks-day-3": {
+    start: "pb_day3_open",
+    header: true,
+    nodes: {
+      pb_day3_open: {
+        speaker: "manager",
+        emotion: "explaining",
+        header: {
+          variant: "default",
+          eyebrowKey: "story.chat.dev_track_eyebrow",
+          titleKey: "story.chat.dev_track_day3_title",
+          participants: ["manager"],
+        },
+        next: "pb_day3_brief",
+      },
+      pb_day3_brief: {
+        speaker: "manager",
+        emotion: "neutral",
+        next: null,
+      },
+    },
+  },
+  "post-python-blocks": {
+    start: "pb_done_manager",
+    header: true,
+    nodes: {
+      pb_done_manager: {
+        speaker: "manager",
+        emotion: "explaining",
+        header: {
+          variant: "default",
+          eyebrowKey: "story.chat.dev_track_eyebrow",
+          titleKey: "story.chat.dev_track_done_title",
+          participants: ["manager", "assistant"],
+        },
+        next: "pb_done_assistant",
+      },
+      pb_done_assistant: {
+        speaker: "assistant",
+        emotion: "explaining",
+        next: "pb_done_exchange",
+      },
+      pb_done_exchange: {
+        speaker: "manager",
+        emotion: "neutral",
+        next: null,
+      },
+    },
+  },
+  // ── Charadas Lógicas (Logicompany — Placeholder Etapa 3) ──────────────────
+  "pre-charade-game": {
+    start: "charade_intro_assistant",
+    header: true,
+    nodes: {
+      charade_intro_assistant: {
+        speaker: "assistant",
+        emotion: "explaining",
+        header: {
+          variant: "default",
+          eyebrowKey: "story.chat.charade_eyebrow",
+          titleKey: "story.chat.charade_intro_title",
+          participants: ["assistant", "tipster_bot"],
+        },
+        next: "charade_intro_bot",
+      },
+      charade_intro_bot: {
+        speaker: "tipster_bot",
+        emotion: "neutral",
+        next: "charade_intro_ready",
+      },
+      charade_intro_ready: {
+        speaker: "assistant",
+        emotion: "neutral",
+        next: null,
+      },
+    },
+  },
+  "post-charade-game": {
+    start: "charade_done_assistant",
+    header: true,
+    nodes: {
+      charade_done_assistant: {
+        speaker: "assistant",
+        emotion: "explaining",
+        header: {
+          variant: "default",
+          eyebrowKey: "story.chat.charade_eyebrow",
+          titleKey: "story.chat.charade_done_title",
+          participants: ["assistant"],
+        },
+        next: "charade_done_next",
+      },
+      charade_done_next: {
+        speaker: "assistant",
+        emotion: "neutral",
+        next: null,
+      },
+    },
+  },
 };

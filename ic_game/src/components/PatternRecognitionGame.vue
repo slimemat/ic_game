@@ -18,6 +18,7 @@ import { useStoryStore } from "../stores/story";
 import { useSettingsStore } from "../stores/settings";
 import { useProgressionStore } from "../stores/progression";
 import { useGameSessionStore } from "../stores/gameSession";
+import { useCheatsStore } from "../stores/cheats";
 import { getChallengeXpConfig } from "../game/data/challengesCatalog";
 import { useStagePerformance } from "../composables/useStagePerformance";
 import AudioManager from "../game/managers/AudioManager";
@@ -47,6 +48,7 @@ const story = useStoryStore();
 const settings = useSettingsStore();
 const progression = useProgressionStore();
 const session = useGameSessionStore();
+const cheats = useCheatsStore();
 const { isPaused, currentPatternCount, targetPatternCount } =
   storeToRefs(story);
 
@@ -297,9 +299,10 @@ function syncRegistry() {
   game.value?.registry.set("totalLevels", totalLevels.value);
   game.value?.registry.set("stage2TimeOfDay", resolvedTimeOfDay.value);
   game.value?.registry.set("colorSymbolsEnabled", settings.colorSymbolsEnabled);
+  game.value?.registry.set("alwaysRight", cheats.alwaysRight);
 }
 
-watch(() => settings.colorSymbolsEnabled, syncRegistry);
+watch(() => [settings.colorSymbolsEnabled, cheats.alwaysRight], syncRegistry);
 
 watch(currentLevel, () => {
   resetLevelUxState();
@@ -449,6 +452,7 @@ onMounted(() => {
           "colorSymbolsEnabled",
           settings.colorSymbolsEnabled,
         );
+        gameInstance.registry.set("alwaysRight", cheats.alwaysRight);
       },
     },
     scene,

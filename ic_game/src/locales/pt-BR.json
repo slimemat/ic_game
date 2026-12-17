@@ -139,9 +139,14 @@
       "unlock_hint": {
         "pattern_recognition": "Conclua o Chamado #01 na História para desbloquear.",
         "matrix_mirror": "Conclua o Chamado #04 na História para desbloquear.",
-        "charade_game": "Conclua os 5 chamados iniciais da Logicompany para desbloquear.",
+        "charade_game": "Inicie a trilha da Tech No Logic (Analista Júnior) para desbloquear.",
         "python_blocks": "Alcance o cargo Analista Júnior (2.000 XP) para desbloquear."
       },
+      "dev_focus_banner_title": "Trilha de Desenvolvimento Ativa · Tech No Logic",
+      "dev_focus_banner_desc": "Enquanto o teste de aptidão em programação estiver ativo, os demais desafios da Logicompany ficam em espera.",
+      "dev_focus_resume_btn": "Retomar Trilha",
+      "dev_focus_pause_btn": "Pausar e voltar à Logicompany",
+      "dev_focus_card_hint": "Em espera durante a trilha ativa da Tech No Logic.",
       "hard_hint": {
         "pattern_recognition": "Modo Hard desbloqueia após o Chamado #02.",
         "matrix_mirror": "Modo Hard desbloqueia após o Chamado #05.",
@@ -168,6 +173,12 @@
           "desc": "Exibe ferramentas de debug e jogos experimentais.",
           "enabled": "DEVMODE ativado! Painel de debug habilitado na aba História.",
           "disabled": "DEVMODE desativado."
+        },
+        "always_right": {
+          "label": "Acerto Automático",
+          "desc": "Permite confirmar e acertar diretamente em qualquer fase.",
+          "enabled": "ALWAYSRIGHT ativado! Qualquer confirmação agora conta como acerto.",
+          "disabled": "ALWAYSRIGHT desativado."
         }
       }
     },
@@ -258,7 +269,10 @@
         "game_stage_5": "🔥 Jogo Etapa 5: Matrizes Avançadas (Fases 11–20)",
         "screen_day_transition": "🌇 Transição de Expediente (Resumo do Dia)",
         "screen_campaign_complete": "🏁 Tela de Fechamento Parcial (Pós-5 Chamados)",
-        "screen_promotion": "🏆 Modal de Promoção de Cargo"
+        "screen_promotion": "🏆 Modal de Promoção de Cargo",
+        "career_offer": "💼 Convite Trilha Dev (Tech No Logic)",
+        "cutscene_pre_python": "💬 Cutscene Placeholder: Entrada Blocos Python",
+        "cutscene_pre_charade": "💬 Cutscene Placeholder: Entrada Charadas"
       },
       "feedback_shift_changed": "✓ Estado atualizado: {shift}",
       "feedback_stars_changed": "✓ Desempenho pré-definido: {stars} ★",
@@ -760,11 +774,20 @@
       "assistantName": "Malu",
       "managerName": "Sérgio W.",
       "companyName": "Logicompany",
+      "partnerCompanyName": "Tech No Logic",
       "taskGiver01Name": "Dra. Helena",
       "formerITguyName": "Rardi",
       "tipsterBotName": "Tipster Bot"
     },
     "chat": {
+      "dev_track_eyebrow": "Parceria · {partnerCompanyName}",
+      "dev_track_day1_title": "Trilha Dev · Dia 1",
+      "dev_track_day2_title": "Trilha Dev · Dia 2",
+      "dev_track_day3_title": "Trilha Dev · Dia 3",
+      "dev_track_done_title": "Avaliação Concluída",
+      "charade_eyebrow": "Desafio · {companyName}",
+      "charade_intro_title": "Charadas Lógicas",
+      "charade_done_title": "Charadas Resolvidas",
       "joined": "{name} entrou no chat",
       "left": "{name} saiu do chat",
       "participants_you": "você",
@@ -885,6 +908,7 @@
         "hard": "Difícil"
       },
       "btn_next_day": "Encerrar e ir para o Dia {day}",
+      "lunch_break_note": "Aproveite a pausa para respirar — a segunda parte dos chamados começa logo em seguida.",
       "day_fade_title": "DIA {day}",
       "learned": {
         "stage1": "Sequências de rotação horária/anti-horária, passos de 45°/135° e ângulos no relógio analógico.",
@@ -899,6 +923,15 @@
         "accepted_matrix_hard": "Topou encarar imediatamente as matrizes avançadas",
         "deferred_matrix_hard": "Pausou no Lobby antes de encarar o lote avançado"
       }
+    },
+    "career_offer": {
+      "window_title": "Proposta de Trilha · Tech No Logic",
+      "badge": "Carreira Dev Desbloqueada",
+      "title": "Convite da parceira Tech No Logic",
+      "description": "Com o seu desempenho como Analista Júnior, a empresa parceira Tech No Logic abriu uma avaliação prática de 3 dias em Blocos Python para testar seu perfil de programação.",
+      "focus_note": "Enquanto esta trilha estiver ativa, os demais desafios da Logicompany ficam pausados. Você pode pausar a trilha e retornar quando quiser.",
+      "accept_btn": "Iniciar trilha na Tech No Logic",
+      "later_btn": "Deixar para depois"
     },
     "campaignComplete": {
       "window_title": "Marco da Campanha",
@@ -1003,6 +1036,33 @@
         "choiceRestAfterMatrixMessage": "Por enquanto vou dar uma pausa e explorar o Lobby.",
         "replyAcceptMatrixChallenge": "Aí sim, meu bem! Liberei o Chamado #05 no seu painel. Boa sorte!",
         "replyRestAfterMatrix": "Tranquilo! Deixei o Chamado #05 salvo no painel pra quando bater a vontade — te vejo no Lobby!"
+      },
+      "pre-python-blocks": {
+        "pb_welcome_manager": "Olha só quem aceitou o teste da {partnerCompanyName}! Tudo certo por aí na {companyName}?",
+        "pb_welcome_assistant": "Passando rápido pra dar boas-vindas nessa etapa especial! Aqui você vai atender pedidos reais montando lógica em blocos de Python durante 3 dias.",
+        "pb_welcome_manager_ready": "Leia cada e-mail com atenção, organize os blocos e mostre se você tem o perfil pra atuar nas duas empresas. Bora começar!"
+      },
+      "python-blocks-day-2": {
+        "pb_day2_open": "Bom dia! Segundo dia na {partnerCompanyName}. Ontem foi aquecimento com variáveis e condições.",
+        "pb_day2_brief": "Hoje a fila aumenta: chegam listas, repetições com for e filtros combinados. Abra sua caixa de entrada!"
+      },
+      "python-blocks-day-3": {
+        "pb_day3_open": "Terceiro e último dia da trilha de avaliação! Hora de vestir o chapéu de depuração.",
+        "pb_day3_brief": "Os pedidos de hoje trazem código quebrado na produção. Compare o resultado esperado com o que aparece na tela e encontre a linha exata do bug."
+      },
+      "post-python-blocks": {
+        "pb_done_manager": "Trilha concluída com sucesso! Seu desempenho nos 3 dias da {partnerCompanyName} impressionou o time.",
+        "pb_done_assistant": "Parabéns! Agora o intercâmbio entre a {companyName} e a {partnerCompanyName} está oficialmente liberado para a próxima fase da sua carreira.",
+        "pb_done_exchange": "Sempre que quiser treinar no Modo Hard ou bater recordes, o acesso livre está garantido na aba Desafios. Até logo!"
+      },
+      "pre-charade-game": {
+        "charade_intro_assistant": "Enquanto a integração com a {partnerCompanyName} acontecia, a equipe da {companyName} separou um teste clássico de dedução pura!",
+        "charade_intro_bot": "As charadas lógicas cruzam pistas textuais em uma tabela de combinações únicas. Nenhuma pista sobra!",
+        "charade_intro_ready": "Use o raciocínio para preencher todas as células da grade antes de confirmar. Bom desafio!"
+      },
+      "post-charade-game": {
+        "charade_done_assistant": "Mandou muito bem! Todas as charadas da tabela foram solucionadas com lógica pura.",
+        "charade_done_next": "Sempre que quiser afiar a dedução novamente, este desafio continua disponível na aba Desafios!"
       }
     }
   },

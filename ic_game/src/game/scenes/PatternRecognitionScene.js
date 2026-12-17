@@ -1828,7 +1828,10 @@ export default class PatternRecognitionScene extends Phaser.Scene {
     const targetCorrectIndex =
       activeStep?.correctOptionIndex ?? this.levelData.correctOptionIndex;
 
-    const status = evaluateAnswer(this.slot.occupant, targetCorrectIndex);
+    const alwaysRight = Boolean(this.registry.get("alwaysRight"));
+    const status = alwaysRight
+      ? AnswerStatus.CORRECT
+      : evaluateAnswer(this.slot.occupant, targetCorrectIndex);
 
     if (status === AnswerStatus.CORRECT) {
       const hasNextStep =

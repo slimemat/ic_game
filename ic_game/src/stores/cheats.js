@@ -22,7 +22,12 @@ export const useCheatsStore = defineStore("cheats", () => {
     activeCheatIds.value.includes("dev_mode"),
   );
   const showHiddenGames = computed(() => showDebugPanel.value);
-  const hasActiveGameplayCheat = computed(() => unlockAllLevels.value);
+  const alwaysRight = computed(() =>
+    activeCheatIds.value.includes("always_right"),
+  );
+  const hasActiveGameplayCheat = computed(
+    () => unlockAllLevels.value || alwaysRight.value,
+  );
 
   const activeCheats = computed(() =>
     activeCheatIds.value.map((id) => getCheatById(id)).filter(Boolean),
@@ -122,6 +127,7 @@ export const useCheatsStore = defineStore("cheats", () => {
     unlockAllLevels,
     showDebugPanel,
     showHiddenGames,
+    alwaysRight,
     hasActiveGameplayCheat,
     activeCheats,
     applyCode,

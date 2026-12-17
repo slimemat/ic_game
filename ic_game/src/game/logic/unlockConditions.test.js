@@ -122,3 +122,34 @@ test("evaluateUnlockCondition: rank_reached e override não-destrutivo de cheat"
   assert.equal(viaCheat.unlocked, true);
   assert.equal(viaCheat.unlockedByCheat, true);
 });
+
+test("evaluateUnlockCondition: dev_track_attempted valida início da trilha dev", () => {
+  const locked = evaluateUnlockCondition(
+    { type: "dev_track_attempted" },
+    { hasAttemptedDevTrack: false, devTrackStatus: "locked" },
+  );
+  assert.equal(locked.unlocked, false);
+
+  const attempted = evaluateUnlockCondition(
+    { type: "dev_track_attempted" },
+    { hasAttemptedDevTrack: true, devTrackStatus: "in_progress" },
+  );
+  assert.equal(attempted.unlocked, true);
+
+  const paused = evaluateUnlockCondition(
+    { type: "dev_track_attempted" },
+    { hasAttemptedDevTrack: false, devTrackStatus: "paused" },
+  );
+  assert.equal(paused.unlocked, true);
+
+  const viaCheat = evaluateUnlockCondition(
+    { type: "dev_track_attempted" },
+    {
+      hasAttemptedDevTrack: false,
+      devTrackStatus: "locked",
+      cheats: { unlockAllLevels: true },
+    },
+  );
+  assert.equal(viaCheat.unlocked, true);
+  assert.equal(viaCheat.unlockedByCheat, true);
+});

@@ -13,7 +13,7 @@ const props = defineProps({
   },
 });
 
-const emit = defineEmits(["complete"]);
+const emit = defineEmits(["complete", "secondary"]);
 
 const { t } = useI18n();
 const settings = useSettingsStore();
@@ -22,13 +22,29 @@ const animatedMinutes = ref(props.transition?.fromMinutes ?? 1020);
 const selectedPerception = ref(null);
 const isFading = ref(false);
 const isClosing = ref(false);
+const scenePhase = ref(settings.reducedMotion ? "end" : "start");
 
 let clockTimer = null;
 let fadeTimer = null;
+let skyTimer = null;
 
 const PERCEPTION_OPTIONS = ["easy", "challenging", "hard"];
 
+const STARS = Array.from({ length: 28 }, (_, i) => ({
+  x: ((i * 37 + 13) % 94) + 3,
+  y: ((i * 23 + 7) % 50) + 4,
+}));
+
+const BUILDINGS = Array.from({ length: 18 }, (_, i) => ({
+  w: 44 + ((i * 19) % 44),
+  h: 64 + ((i * 31) % 120),
+}));
+
+const mode = computed(() => props.transition?.mode || "end_day");
 const isOvertime = computed(() => props.transition?.period === "overtime");
+const showPerception = computed(
+  () => props.transition?.showPerception !== false,
+);
 const formattedClock = computed(() => formatWorkdayTime(animatedMinutes.value));
 const summary = computed(
   () =>
@@ -38,8 +54,91 @@ const summary = computed(
       tasksCount: 0,
       entries: [],
       learnedKeys: [],
+      learnedTexts: [],
       choiceKeys: [],
     },
+);
+
+const skyState = computed(() => {
+  const settled = scenePhase.value === "end";
+  if (mode.value === "start_day") {
+    return {
+      dia: settled ? 1 : 0,
+      noite: settled ? 0 : 1,
+      entardecer: settled ? 0.12 : 0.35,
+      estrelas: settled ? 0 : 0.9,
+      luzes: settled ? 0 : 0.85,
+      solY: settled ? "12vh" : "52vh",
+      solOpacity: settled ? 1 : 0,
+      luaY: "52vh",
+      luaOpacity: 0,
+    };
+  }
+  if (mode.value === "lunch") {
+    return {
+      dia: 1,
+      noite: 0,
+      entardecer: 0,
+      estrelas: 0,
+      luzes: 0,
+      solY: "8vh",
+      solOpacity: 1,
+      luaY: "52vh",
+      luaOpacity: 0,
+    };
+  }
+  if (isOvertime.value) {
+    return {
+      dia: 0,
+      noite: 1,
+      entardecer: settled ? 0.18 : 0.45,
+      estrelas: 1,
+      luzes: 0.95,
+      solY: "68vh",
+      solOpacity: 0,
+      luaY: settled ? "10vh" : "24vh",
+      luaOpacity: 1,
+    };
+  }
+  return {
+    dia: settled ? 0 : 0.95,
+    noite: settled ? 0.92 : 0.08,
+    entardecer: settled ? 0.42 : 0.2,
+    estrelas: settled ? 0.9 : 0,
+    luzes: settled ? 0.9 : 0,
+    solY: settled ? "66vh" : "12vh",
+    solOpacity: settled ? 0 : 1,
+    luaY: settled ? "10vh" : "50vh",
+    luaOpacity: settled ? 1 : 0,
+  };
+});
+
+const hasSummaryDetails = computed(
+  () =>
+    Boolean(summary.value.totalXp > 0) ||
+    Boolean(summary.value.entries?.length) ||
+    Boolean(summary.value.choiceKeys?.length) ||
+    Boolean(summary.value.learnedKeys?.length) ||
+    Boolean(summary.value.learnedTexts?.length),
+);
+
+const headerTitle = computed(
+  () =>
+    props.transition?.kickerText || t("story.workday.transition_end_kicker"),
+);
+
+const mainTitle = computed(
+  () =>
+    props.transition?.titleText ||
+    t("story.workday.transition_end_title", {
+      day: props.transition?.fromDay || 1,
+    }),
+);
+
+const primaryButtonText = computed(
+  () =>
+    props.transition?.primaryLabel ||
+    `${t("story.workday.btn_next_day", { day: props.transition?.toDay || 2 })} ➔`,
 );
 
 function startClockAnimation() {
@@ -51,7 +150,7 @@ function startClockAnimation() {
     return;
   }
 
-  const duration = 1200;
+  const duration = mode.value === "lunch" ? 1100 : 1400;
   const startTime = performance.now();
   const tick = (now) => {
     const progress = Math.min(1, (now - startTime) / duration);
@@ -66,6 +165,11 @@ function startClockAnimation() {
 
 function handleContinue() {
   if (isClosing.value) return;
+  if (props.transition?.skipFadeOut) {
+    emit("complete", selectedPerception.value);
+    return;
+  }
+
   isClosing.value = true;
   isFading.value = true;
 
@@ -79,27 +183,76 @@ function handleContinue() {
 
 onMounted(() => {
   startClockAnimation();
+  if (!settings.reducedMotion) {
+    skyTimer = setTimeout(() => {
+      scenePhase.value = "end";
+    }, 150);
+  }
 });
 
 onBeforeUnmount(() => {
   if (clockTimer !== null) cancelAnimationFrame(clockTimer);
   clearTimeout(fadeTimer);
+  clearTimeout(skyTimer);
 });
 </script>
 
 <template>
   <div
     class="workday-overlay"
-    :class="{ 'is-overtime': isOvertime }"
+    :class="{ 'is-overtime': isOvertime, 'is-reduced': settings.reducedMotion }"
     role="dialog"
     aria-modal="true"
-    :aria-label="
-      $t('story.workday.transition_end_title', { day: transition.fromDay })
-    "
+    :aria-label="mainTitle"
   >
     <div class="sky-backdrop" aria-hidden="true">
-      <div class="sky-stars" v-if="isOvertime"></div>
-      <div class="sky-orb"></div>
+      <div
+        class="sky-layer sky-layer--dia"
+        :style="{ opacity: skyState.dia }"
+      ></div>
+      <div
+        class="sky-layer sky-layer--entardecer"
+        :style="{ opacity: skyState.entardecer }"
+      ></div>
+      <div
+        class="sky-layer sky-layer--noite"
+        :style="{ opacity: skyState.noite }"
+      ></div>
+
+      <div class="sky-stars" :style="{ opacity: skyState.estrelas }">
+        <i
+          v-for="(star, i) in STARS"
+          :key="i"
+          class="sky-star"
+          :style="{ left: `${star.x}%`, top: `${star.y}%` }"
+        ></i>
+      </div>
+
+      <div
+        class="sky-astro sky-astro--sun"
+        :style="{
+          transform: `translateY(${skyState.solY})`,
+          opacity: skyState.solOpacity,
+        }"
+      ></div>
+      <div
+        class="sky-astro sky-astro--moon"
+        :style="{
+          transform: `translateY(${skyState.luaY})`,
+          opacity: skyState.luaOpacity,
+        }"
+      ></div>
+
+      <div class="sky-city">
+        <span
+          v-for="(b, i) in BUILDINGS"
+          :key="i"
+          class="city-building"
+          :style="{ width: `${b.w}px`, height: `${b.h}px` }"
+        >
+          <i class="city-lights" :style="{ opacity: skyState.luzes }"></i>
+        </span>
+      </div>
     </div>
 
     <article class="summary-window os-window-chrome">
@@ -110,7 +263,7 @@ onBeforeUnmount(() => {
           <span class="os-dot os-dot--green"></span>
         </div>
         <span class="os-window-bar-title">
-          {{ $t("story.workday.transition_end_kicker") }}
+          {{ headerTitle }}
         </span>
       </header>
 
@@ -128,14 +281,13 @@ onBeforeUnmount(() => {
         </div>
 
         <h2 class="summary-title">
-          {{
-            $t("story.workday.transition_end_title", {
-              day: transition.fromDay,
-            })
-          }}
+          {{ mainTitle }}
         </h2>
+        <p v-if="transition.subtitleText" class="summary-subtitle">
+          {{ transition.subtitleText }}
+        </p>
 
-        <div class="xp-earned-banner">
+        <div v-if="summary.totalXp > 0" class="xp-earned-banner">
           <span>{{
             $t("story.workday.summary_xp_earned", { xp: summary.totalXp })
           }}</span>
@@ -177,19 +329,37 @@ onBeforeUnmount(() => {
         </section>
 
         <!-- O que aprendeu hoje -->
-        <section v-if="summary.learnedKeys?.length" class="summary-section">
+        <section
+          v-if="summary.learnedKeys?.length || summary.learnedTexts?.length"
+          class="summary-section"
+        >
           <h3 class="section-heading">
             {{ $t("story.workday.summary_learned_title") }}
           </h3>
           <ul class="learned-list">
-            <li v-for="key in summary.learnedKeys" :key="key">
+            <li v-for="key in summary.learnedKeys || []" :key="`k-${key}`">
               {{ $t(key) }}
+            </li>
+            <li
+              v-for="(txt, idx) in summary.learnedTexts || []"
+              :key="`t-${idx}`"
+            >
+              {{ txt }}
             </li>
           </ul>
         </section>
 
+        <div
+          v-else-if="!hasSummaryDetails && mode === 'lunch'"
+          class="summary-section"
+        >
+          <p class="summary-note">
+            {{ $t("story.workday.lunch_break_note") }}
+          </p>
+        </div>
+
         <!-- Percepção rápida do dia (preparada para telemetria futura) -->
-        <section class="perception-section">
+        <section v-if="showPerception" class="perception-section">
           <p class="perception-question">
             {{ $t("story.workday.perception_question") }}
           </p>
@@ -208,19 +378,35 @@ onBeforeUnmount(() => {
           </div>
         </section>
 
-        <button
-          type="button"
-          class="btn-tactile btn-tactile--primary btn-tactile--lg btn-tactile--block"
-          :disabled="isClosing"
-          @click="handleContinue"
-        >
-          {{ $t("story.workday.btn_next_day", { day: transition.toDay }) }} ➔
-        </button>
+        <div class="summary-actions">
+          <button
+            type="button"
+            class="btn-tactile btn-tactile--primary btn-tactile--lg btn-tactile--block"
+            :disabled="isClosing"
+            @click="handleContinue"
+          >
+            {{ primaryButtonText }}
+          </button>
+
+          <button
+            v-if="transition.secondaryLabel"
+            type="button"
+            class="btn-tactile btn-tactile--secondary btn-tactile--block"
+            :disabled="isClosing"
+            @click="emit('secondary', selectedPerception)"
+          >
+            {{ transition.secondaryLabel }}
+          </button>
+        </div>
       </div>
     </article>
 
     <!-- Fade-out unificado de virada de dia -->
-    <div class="day-fade-overlay" :class="{ 'is-faded': isFading }">
+    <div
+      v-if="!transition.skipFadeOut"
+      class="day-fade-overlay"
+      :class="{ 'is-faded': isFading }"
+    >
       <span v-if="isFading" class="day-fade-title">
         {{ $t("story.workday.day_fade_title", { day: transition.toDay }) }}
       </span>
@@ -239,53 +425,107 @@ onBeforeUnmount(() => {
   padding: 16px;
   font-family: var(--font-main);
   overflow: hidden;
+  background: #050a18;
 }
 
 .sky-backdrop {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, #1e1b4b 0%, #9a3412 52%, #fb923c 100%);
+  pointer-events: none;
 }
 
-.workday-overlay.is-overtime .sky-backdrop {
-  background: linear-gradient(180deg, #050a18 0%, #1e1b4b 60%, #312e81 100%);
+.sky-layer {
+  position: absolute;
+  inset: 0;
+  transition: opacity 2.2s ease;
+}
+
+.sky-layer--dia {
+  background: linear-gradient(180deg, #3a86c8 0%, #a8d8f0 100%);
+}
+
+.sky-layer--entardecer {
+  background: linear-gradient(180deg, #2a1f4d 0%, #c2455a 60%, #ff9f43 100%);
+}
+
+.sky-layer--noite {
+  background: linear-gradient(180deg, #050a18 0%, #14264a 100%);
 }
 
 .sky-stars {
   position: absolute;
   inset: 0;
-  background-image:
-    radial-gradient(2px 2px at 20% 25%, #fff, transparent),
-    radial-gradient(1.5px 1.5px at 72% 18%, #e0e7ff, transparent),
-    radial-gradient(2px 2px at 45% 40%, #fff, transparent),
-    radial-gradient(1.5px 1.5px at 85% 35%, #c7d2fe, transparent);
-  opacity: 0.7;
+  transition: opacity 1.8s ease;
 }
 
-.sky-orb {
+.sky-star {
   position: absolute;
-  top: 8vh;
-  right: 14vw;
-  width: 72px;
-  height: 72px;
+  width: 3px;
+  height: 3px;
   border-radius: 50%;
-  background: radial-gradient(circle, #fef08a 0%, #f97316 100%);
-  box-shadow: 0 0 50px rgba(251, 146, 60, 0.55);
-  opacity: 0.85;
+  background: #ffffff;
 }
 
-.workday-overlay.is-overtime .sky-orb {
-  background: #e2e8f0;
+.sky-astro {
+  position: absolute;
+  left: calc(50% - 45px);
+  top: 0;
+  border-radius: 50%;
+  transition:
+    transform 2.4s ease,
+    opacity 1.8s ease;
+}
+
+.sky-astro--sun {
+  width: 84px;
+  height: 84px;
+  background: radial-gradient(circle, #fff3b0 0%, #ffd166 60%, #ffb347 100%);
+  box-shadow: 0 0 80px 24px rgba(255, 209, 102, 0.45);
+}
+
+.sky-astro--moon {
+  left: calc(50% + 90px);
+  width: 60px;
+  height: 60px;
+  background: #e8eef7;
   box-shadow:
-    inset -14px -6px 0 #94a3b8,
-    0 0 36px rgba(199, 210, 254, 0.35);
+    inset -14px -6px 0 #c3cee0,
+    0 0 40px 8px rgba(200, 220, 255, 0.25);
+}
+
+.sky-city {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 4px;
+  opacity: 0.92;
+}
+
+.city-building {
+  position: relative;
+  background: #0a1220;
+  border-radius: 3px 3px 0 0;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.city-lights {
+  position: absolute;
+  inset: 8px 6px;
+  background-image: radial-gradient(circle, #ffd166 1.6px, transparent 2.4px);
+  background-size: 12px 15px;
+  transition: opacity 1.8s ease;
 }
 
 .summary-window {
   position: relative;
   z-index: 2;
   width: min(460px, 100%);
-  max-height: 90vh;
+  max-height: 90dvh;
   display: flex;
   flex-direction: column;
   background: var(--os-window-body-bg, #f8fafc);
@@ -342,6 +582,20 @@ onBeforeUnmount(() => {
   font-size: 1.32rem;
   font-weight: 800;
   color: var(--os-text-primary, #0f172a);
+}
+
+.summary-subtitle {
+  margin: -4px 0 0;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: var(--os-text-secondary, #334155);
+}
+
+.summary-note {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.45;
+  color: var(--os-text-secondary, #334155);
 }
 
 .xp-earned-banner {
@@ -472,6 +726,12 @@ onBeforeUnmount(() => {
   color: #ffffff;
 }
 
+.summary-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 .day-fade-overlay {
   position: fixed;
   inset: 0;
@@ -498,7 +758,20 @@ onBeforeUnmount(() => {
   text-transform: uppercase;
 }
 
+.workday-overlay.is-reduced .sky-layer,
+.workday-overlay.is-reduced .sky-stars,
+.workday-overlay.is-reduced .sky-astro,
+.workday-overlay.is-reduced .city-lights,
+.workday-overlay.is-reduced .day-fade-overlay,
+.workday-overlay.is-reduced .perception-chip {
+  transition: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .sky-layer,
+  .sky-stars,
+  .sky-astro,
+  .city-lights,
   .day-fade-overlay,
   .perception-chip {
     transition: none;

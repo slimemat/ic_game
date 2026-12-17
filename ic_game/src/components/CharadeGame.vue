@@ -25,9 +25,12 @@ import {
 } from "../game/logic/charadeRules";
 import { useProgressionStore } from "../stores/progression";
 import { useGameSessionStore } from "../stores/gameSession";
+import { useStoryStore } from "../stores/story";
+import { useCheatsStore } from "../stores/cheats";
 import { getChallengeXpConfig } from "../game/data/challengesCatalog";
 import { useStagePerformance } from "../composables/useStagePerformance";
 import AudioManager from "../game/managers/AudioManager";
+import StoryMode from "./StoryMode.vue";
 import GameHud from "./ui/GameHud.vue";
 import PauseModal from "./ui/PauseModal.vue";
 import VictoryModal from "./ui/VictoryModal.vue";
@@ -43,7 +46,10 @@ const emit = defineEmits(["back"]);
 const { t } = useI18n();
 const progression = useProgressionStore();
 const session = useGameSessionStore();
+const story = useStoryStore();
+const cheats = useCheatsStore();
 const lastAwardedXp = ref(0);
+const activeCutsceneId = ref(null);
 
 // --- PHASER BACKDROP ---
 const gameRoot = ref(null);
@@ -150,7 +156,8 @@ const isInputLocked = computed(
     showRevealConfirm.value ||
     isPaused.value ||
     hasWon.value ||
-    showTutorial.value,
+    showTutorial.value ||
+    Boolean(activeCutsceneId.value),
 );
 
 // --- HELPERS ---
@@ -279,36 +286,38 @@ function clearAllCells() {
 function confirmSolution() {
   if (isInputLocked.value) return;
 
-  const result = validateLevelSolution(currentLevel.value, grid.value);
+  if (!cheats.alwaysRight) {
+    const result = validateLevelSolution(currentLevel.value, grid.value);
 
-  if (!result.isComplete) {
-    AudioManager.play("error");
-    triggerWarning(t("charade.err_incomplete"), "error");
-    return;
-  }
+    if (!result.isComplete) {
+      AudioManager.play("error");
+      triggerWarning(t("charade.err_incomplete"), "error");
+      return;
+    }
 
-  if (result.hasDuplicates) {
-    AudioManager.play("error");
-    performance.recordMistake();
-    shouldPulseHint.value = true;
-    triggerWarning(t("charade.err_duplicates"), "error");
-    return;
-  }
+    if (result.hasDuplicates) {
+      AudioManager.play("error");
+      performance.recordMistake();
+      shouldPulseHint.value = true;
+      triggerWarning(t("charade.err_duplicates"), "error");
+      return;
+    }
 
-  if (cluesEvaluation.value.invalidCount > 0) {
-    AudioManager.play("error");
-    performance.recordMistake();
-    shouldPulseHint.value = true;
-    triggerWarning(t("charade.err_clue_conflict"), "error");
-    return;
-  }
+    if (cluesEvaluation.value.invalidCount > 0) {
+      AudioManager.play("error");
+      performance.recordMistake();
+      shouldPulseHint.value = true;
+      triggerWarning(t("charade.err_clue_conflict"), "error");
+      return;
+    }
 
-  if (!result.isCorrect) {
-    AudioManager.play("error");
-    performance.recordMistake();
-    shouldPulseHint.value = true;
-    triggerWarning(t("charade.err_incorrect"), "error");
-    return;
+    if (!result.isCorrect) {
+      AudioManager.play("error");
+      performance.recordMistake();
+      shouldPulseHint.value = true;
+      triggerWarning(t("charade.err_incorrect"), "error");
+      return;
+    }
   }
 
   AudioManager.play("win");
@@ -336,7 +345,25 @@ function nextLevel() {
     currentLevelIndex.value += 1;
     performance.resetPerformance();
     resetGridForCurrentLevel();
+  } else if (!story.hasSeenFeatureIntro("post-charade-game")) {
+    activeCutsceneId.value = "post-charade-game";
   } else {
+    emit("back");
+  }
+}
+
+function onCutsceneFinished() {
+  const finishedId = activeCutsceneId.value;
+  activeCutsceneId.value = null;
+  if (finishedId === "pre-charade-game") {
+    story.markFeatureIntroSeen("pre-charade-game");
+    if (!progression.isTutorialCompleted(CHARADE_TUTORIAL_ID)) {
+      showTutorial.value = true;
+    }
+    return;
+  }
+  if (finishedId === "post-charade-game") {
+    story.markFeatureIntroSeen("post-charade-game");
     emit("back");
   }
 }
@@ -454,8 +481,8 @@ function handleGlobalKeydown(event) {
   }
 }
 
-watch(isPaused, (paused) => {
-  if (paused) {
+watch([isPaused, activeCutsceneId], ([paused, cutscene]) => {
+  if (paused || Boolean(cutscene)) {
     gameScene.value?.scene.pause();
   } else {
     gameScene.value?.scene.resume();
@@ -466,7 +493,9 @@ watch(isPaused, (paused) => {
 onMounted(() => {
   window.addEventListener("keydown", handleGlobalKeydown);
 
-  if (!progression.isTutorialCompleted(CHARADE_TUTORIAL_ID)) {
+  if (!story.hasSeenFeatureIntro("pre-charade-game")) {
+    activeCutsceneId.value = "pre-charade-game";
+  } else if (!progression.isTutorialCompleted(CHARADE_TUTORIAL_ID)) {
     showTutorial.value = true;
   }
 
@@ -976,6 +1005,17 @@ onBeforeUnmount(() => {
         </div>
       </template>
     </VictoryModal>
+
+    <Transition name="picker-fade">
+      <div v-if="activeCutsceneId" class="charade-cutscene-overlay">
+        <StoryMode
+          :key="activeCutsceneId"
+          :scene-id="activeCutsceneId"
+          @finished="onCutsceneFinished"
+          @quit="$emit('back')"
+        />
+      </div>
+    </Transition>
   </main>
 </template>
 
@@ -983,6 +1023,12 @@ onBeforeUnmount(() => {
 .charade-screen {
   position: relative;
   overflow: hidden;
+}
+
+.charade-cutscene-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
 }
 
 .charade-backdrop {

@@ -105,6 +105,24 @@ export const useStoryStore = defineStore("story", () => {
   /** Completed task/game IDs. */
   const completedTasks = ref([]);
 
+  /** Dev track status with Tech No Logic: "locked" | "offered" | "in_progress" | "paused" | "completed". */
+  const devTrackStatus = ref("locked");
+
+  /** Whether the player has opened/started the Tech No Logic aptitude track at least once. */
+  const hasAttemptedDevTrack = ref(false);
+
+  /** Pending lobby career offer popup flag. */
+  const pendingCareerOffer = ref(false);
+
+  /** Currently active company context ("logicompany" | "partner_dev"). */
+  const activeCompanyId = ref("logicompany");
+
+  /** Unlocked partner companies available for career exchange. */
+  const unlockedCompanies = ref(["logicompany"]);
+
+  /** Cutscene/feature intro IDs already viewed (e.g. "pre-python-blocks", "pre-charade-game"). */
+  const seenFeatureIntros = ref([]);
+
   // ── State (non-persisted) ───────────────────────────────────────────────
 
   /** Global pause: PauseModal (Vue) and Scene (Phaser) react to this value. */
@@ -183,6 +201,12 @@ export const useStoryStore = defineStore("story", () => {
           lobbyUnlocked: lobbyUnlocked.value,
           hasSeenLobbyTutorial: hasSeenLobbyTutorial.value,
           completedTasks: completedTasks.value,
+          devTrackStatus: devTrackStatus.value,
+          hasAttemptedDevTrack: hasAttemptedDevTrack.value,
+          pendingCareerOffer: pendingCareerOffer.value,
+          activeCompanyId: activeCompanyId.value,
+          unlockedCompanies: unlockedCompanies.value,
+          seenFeatureIntros: seenFeatureIntros.value,
         }),
       );
     } catch (error) {
@@ -272,6 +296,29 @@ export const useStoryStore = defineStore("story", () => {
       hasSeenLobbyTutorial.value = Boolean(data.hasSeenLobbyTutorial);
       completedTasks.value = Array.isArray(data.completedTasks)
         ? data.completedTasks
+        : [];
+      devTrackStatus.value = [
+        "locked",
+        "offered",
+        "in_progress",
+        "paused",
+        "completed",
+      ].includes(data.devTrackStatus)
+        ? data.devTrackStatus
+        : "locked";
+      hasAttemptedDevTrack.value = Boolean(data.hasAttemptedDevTrack);
+      pendingCareerOffer.value = Boolean(data.pendingCareerOffer);
+      activeCompanyId.value =
+        typeof data.activeCompanyId === "string" && data.activeCompanyId
+          ? data.activeCompanyId
+          : "logicompany";
+      unlockedCompanies.value =
+        Array.isArray(data.unlockedCompanies) &&
+        data.unlockedCompanies.length > 0
+          ? data.unlockedCompanies
+          : ["logicompany"];
+      seenFeatureIntros.value = Array.isArray(data.seenFeatureIntros)
+        ? data.seenFeatureIntros
         : [];
       return true;
     } catch (error) {
@@ -691,6 +738,71 @@ export const useStoryStore = defineStore("story", () => {
     save();
   }
 
+  function checkCareerOfferUnlock() {
+    const reachedJunior =
+      progression.currentRank.id !== "intern" || progression.totalXp >= 2000;
+    if (devTrackStatus.value === "locked" && reachedJunior) {
+      devTrackStatus.value = "offered";
+      pendingCareerOffer.value = true;
+      save();
+      return true;
+    }
+    return devTrackStatus.value === "offered" && pendingCareerOffer.value;
+  }
+
+  function dismissCareerOffer() {
+    pendingCareerOffer.value = false;
+    save();
+  }
+
+  function startDevTrack() {
+    hasAttemptedDevTrack.value = true;
+    pendingCareerOffer.value = false;
+    if (devTrackStatus.value !== "completed") {
+      devTrackStatus.value = "in_progress";
+    }
+    activeCompanyId.value = "partner_dev";
+    save();
+  }
+
+  function pauseDevTrack() {
+    if (devTrackStatus.value === "in_progress") {
+      devTrackStatus.value = "paused";
+    }
+    activeCompanyId.value = "logicompany";
+    save();
+  }
+
+  function completeDevTrack() {
+    hasAttemptedDevTrack.value = true;
+    pendingCareerOffer.value = false;
+    devTrackStatus.value = "completed";
+    if (!unlockedCompanies.value.includes("partner_dev")) {
+      unlockedCompanies.value.push("partner_dev");
+    }
+    save();
+  }
+
+  function setActiveCompany(companyId) {
+    if (
+      unlockedCompanies.value.includes(companyId) ||
+      (companyId === "partner_dev" && hasAttemptedDevTrack.value)
+    ) {
+      activeCompanyId.value = companyId;
+      save();
+    }
+  }
+
+  function hasSeenFeatureIntro(sceneId) {
+    return seenFeatureIntros.value.includes(sceneId);
+  }
+
+  function markFeatureIntroSeen(sceneId) {
+    if (!sceneId || seenFeatureIntros.value.includes(sceneId)) return;
+    seenFeatureIntros.value.push(sceneId);
+    save();
+  }
+
   function togglePause() {
     isPaused.value = !isPaused.value;
   }
@@ -717,6 +829,12 @@ export const useStoryStore = defineStore("story", () => {
     lobbyUnlocked.value = false;
     hasSeenLobbyTutorial.value = false;
     completedTasks.value = [];
+    devTrackStatus.value = "locked";
+    hasAttemptedDevTrack.value = false;
+    pendingCareerOffer.value = false;
+    activeCompanyId.value = "logicompany";
+    unlockedCompanies.value = ["logicompany"];
+    seenFeatureIntros.value = [];
     isPaused.value = false;
 
     progression.resetProgression();
@@ -750,6 +868,12 @@ export const useStoryStore = defineStore("story", () => {
     lobbyUnlocked,
     hasSeenLobbyTutorial,
     completedTasks,
+    devTrackStatus,
+    hasAttemptedDevTrack,
+    pendingCareerOffer,
+    activeCompanyId,
+    unlockedCompanies,
+    seenFeatureIntros,
     isPaused,
     // getters
     currentStage,
@@ -777,6 +901,14 @@ export const useStoryStore = defineStore("story", () => {
     setCurrentDay,
     setWorkdayClock,
     markLobbyTutorialSeen,
+    checkCareerOfferUnlock,
+    dismissCareerOffer,
+    startDevTrack,
+    pauseDevTrack,
+    completeDevTrack,
+    setActiveCompany,
+    hasSeenFeatureIntro,
+    markFeatureIntroSeen,
     setPatternProgress,
     setPaused,
     togglePause,

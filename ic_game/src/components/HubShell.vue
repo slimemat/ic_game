@@ -1,7 +1,8 @@
 <script setup>
-import { computed, ref, watch } from "vue";
+import { computed, onMounted, ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import { useGameSessionStore } from "../stores/gameSession";
+import { useProgressionStore } from "../stores/progression";
 import { useStoryStore } from "../stores/story";
 import { useSettingsStore } from "../stores/settings";
 import { resolveLobbyTheme } from "../game/data/lobbyThemes";
@@ -9,6 +10,7 @@ import { getUiTheme } from "../game/data/uiThemes";
 import LobbyBackdrop from "./ui/lobby/LobbyBackdrop.vue";
 import LobbyTutorialOverlay from "./ui/lobby/LobbyTutorialOverlay.vue";
 import LobbySettingsModal from "./ui/lobby/LobbySettingsModal.vue";
+import CareerOfferModal from "./story/CareerOfferModal.vue";
 import AppIcon from "./ui/AppIcon.vue";
 import BottomNav from "./ui/BottomNav.vue";
 import ChallengesTab from "./tabs/ChallengesTab.vue";
@@ -23,6 +25,7 @@ const emit = defineEmits(["mode-selected", "play"]);
 
 const { t } = useI18n();
 const session = useGameSessionStore();
+const progression = useProgressionStore();
 const story = useStoryStore();
 const settings = useSettingsStore();
 const fullscreen = useFullscreen();
@@ -54,10 +57,36 @@ const isSettingsOpen = ref(false);
 const showLobbyTutorial = computed(
   () => story.lobbyUnlocked && !story.hasSeenLobbyTutorial,
 );
+const showCareerOffer = computed(
+  () =>
+    story.lobbyUnlocked && !showLobbyTutorial.value && story.pendingCareerOffer,
+);
+
+onMounted(() => {
+  story.checkCareerOfferUnlock();
+});
+
+watch(
+  () => [progression.currentRank.id, progression.totalXp, story.lobbyUnlocked],
+  () => {
+    if (story.lobbyUnlocked) {
+      story.checkCareerOfferUnlock();
+    }
+  },
+);
 
 function completeLobbyTutorial() {
   isNavHighlighted.value = false;
   story.markLobbyTutorialSeen();
+}
+
+function acceptCareerOffer() {
+  story.startDevTrack();
+  playGame({ gameId: "python-blocks", difficulty: "normal" });
+}
+
+function dismissCareerOffer() {
+  story.dismissCareerOffer();
 }
 
 function goToIndex(index) {
@@ -183,6 +212,12 @@ function playGame(gameId) {
         @close="isSettingsOpen = false"
       />
     </Transition>
+
+    <CareerOfferModal
+      :show="showCareerOffer"
+      @accept="acceptCareerOffer"
+      @dismiss="dismissCareerOffer"
+    />
   </div>
 </template>
 

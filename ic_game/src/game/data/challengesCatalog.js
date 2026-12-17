@@ -84,8 +84,7 @@ export const CHALLENGES_CATALOG = Object.freeze([
     companyId: "logicompany",
     visibleByDefault: true,
     unlockCondition: Object.freeze({
-      type: "stage_completed",
-      stageId: "stage-5-matrix-hard",
+      type: "dev_track_attempted",
     }),
     unlockHintKey: "hub.challenges.unlock_hint.charade_game",
     supportsHard: false,

@@ -16,6 +16,7 @@ import { VISUAL_CONCEPT_CARDS } from "../game/data/tutorialsConfig";
 import { useStoryStore } from "../stores/story";
 import { useProgressionStore } from "../stores/progression";
 import { useGameSessionStore } from "../stores/gameSession";
+import { useCheatsStore } from "../stores/cheats";
 import { getChallengeXpConfig } from "../game/data/challengesCatalog";
 import { useStagePerformance } from "../composables/useStagePerformance";
 import { useTutorialTrigger } from "../composables/useTutorialTrigger";
@@ -38,6 +39,7 @@ const { t } = useI18n();
 const story = useStoryStore();
 const progression = useProgressionStore();
 const session = useGameSessionStore();
+const cheats = useCheatsStore();
 const {
   isPaused: isStoryPaused,
   currentPatternCount,
@@ -362,7 +364,7 @@ const clearMatrix = () => {
 
 const confirmMatrix = () => {
   if (isGameInputLocked.value) return;
-  gameScene.value?.checkAnswer();
+  gameScene.value?.checkAnswer({ alwaysRight: cheats.alwaysRight });
 };
 
 const pauseGame = () => {

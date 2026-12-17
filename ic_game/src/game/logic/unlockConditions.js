@@ -140,6 +140,19 @@ registerUnlockEvaluator("rank_reached", (condition, context) => {
   });
 });
 
+// Built-in: player attempted the partner dev track at least once
+registerUnlockEvaluator("dev_track_attempted", (_condition, context) => {
+  const attempted =
+    Boolean(context?.hasAttemptedDevTrack) ||
+    ["in_progress", "paused", "completed"].includes(context?.devTrackStatus);
+  return buildResult({
+    unlocked: attempted,
+    type: "dev_track_attempted",
+    current: attempted ? 1 : 0,
+    target: 1,
+  });
+});
+
 /**
  * Evaluates whether an item's unlock condition is met in the given player context.
  * Supports non-destructive `cheats.unlockAllLevels` override without mutating XP or stage records.

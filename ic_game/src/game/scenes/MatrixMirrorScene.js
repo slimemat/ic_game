@@ -772,8 +772,13 @@ export default class MatrixMirrorScene extends Phaser.Scene {
     this.onMatchUpdate?.(this.countMarked(), this.countTarget());
   }
 
-  checkAnswer() {
+  checkAnswer({ alwaysRight = false } = {}) {
     if (this.isAnimating || this.isInputLocked) return;
+
+    if (alwaysRight) {
+      this.playWinAnimation();
+      return;
+    }
 
     const { correct, total } = this.countMatches();
     if (correct === total) {

@@ -1,5 +1,5 @@
 {
-  "company": "Logicompany",
+  "company": "Tech No Logic",
   "manager": "Sérgio W",
   "rotateHint": "Gire o celular para o modo paisagem para jogar melhor.",
   "types": {
@@ -67,7 +67,8 @@
     "compactNormal": "Dia {day} · {num}/{total}",
     "compactHard": "Hard · {num}/{total}",
     "answerShowShort": "Mostrar gabarito",
-    "answerHideShort": "Ocultar gabarito"
+    "answerHideShort": "Ocultar gabarito",
+    "pauseTrackBtn": "Pausar trilha e voltar à Logicompany"
   },
   "scene": {
     "availableBlocks": "Blocos disponíveis:",
@@ -100,7 +101,7 @@
     "hardTitle": "Teste seu conhecimento · Nível hard",
     "hardText": "Tempo sugerido: {limit}. O cronômetro começa quando você aceitar o pedido e você pode pausar quando quiser. Se o tempo acabar, não há game over: o desafio apenas é marcado como concluído com atraso.",
     "managerNoteTitle": "Nota do gerente · {manager}",
-    "toLabel": "Para: Estagiário(a)",
+    "toLabel": "Para: Você",
     "ccLabel": " · Cc: {manager}",
     "outputActual": "Aparece na tela",
     "outputEmpty": "(nada aparece na tela)",
@@ -222,7 +223,8 @@
     "backToLobbyBtn": "Voltar ao Lobby (Enter)",
     "nextDayBtn": "Ir para o Dia {day} (Enter)",
     "summaryTitle": "{count} serviços concluídos hoje",
-    "extraChallengeBtn": "Hora extra: Teste seu conhecimento"
+    "extraChallengeBtn": "Hora extra: Teste seu conhecimento",
+    "finishTrackBtn": "Concluir trilha"
   },
   "bugDefaultOrders": [
     "Comparar o que aparece na tela com o que deveria aparecer",
@@ -233,11 +235,11 @@
     "1": {
       "weekday": "Segunda",
       "title": "Primeiro dia",
-      "subtitle": "Bem-vindo à Logicompany",
+      "subtitle": "Boas-vindas à Tech No Logic",
       "opening": [
         {
           "speaker": "Narrador",
-          "text": "Segunda-feira, 08:00. Seu primeiro dia como estagiário(a) na Logicompany começa agora."
+          "text": "Segunda-feira, 08:00. Seu primeiro dia de testes práticos na Tech No Logic começa agora."
         }
       ],
       "lunch": {
@@ -317,26 +319,26 @@
   },
   "levels": {
     "cadastro": {
-      "title": "Cadastro do estagiário",
-      "summary": "A Malu, do RH da Logicompany, precisa registrar o seu cargo no sistema.",
+      "title": "Cadastro no time",
+      "summary": "A Malu, do RH da Tech No Logic, precisa registrar o seu cargo no sistema.",
       "client": {
-        "empresa": "Logicompany",
+        "empresa": "Tech No Logic",
         "setor": "Recursos Humanos",
         "contato": "Malu",
         "cargo": "RH"
       },
       "email": {
-        "assunto": "Seu cadastro no sistema da Logicompany",
-        "notaGerente": "Olá! Agora você faz parte do time de desenvolvimento. Para iniciar, você prestará serviços simples de programação para empresas parceiras: cada cliente manda um pedido, você escreve o código e a gente entrega. Antes dos clientes, a Malu, do RH, tem um primeiro serviço para você. Mãos à obra",
+        "assunto": "Seu cadastro no sistema da Tech No Logic",
+        "notaGerente": "Olá! Agora você faz parte da trilha de desenvolvimento. Para iniciar, você prestará serviços simples de programação para empresas parceiras: cada cliente manda um pedido, você escreve o código e a gente entrega. Antes dos clientes, a Malu tem um primeiro serviço para você. Mãos à obra!",
         "paragrafos": [
-          "Oi! Aqui é a Malu, do RH da Logicompany. Seja muito bem-vindo(a) ao time!",
+          "Oi! Aqui é a Malu, dando apoio na integração com a Tech No Logic. Boas-vindas ao time!",
           "Antes de você começar a atender os clientes, preciso cadastrar o seu cargo no nosso sistema e conferir se deu tudo certo na tela. Pode me ajudar com isso? É rapidinho e é um ótimo jeito de dar os primeiros passos em programação."
         ],
         "pedidos": [
           "Guardar o seu cargo numa variável",
           "Mostrar o cargo na tela"
         ],
-        "assinatura": "Malu · RH · Logicompany"
+        "assinatura": "Malu · Integração Tech No Logic"
       },
       "thanks": "Cadastro feito! Seu crachá já está sendo impresso. Boa sorte nos serviços!",
       "learning": "Uma variável guarda um valor (cargo = \"Estagiário\") e o print() mostra esse valor na tela.",
@@ -510,7 +512,7 @@
       "title": "Relatório da semana",
       "summary": "Pedido interno do gerente: somar os atendimentos da equipe em 3 dias.",
       "client": {
-        "empresa": "Logicompany",
+        "empresa": "Tech No Logic",
         "setor": "Pedido interno",
         "contato": "Sérgio W",
         "cargo": "Gerente"
@@ -518,7 +520,7 @@
       "email": {
         "assunto": "Pedido interno: relatório da semana",
         "paragrafos": [
-          "Estagiário(a), foi uma ótima semana na Logicompany! Antes de fechar a sexta, preciso do relatório de atendimentos da equipe.",
+          "Olá! Foi um ótimo início na Tech No Logic. Antes de fechar a etapa, preciso do relatório de atendimentos da equipe.",
           "Fizemos 10 atendimentos por dia durante 3 dias. Em vez de somar na mão, quero que o código repita a soma para cada dia e mostre o total no final."
         ],
         "pedidos": [
@@ -526,7 +528,7 @@
           "Repetir 3 vezes (uma por dia): somar 10 ao total",
           "Mostrar o total quando a repetição acabar"
         ],
-        "assinatura": "Sérgio W · Gerente da Logicompany"
+        "assinatura": "Sérgio W · Gerente da Tech No Logic"
       },
       "thanks": "Relatório entregue! Parabéns, você concluiu todos os serviços da semana.",
       "learning": "O for repete um bloco várias vezes. Aqui, total acumula +10 a cada volta: 0 → 10 → 20 → 30.",
@@ -541,7 +543,7 @@
       "title": "Time novo",
       "summary": "A Malu precisa contar quantas pessoas tem a equipe nova.",
       "client": {
-        "empresa": "Logicompany",
+        "empresa": "Tech No Logic",
         "setor": "Recursos Humanos",
         "contato": "Malu",
         "cargo": "RH"
@@ -550,7 +552,7 @@
         "assunto": "Crachás do time novo",
         "notaGerente": "Hoje entram as listas: uma variável pode guardar vários valores de uma vez. E o len() conta quantos itens a lista tem.",
         "paragrafos": [
-          "Bom dia! Aqui é a Malu, do RH da Logicompany.",
+          "Bom dia! Aqui é a Malu, com mais um pedido da Tech No Logic.",
           "Três pessoas novas entram no time hoje e preciso saber quantas pessoas a equipe tem para pedir os crachás. Os nomes são Ana, Bia e Caio.",
           "Dá para o sistema contar quantos nomes tem na lista?"
         ],
@@ -559,7 +561,7 @@
           "Contar quantos nomes a lista tem",
           "Mostrar o total na tela"
         ],
-        "assinatura": "Malu · RH · Logicompany"
+        "assinatura": "Malu · Integração Tech No Logic"
       },
       "thanks": "Perfeito! Já posso pedir os três crachás. Obrigada!",
       "learning": "Uma lista guarda vários valores numa só variável, entre colchetes e separados por vírgula. O len() devolve quantos itens ela tem.",
@@ -705,7 +707,7 @@
       "title": "Aprovados na prova",
       "summary": "Pedido interno: contar quantos da equipe passaram na prova.",
       "client": {
-        "empresa": "Logicompany",
+        "empresa": "Tech No Logic",
         "setor": "Pedido interno",
         "contato": "Sérgio W",
         "cargo": "Gerente"
@@ -713,8 +715,8 @@
       "email": {
         "assunto": "Pedido interno: quantos foram aprovados?",
         "paragrafos": [
-          "Estagiário(a), antes de fechar o dia, preciso de uma conta.",
-          "A equipe fez uma prova de segurança e tirou as notas 7, 4, 9 e 5. Quem tirou 6 ou mais foi aprovado.",
+          "Antes de fechar o dia, preciso de uma conta rápida para a equipe.",
+          "A turma fez uma prova de segurança e tirou as notas 7, 4, 9 e 5. Quem tirou 6 ou mais foi aprovado.",
           "Quero saber quantos foram aprovados."
         ],
         "pedidos": [
@@ -723,7 +725,7 @@
           "Percorrer as notas e contar as que são 6 ou mais",
           "Mostrar o total de aprovados"
         ],
-        "assinatura": "Sérgio W · Gerente da Logicompany"
+        "assinatura": "Sérgio W · Gerente da Tech No Logic"
       },
       "thanks": "Dois aprovados, exatamente o que eu esperava. Bom trabalho hoje!",
       "learning": "Um if dentro de um for filtra os itens da lista: só os que passam na condição entram na contagem.",
@@ -889,7 +891,7 @@
       "title": "Programa que nem roda",
       "summary": "Pedido interno: o relatório da semana parou de funcionar.",
       "client": {
-        "empresa": "Logicompany",
+        "empresa": "Tech No Logic",
         "setor": "Pedido interno",
         "contato": "Sérgio W",
         "cargo": "Gerente"
@@ -897,11 +899,11 @@
       "email": {
         "assunto": "Pedido interno: o relatório não roda",
         "paragrafos": [
-          "Estagiário(a), o relatório da equipe parou de funcionar logo ao iniciar.",
+          "Atenção: o relatório da equipe parou de funcionar logo ao iniciar.",
           "Aparece uma mensagem de erro de sintaxe e nada mais. Esse é o último bug do dia, e talvez o mais simples de achar.",
           "Se resolver, você mostrou que sabe caçar bugs de verdade."
         ],
-        "assinatura": "Sérgio W · Gerente da Logicompany"
+        "assinatura": "Sérgio W · Gerente da Tech No Logic"
       },
       "thanks": "Relatório de volta ao ar. Você tem jeito para isso!",
       "learning": "Erro de sintaxe: o Python nem consegue começar a executar. Linhas que abrem um bloco (for, if, else, def) precisam terminar com dois-pontos.",
@@ -925,7 +927,7 @@
       "email": {
         "assunto": "Desafio: em quantos dias o estoque acaba?",
         "hora": "Qui, 10:15",
-        "notaGerente": "Bem-vindo(a) ao nível hard! Os pedidos agora são mais complexos e têm cronômetro. Respire fundo: dá para pausar, e estourar o tempo não é game over.",
+        "notaGerente": "Olá, e tudo pronto para o nível hard! Os pedidos agora são mais complexos e têm cronômetro. Respire fundo: dá para pausar, e estourar o tempo não é game over.",
         "paragrafos": [
           "Oi de novo, meu bem! Aqui é a Lúcia, da Mercearia Estrela.",
           "Tenho 10 caixas de leite no estoque e vendo 3 por dia. Quero saber em quantos dias o leite vai acabar para fazer o pedido ao fornecedor antes disso.",
