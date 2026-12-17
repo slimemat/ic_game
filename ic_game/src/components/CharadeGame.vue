@@ -481,12 +481,21 @@ function handleGlobalKeydown(event) {
   }
 }
 
-watch([isPaused, activeCutsceneId], ([paused, cutscene]) => {
-  if (paused || Boolean(cutscene)) {
-    gameScene.value?.scene.pause();
-  } else {
-    gameScene.value?.scene.resume();
+function syncScenePauseState(sceneInstance = gameScene.value) {
+  const scenePlugin = sceneInstance?.scene;
+  const sys = sceneInstance?.sys;
+  if (!scenePlugin || !sys?.settings) return;
+
+  const shouldPause = isPaused.value || Boolean(activeCutsceneId.value);
+  if (shouldPause && sys.isActive?.()) {
+    scenePlugin.pause();
+  } else if (!shouldPause && sys.isPaused?.()) {
+    scenePlugin.resume();
   }
+}
+
+watch([isPaused, activeCutsceneId], () => {
+  syncScenePauseState();
 });
 
 // --- LIFECYCLE ---
@@ -501,6 +510,7 @@ onMounted(() => {
 
   const scene = new CharadeGameScene((sceneInstance) => {
     sceneInstance.setNightTheme(Boolean(currentLevel.value.nightTheme));
+    syncScenePauseState(sceneInstance);
   });
   gameScene.value = scene;
 
