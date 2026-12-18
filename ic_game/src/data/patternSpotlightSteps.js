@@ -4,13 +4,6 @@
  */
 export const PATTERN_SPOTLIGHT_STEPS = Object.freeze([
   Object.freeze({
-    id: "welcome",
-    emotion: "explaining",
-    targetSelector: null,
-    titleKey: "pattern.spotlight.steps.welcome.title",
-    bodyKey: "pattern.spotlight.steps.welcome.body",
-  }),
-  Object.freeze({
     id: "prompt",
     emotion: "explaining",
     targetSelector: "[data-tutorial-target='hud-prompt']",

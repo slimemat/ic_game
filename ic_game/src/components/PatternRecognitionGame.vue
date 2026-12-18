@@ -85,6 +85,7 @@ const showInactivityHint = ref(false);
 const currentStepIndex = ref(0);
 const isOverlayDismissCooldown = ref(false);
 const showUiSpotlight = ref(false);
+const spotlightBounds = ref(null);
 const SPOTLIGHT_SEEN_KEY = "ic_pattern_ui_spotlight_seen";
 let inactivityTimer = null;
 let warningTimer = null;
@@ -298,8 +299,13 @@ function markUiSpotlightSeen() {
   }
 }
 
+function refreshSpotlightBounds() {
+  spotlightBounds.value = gameScene.value?.getTutorialBounds?.() || null;
+}
+
 function maybeOpenUiSpotlight() {
   if (!hasSeenUiSpotlight()) {
+    refreshSpotlightBounds();
     showUiSpotlight.value = true;
   }
 }
@@ -379,6 +385,7 @@ watch(isPaused, (paused) => {
 
 // --- PHASER INITIALIZATION ---
 onMounted(() => {
+  window.addEventListener("resize", refreshSpotlightBounds);
   story.setPaused(false);
   scheduleInactivityTimer();
 
@@ -505,6 +512,7 @@ onMounted(() => {
 });
 
 onBeforeUnmount(() => {
+  window.removeEventListener("resize", refreshSpotlightBounds);
   clearInactivityTimer();
   clearTimeout(warningTimer);
   if (dismissCooldownRaf !== null) {
@@ -634,11 +642,15 @@ const triggerWarning = (msg, type = "info") => {
     <!-- Âncoras invisíveis para o Spotlight medir áreas do Canvas Phaser -->
     <div
       class="spotlight-anchor spotlight-anchor--reference"
+      :class="{ 'has-exact-bounds': Boolean(spotlightBounds?.reference) }"
+      :style="spotlightBounds?.reference || undefined"
       data-tutorial-target="pattern-reference"
       aria-hidden="true"
     ></div>
     <div
       class="spotlight-anchor spotlight-anchor--options"
+      :class="{ 'has-exact-bounds': Boolean(spotlightBounds?.options) }"
+      :style="spotlightBounds?.options || undefined"
       data-tutorial-target="pattern-options"
       aria-hidden="true"
     ></div>
@@ -731,6 +743,10 @@ const triggerWarning = (msg, type = "info") => {
   width: min(560px, 92vw);
   pointer-events: none;
   z-index: 1;
+}
+
+.spotlight-anchor.has-exact-bounds {
+  transform: none;
 }
 
 .spotlight-anchor--reference {

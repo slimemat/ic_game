@@ -1522,6 +1522,64 @@ export default class PatternRecognitionScene extends Phaser.Scene {
    * Bloqueia ou desbloqueia toda a entrada da cena (usado quando um tutorial ou modal está aberto).
    * @param {boolean} locked
    */
+  /**
+   * Retorna os retângulos exatos (em coordenadas do canvas) dos post-its da sequência
+   * e dos post-its brancos de opções para alinhar o tutorial Spotlight.
+   */
+  getTutorialBounds() {
+    const layout = this.boardLayout;
+    if (!layout) return null;
+
+    const canvasRect = this.game?.canvas?.getBoundingClientRect?.();
+    const scaleX =
+      canvasRect && this.scale?.width ? canvasRect.width / this.scale.width : 1;
+    const scaleY =
+      canvasRect && this.scale?.height
+        ? canvasRect.height / this.scale.height
+        : 1;
+    const offsetX = canvasRect?.left || 0;
+    const offsetY = canvasRect?.top || 0;
+
+    const toBox = (positions, size) => {
+      if (!Array.isArray(positions) || positions.length === 0 || !size) {
+        return null;
+      }
+      const half = size / 2;
+      let minX = Infinity;
+      let minY = Infinity;
+      let maxX = -Infinity;
+      let maxY = -Infinity;
+      for (const pos of positions) {
+        minX = Math.min(minX, pos.x - half);
+        minY = Math.min(minY, pos.y - half);
+        maxX = Math.max(maxX, pos.x + half);
+        maxY = Math.max(maxY, pos.y + half);
+      }
+      return {
+        left: `${Math.round(offsetX + minX * scaleX)}px`,
+        top: `${Math.round(offsetY + minY * scaleY)}px`,
+        width: `${Math.round((maxX - minX) * scaleX)}px`,
+        height: `${Math.round((maxY - minY) * scaleY)}px`,
+      };
+    };
+
+    let referencePositions = layout.sequence?.positions;
+    if (!referencePositions && layout.sequence?.y != null) {
+      const w = this.scale?.width || 400;
+      const baseX = w * (layout.isCompact ? 0.3 : 0.35);
+      const slotX = w * (layout.isCompact ? 0.72 : 0.65);
+      referencePositions = [
+        { x: baseX, y: layout.sequence.y },
+        { x: slotX, y: layout.sequence.y },
+      ];
+    }
+
+    return {
+      reference: toBox(referencePositions, layout.sequence?.tileSize),
+      options: toBox(layout.options?.positions, layout.options?.boxSize),
+    };
+  }
+
   setInputLocked(locked) {
     this.isInputLocked = Boolean(locked);
     if (this.input) {

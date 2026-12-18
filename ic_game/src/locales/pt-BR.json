@@ -461,21 +461,17 @@
       "bot_name": "Tipster Bot",
       "dialog_label": "Guia da interface do desafio",
       "steps": {
-        "welcome": {
-          "title": "Como funciona a rotação",
-          "body": "A peça gira sempre ao redor do centro. Observe uma ponta, cor ou detalhe assimétrico e acompanhe para onde ele aponta após o giro."
-        },
         "prompt": {
           "title": "Instrução do chamado",
-          "body": "Aqui em cima fica o objetivo da fase. Leia o sentido (horário ou anti-horário) e o ângulo antes de escolher."
+          "body": "Pode ajudar ler a instrução inicial aqui em cima antes de analisar os post-its já colocados."
         },
         "reference": {
-          "title": "Sequência e posição '?'",
-          "body": "Compare as peças da sequência para perceber o padrão do giro e descobrir qual peça completa o espaço '?'."
+          "title": "Sequência e padrão",
+          "body": "Os objetos nos post-its vão rotacionar ou seguir um padrão. Observe os anteriores e o ângulo de giro para descobrir a lógica até o '?'."
         },
         "options": {
           "title": "Onde pegar a resposta",
-          "body": "Nesta bandeja ficam as peças candidatas. Toque ou arraste a peça correta até o espaço '?' para confirmar."
+          "body": "Nestes post-its brancos ficam as peças para escolher. Toque ou arraste a peça correta até o espaço '?'."
         },
         "hint": {
           "title": "Botão de Dica (?)",
