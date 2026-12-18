@@ -57,9 +57,6 @@ const challengePool = computed(() =>
 );
 const challengeStepIndex = ref(0);
 const challengeXpEarned = ref(0);
-const storyClockLabel = computed(() =>
-  props.storyMode ? `${story.currentDay} · ${story.formattedWorkdayTime}` : "",
-);
 
 const performance = useStagePerformance({
   storyMode: () => props.storyMode,
@@ -550,8 +547,6 @@ const triggerWarning = (msg, type = "info") => {
       :shouldPulseHint="shouldPulseHint"
       :hintAriaLabel="$t('pattern.hint_button_aria')"
       :hintButtonLabel="$t('pattern.hint_button_label')"
-      :clockText="storyClockLabel"
-      :clockPeriod="story.workdayPeriod"
       @toggle-hint="toggleHint"
       @pause="pauseGame"
     />
@@ -604,6 +599,9 @@ const triggerWarning = (msg, type = "info") => {
       :theme="currentTheme"
       :description="`${$t('pattern.level', { num: currentLevel })}: ${currentTypeName}`"
       :restartLabel="$t('pattern.restart_game')"
+      :clockDay="storyMode ? story.currentDay : 0"
+      :clockTime="storyMode ? story.formattedWorkdayTime : ''"
+      :clockPeriod="story.workdayPeriod"
       @resume="resumeGame"
       @restart="resetGame"
       @quit="$emit('back')"

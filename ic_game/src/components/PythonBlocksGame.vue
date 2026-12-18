@@ -853,6 +853,9 @@ onBeforeUnmount(() => {
         :description="estado.titulo"
         :show-restart="false"
         :game-settings-title="$t('pythonBlocks.config.title')"
+        :clockDay="storyMode ? story.currentDay : 0"
+        :clockTime="storyMode ? story.formattedWorkdayTime : ''"
+        :clockPeriod="story.workdayPeriod"
         @resume="fecharPausa"
         @quit="voltarAoLobby"
       >

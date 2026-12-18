@@ -1,6 +1,5 @@
 <script setup>
 import PauseButton from "./PauseButton.vue";
-import AppIcon from "./AppIcon.vue";
 
 defineProps({
   stageLevel: {
@@ -55,14 +54,6 @@ defineProps({
     type: String,
     default: "",
   },
-  clockText: {
-    type: String,
-    default: "",
-  },
-  clockPeriod: {
-    type: String,
-    default: "morning",
-  },
 });
 
 defineEmits(["toggle-hint", "pause"]);
@@ -84,15 +75,6 @@ defineEmits(["toggle-hint", "pause"]);
       </div>
 
       <div class="game-top-actions">
-        <div
-          v-if="clockText"
-          class="hud-clock-pill"
-          :class="`is-${clockPeriod}`"
-        >
-          <AppIcon name="clock" :size="14" />
-          <span class="hud-clock-text">{{ clockText }}</span>
-        </div>
-
         <button
           v-if="hasHint"
           type="button"
@@ -210,28 +192,6 @@ defineEmits(["toggle-hint", "pause"]);
   align-items: center;
   gap: 8px;
   pointer-events: auto;
-}
-
-.hud-clock-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  height: 36px;
-  padding: 0 10px;
-  border-radius: 999px;
-  background: var(--hud-surface-bg, rgba(15, 23, 42, 0.78));
-  border: 1px solid var(--hud-border, rgba(148, 163, 184, 0.28));
-  color: var(--hud-text, #f8fafc);
-  font-family: var(--font-mono);
-  font-size: 0.76rem;
-  font-weight: 700;
-  white-space: nowrap;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
-}
-
-.hud-clock-pill.is-overtime {
-  border-color: rgba(167, 139, 250, 0.6);
-  color: #e9d5ff;
 }
 
 .hint-toggle-btn {

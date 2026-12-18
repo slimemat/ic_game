@@ -587,6 +587,9 @@ onUnmounted(() => {
 
       <PauseModal
         :isOpen="story.isPaused"
+        :clockDay="story.currentDay"
+        :clockTime="story.formattedWorkdayTime"
+        :clockPeriod="story.workdayPeriod"
         @resume="story.setPaused(false)"
         @quit="
           story.setPaused(false);

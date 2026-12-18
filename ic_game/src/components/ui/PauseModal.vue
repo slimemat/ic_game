@@ -24,6 +24,28 @@
         </div>
       </header>
 
+      <!-- ── Barra Fixa de Dia e Horário do Expediente ── -->
+      <div
+        v-if="clockDay > 0 && clockTime"
+        class="pause-workday-bar"
+        :class="`is-${clockPeriod}`"
+      >
+        <span class="pause-workday-chip">
+          <AppIcon name="clock" :size="14" />
+          <span>
+            {{
+              $t("story.workday.clock_badge", {
+                day: clockDay,
+                time: clockTime,
+              })
+            }}
+          </span>
+        </span>
+        <span class="pause-workday-period">
+          {{ $t(`story.workday.periods.${clockPeriod}`) }}
+        </span>
+      </div>
+
       <!-- ── Corpo do Memorando / Ficha de Escritório ── -->
       <div class="card-body">
         <!-- ── Sprite Central de Pausa (Foco Visual Principal - 76px) ── -->
@@ -204,6 +226,18 @@ const props = defineProps({
   theme: {
     type: [String, Object],
     default: "default",
+  },
+  clockDay: {
+    type: Number,
+    default: 0,
+  },
+  clockTime: {
+    type: String,
+    default: "",
+  },
+  clockPeriod: {
+    type: String,
+    default: "morning",
   },
 });
 
@@ -433,6 +467,44 @@ const customThemeStyle = computed(() => {
   letter-spacing: 0.04em;
   white-space: nowrap;
   pointer-events: none;
+}
+
+/* ── Barra Fixa de Dia e Horário do Expediente ── */
+.pause-workday-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 14px;
+  background: var(--os-stats-bg, rgba(255, 255, 255, 0.85));
+  border-bottom: 1px solid var(--os-window-bar-border, rgba(0, 0, 0, 0.08));
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.pause-workday-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--os-text-primary, #0f172a);
+}
+
+.pause-workday-period {
+  color: var(--theme-accent, #0369a1);
+  text-transform: uppercase;
+  font-size: 0.68rem;
+  letter-spacing: 0.04em;
+}
+
+.pause-workday-bar.is-overtime {
+  background: rgba(88, 28, 135, 0.12);
+  border-bottom-color: rgba(167, 139, 250, 0.45);
+}
+
+.pause-workday-bar.is-overtime .pause-workday-period {
+  color: #7c3aed;
 }
 
 /* ── Corpo do Memorando ── */

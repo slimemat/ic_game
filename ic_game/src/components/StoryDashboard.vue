@@ -66,6 +66,9 @@ const stageSteps = computed(() =>
     <PauseModal
       :isOpen="story.isPaused"
       :showRestart="false"
+      :clockDay="story.currentDay"
+      :clockTime="story.formattedWorkdayTime"
+      :clockPeriod="story.workdayPeriod"
       @resume="story.setPaused(false)"
       @quit="quitDashboard"
     />
