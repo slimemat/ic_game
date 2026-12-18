@@ -333,11 +333,24 @@ function closeHint() {
   });
 }
 
+const isStage2Dusk = computed(
+  () =>
+    props.storyMode &&
+    story.currentStage?.stageNumber === 2 &&
+    story.storyDecisions?.stage2TimeOfDay === "night",
+);
+
+const duskProgress = computed(() => {
+  if (!isStage2Dusk.value) return 0;
+  const denom = Math.max(1, targetPatternCount.value - 1);
+  return Math.min(1, Math.max(0, currentPatternCount.value / denom));
+});
+
 const resolvedTimeOfDay = computed(() => {
   if (!props.storyMode) return "day";
+  if (isStage2Dusk.value) return "day";
   if (story.workdayPeriod === "overtime") return "night";
-  if (story.currentStage?.stageNumber !== 2) return "day";
-  return story.storyDecisions?.stage2TimeOfDay || "night";
+  return "day";
 });
 
 /** Passa para a cena Phaser os dados que ela precisa (via registry). */
@@ -347,11 +360,17 @@ function syncRegistry() {
   game.value?.registry.set("stageLevel", stageLevel.value);
   game.value?.registry.set("totalLevels", totalLevels.value);
   game.value?.registry.set("stage2TimeOfDay", resolvedTimeOfDay.value);
+  game.value?.registry.set("duskProgress", duskProgress.value);
   game.value?.registry.set("colorSymbolsEnabled", settings.colorSymbolsEnabled);
   game.value?.registry.set("alwaysRight", cheats.alwaysRight);
 }
 
 watch(() => [settings.colorSymbolsEnabled, cheats.alwaysRight], syncRegistry);
+
+watch(duskProgress, (nextProgress) => {
+  game.value?.registry.set("duskProgress", nextProgress);
+  gameScene.value?.setDuskProgress?.(nextProgress);
+});
 
 watch(currentLevel, () => {
   resetLevelUxState();

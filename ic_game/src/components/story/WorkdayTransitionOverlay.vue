@@ -18,15 +18,18 @@ const emit = defineEmits(["complete", "secondary"]);
 const { t } = useI18n();
 const settings = useSettingsStore();
 
-const animatedMinutes = ref(props.transition?.fromMinutes ?? 1020);
+const preciseMinutes = ref(props.transition?.fromMinutes ?? 1020);
 const selectedPerception = ref(null);
 const isFading = ref(false);
 const isClosing = ref(false);
 const scenePhase = ref(settings.reducedMotion ? "end" : "start");
+const overlayPhase = ref(settings.reducedMotion ? "card" : "timelapse");
+const isSummaryExpanded = ref(false);
 
 let clockTimer = null;
 let fadeTimer = null;
 let skyTimer = null;
+let cardTimer = null;
 
 const PERCEPTION_OPTIONS = ["easy", "challenging", "hard"];
 
@@ -45,7 +48,11 @@ const isOvertime = computed(() => props.transition?.period === "overtime");
 const showPerception = computed(
   () => props.transition?.showPerception !== false,
 );
-const formattedClock = computed(() => formatWorkdayTime(animatedMinutes.value));
+const formattedClock = computed(() =>
+  formatWorkdayTime(Math.round(preciseMinutes.value)),
+);
+const minuteAngle = computed(() => (preciseMinutes.value % 60) * 6);
+const hourAngle = computed(() => ((preciseMinutes.value / 60) % 12) * 30);
 const summary = computed(
   () =>
     props.transition?.summary || {
@@ -141,23 +148,42 @@ const primaryButtonText = computed(
     `${t("story.workday.btn_next_day", { day: props.transition?.toDay || 2 })} ➔`,
 );
 
+function revealSummaryCard() {
+  clearTimeout(cardTimer);
+  const to = Number(props.transition?.toMinutes ?? 1080);
+  if (clockTimer !== null) {
+    cancelAnimationFrame(clockTimer);
+    clockTimer = null;
+  }
+  preciseMinutes.value = to;
+  scenePhase.value = "end";
+  overlayPhase.value = "card";
+}
+
 function startClockAnimation() {
   const from = Number(props.transition?.fromMinutes ?? 1020);
   const to = Number(props.transition?.toMinutes ?? 1080);
 
   if (settings.reducedMotion || to <= from) {
-    animatedMinutes.value = to;
+    preciseMinutes.value = to;
+    overlayPhase.value = "card";
     return;
   }
 
-  const duration = mode.value === "lunch" ? 1100 : 1400;
+  const duration = mode.value === "lunch" ? 1200 : 1650;
   const startTime = performance.now();
   const tick = (now) => {
     const progress = Math.min(1, (now - startTime) / duration);
     const eased = 1 - Math.pow(1 - progress, 3);
-    animatedMinutes.value = Math.round(from + (to - from) * eased);
+    preciseMinutes.value = from + (to - from) * eased;
     if (progress < 1) {
       clockTimer = requestAnimationFrame(tick);
+    } else {
+      preciseMinutes.value = to;
+      clockTimer = null;
+      cardTimer = setTimeout(() => {
+        overlayPhase.value = "card";
+      }, 380);
     }
   };
   clockTimer = requestAnimationFrame(tick);
@@ -194,6 +220,7 @@ onBeforeUnmount(() => {
   if (clockTimer !== null) cancelAnimationFrame(clockTimer);
   clearTimeout(fadeTimer);
   clearTimeout(skyTimer);
+  clearTimeout(cardTimer);
 });
 </script>
 
@@ -255,151 +282,281 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <article class="summary-window os-window-chrome">
-      <header class="os-window-bar">
-        <div class="os-window-dots" aria-hidden="true">
-          <span class="os-dot os-dot--red"></span>
-          <span class="os-dot os-dot--yellow"></span>
-          <span class="os-dot os-dot--green"></span>
-        </div>
-        <span class="os-window-bar-title">
-          {{ headerTitle }}
-        </span>
-      </header>
-
-      <div class="summary-body">
-        <div class="clock-banner">
-          <span class="clock-pill">
-            <AppIcon name="clock" :size="16" />
-            <span>{{ formattedClock }}</span>
-          </span>
-          <span class="period-pill">
+    <!-- Momento 1: Timelapse limpo no céu com relógio analógico no topo -->
+    <Transition name="timelapse-fade">
+      <div
+        v-if="overlayPhase === 'timelapse'"
+        class="timelapse-stage"
+        @click="revealSummaryCard"
+      >
+        <div class="timelapse-clock-card">
+          <span class="timelapse-clock-meta">
+            {{ $t("story.workday.day_label", { day: summary.day }) }}
+            &middot;
             {{
               $t(`story.workday.periods.${transition.period || "afternoon"}`)
             }}
           </span>
-        </div>
 
-        <h2 class="summary-title">
-          {{ mainTitle }}
-        </h2>
-        <p v-if="transition.subtitleText" class="summary-subtitle">
-          {{ transition.subtitleText }}
-        </p>
-
-        <div v-if="summary.totalXp > 0" class="xp-earned-banner">
-          <span>{{
-            $t("story.workday.summary_xp_earned", { xp: summary.totalXp })
-          }}</span>
-        </div>
-
-        <!-- O que foi concluído no dia -->
-        <section v-if="summary.entries?.length" class="summary-section">
-          <h3 class="section-heading">
-            {{ $t("story.workday.summary_tasks_title") }}
-          </h3>
-          <ul class="summary-list">
-            <li
-              v-for="entry in summary.entries"
-              :key="entry.id"
-              class="summary-item"
+          <div class="timelapse-clock-row">
+            <svg
+              class="timelapse-clock-analog"
+              viewBox="0 0 36 36"
+              fill="none"
+              aria-hidden="true"
             >
-              <span class="item-title">{{ $t(entry.titleKey) }}</span>
-              <span class="item-meta">
-                {{ entry.stars || 3 }}★ · +{{ entry.xpEarned || 0 }} XP
-              </span>
-            </li>
-          </ul>
-        </section>
-
-        <!-- Escolhas marcantes do dia -->
-        <section v-if="summary.choiceKeys?.length" class="summary-section">
-          <h3 class="section-heading">
-            {{ $t("story.workday.summary_choices_title") }}
-          </h3>
-          <ul class="choice-list">
-            <li
-              v-for="key in summary.choiceKeys"
-              :key="key"
-              class="choice-pill"
-            >
-              {{ $t(key) }}
-            </li>
-          </ul>
-        </section>
-
-        <!-- O que aprendeu hoje -->
-        <section
-          v-if="summary.learnedKeys?.length || summary.learnedTexts?.length"
-          class="summary-section"
-        >
-          <h3 class="section-heading">
-            {{ $t("story.workday.summary_learned_title") }}
-          </h3>
-          <ul class="learned-list">
-            <li v-for="key in summary.learnedKeys || []" :key="`k-${key}`">
-              {{ $t(key) }}
-            </li>
-            <li
-              v-for="(txt, idx) in summary.learnedTexts || []"
-              :key="`t-${idx}`"
-            >
-              {{ txt }}
-            </li>
-          </ul>
-        </section>
-
-        <div
-          v-else-if="!hasSummaryDetails && mode === 'lunch'"
-          class="summary-section"
-        >
-          <p class="summary-note">
-            {{ $t("story.workday.lunch_break_note") }}
-          </p>
-        </div>
-
-        <!-- Percepção rápida do dia (preparada para telemetria futura) -->
-        <section v-if="showPerception" class="perception-section">
-          <p class="perception-question">
-            {{ $t("story.workday.perception_question") }}
-          </p>
-          <div class="perception-chips" role="group">
-            <button
-              v-for="opt in PERCEPTION_OPTIONS"
-              :key="opt"
-              type="button"
-              class="perception-chip"
-              :class="{ 'is-selected': selectedPerception === opt }"
-              :aria-pressed="selectedPerception === opt"
-              @click="selectedPerception = opt"
-            >
-              {{ $t(`story.workday.perception_options.${opt}`) }}
-            </button>
+              <circle
+                cx="18"
+                cy="18"
+                r="15.5"
+                stroke="currentColor"
+                stroke-width="2.2"
+                opacity="0.9"
+              />
+              <line
+                x1="18"
+                y1="4.5"
+                x2="18"
+                y2="6.8"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                opacity="0.55"
+              />
+              <line
+                x1="31.5"
+                y1="18"
+                x2="29.2"
+                y2="18"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                opacity="0.55"
+              />
+              <line
+                x1="18"
+                y1="31.5"
+                x2="18"
+                y2="29.2"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                opacity="0.55"
+              />
+              <line
+                x1="4.5"
+                y1="18"
+                x2="6.8"
+                y2="18"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                opacity="0.55"
+              />
+              <line
+                x1="18"
+                y1="18"
+                x2="18"
+                y2="10.2"
+                stroke="currentColor"
+                stroke-width="2.5"
+                stroke-linecap="round"
+                :transform="`rotate(${hourAngle} 18 18)`"
+              />
+              <line
+                x1="18"
+                y1="18"
+                x2="18"
+                y2="6.8"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+                :transform="`rotate(${minuteAngle} 18 18)`"
+              />
+              <circle cx="18" cy="18" r="1.9" fill="currentColor" />
+            </svg>
+            <span class="timelapse-clock-time">{{ formattedClock }}</span>
           </div>
-        </section>
 
-        <div class="summary-actions">
-          <button
-            type="button"
-            class="btn-tactile btn-tactile--primary btn-tactile--lg btn-tactile--block"
-            :disabled="isClosing"
-            @click="handleContinue"
-          >
-            {{ primaryButtonText }}
-          </button>
-
-          <button
-            v-if="transition.secondaryLabel"
-            type="button"
-            class="btn-tactile btn-tactile--secondary btn-tactile--block"
-            :disabled="isClosing"
-            @click="emit('secondary', selectedPerception)"
-          >
-            {{ transition.secondaryLabel }}
-          </button>
+          <p class="timelapse-clock-hint">
+            {{ $t("story.workday.tap_to_continue") }}
+          </p>
         </div>
       </div>
-    </article>
+    </Transition>
+
+    <!-- Momento 2: Card enxuto com resumo do dia opcional -->
+    <Transition name="summary-pop">
+      <article
+        v-if="overlayPhase === 'card'"
+        class="summary-window os-window-chrome"
+      >
+        <header class="os-window-bar">
+          <div class="os-window-dots" aria-hidden="true">
+            <span class="os-dot os-dot--red"></span>
+            <span class="os-dot os-dot--yellow"></span>
+            <span class="os-dot os-dot--green"></span>
+          </div>
+          <span class="os-window-bar-title">
+            {{ headerTitle }}
+          </span>
+        </header>
+
+        <div class="summary-body">
+          <div class="clock-banner">
+            <span class="clock-pill">
+              <AppIcon name="clock" :size="16" />
+              <span>{{ formattedClock }}</span>
+            </span>
+            <span class="period-pill">
+              {{
+                $t(`story.workday.periods.${transition.period || "afternoon"}`)
+              }}
+            </span>
+          </div>
+
+          <h2 class="summary-title">
+            {{ mainTitle }}
+          </h2>
+          <p v-if="transition.subtitleText" class="summary-subtitle">
+            {{ transition.subtitleText }}
+          </p>
+
+          <div v-if="summary.totalXp > 0" class="xp-earned-banner">
+            <span>{{
+              $t("story.workday.summary_xp_earned", { xp: summary.totalXp })
+            }}</span>
+          </div>
+
+          <!-- Detalhes completos (opcionais, recolhidos por padrão) -->
+          <div
+            v-if="hasSummaryDetails && isSummaryExpanded"
+            class="summary-details-group"
+          >
+            <!-- O que foi concluído no dia -->
+            <section v-if="summary.entries?.length" class="summary-section">
+              <h3 class="section-heading">
+                {{ $t("story.workday.summary_tasks_title") }}
+              </h3>
+              <ul class="summary-list">
+                <li
+                  v-for="entry in summary.entries"
+                  :key="entry.id"
+                  class="summary-item"
+                >
+                  <span class="item-title">{{ $t(entry.titleKey) }}</span>
+                  <span class="item-meta">
+                    {{ entry.stars || 3 }}★ · +{{ entry.xpEarned || 0 }} XP
+                  </span>
+                </li>
+              </ul>
+            </section>
+
+            <!-- Escolhas marcantes do dia -->
+            <section v-if="summary.choiceKeys?.length" class="summary-section">
+              <h3 class="section-heading">
+                {{ $t("story.workday.summary_choices_title") }}
+              </h3>
+              <ul class="choice-list">
+                <li
+                  v-for="key in summary.choiceKeys"
+                  :key="key"
+                  class="choice-pill"
+                >
+                  {{ $t(key) }}
+                </li>
+              </ul>
+            </section>
+
+            <!-- O que aprendeu hoje -->
+            <section
+              v-if="summary.learnedKeys?.length || summary.learnedTexts?.length"
+              class="summary-section"
+            >
+              <h3 class="section-heading">
+                {{ $t("story.workday.summary_learned_title") }}
+              </h3>
+              <ul class="learned-list">
+                <li v-for="key in summary.learnedKeys || []" :key="`k-${key}`">
+                  {{ $t(key) }}
+                </li>
+                <li
+                  v-for="(txt, idx) in summary.learnedTexts || []"
+                  :key="`t-${idx}`"
+                >
+                  {{ txt }}
+                </li>
+              </ul>
+            </section>
+          </div>
+
+          <div
+            v-if="!hasSummaryDetails && mode === 'lunch'"
+            class="summary-section"
+          >
+            <p class="summary-note">
+              {{ $t("story.workday.lunch_break_note") }}
+            </p>
+          </div>
+
+          <!-- Percepção rápida do dia (preparada para telemetria futura) -->
+          <section v-if="showPerception" class="perception-section">
+            <p class="perception-question">
+              {{ $t("story.workday.perception_question") }}
+            </p>
+            <div class="perception-chips" role="group">
+              <button
+                v-for="opt in PERCEPTION_OPTIONS"
+                :key="opt"
+                type="button"
+                class="perception-chip"
+                :class="{ 'is-selected': selectedPerception === opt }"
+                :aria-pressed="selectedPerception === opt"
+                @click="selectedPerception = opt"
+              >
+                {{ $t(`story.workday.perception_options.${opt}`) }}
+              </button>
+            </div>
+          </section>
+
+          <div class="summary-actions">
+            <button
+              v-if="hasSummaryDetails"
+              type="button"
+              class="btn-tactile btn-tactile--secondary btn-tactile--block"
+              :disabled="isClosing"
+              :aria-expanded="isSummaryExpanded"
+              @click="isSummaryExpanded = !isSummaryExpanded"
+            >
+              {{
+                isSummaryExpanded
+                  ? $t("story.workday.btn_hide_summary")
+                  : $t("story.workday.btn_view_summary")
+              }}
+            </button>
+
+            <button
+              type="button"
+              class="btn-tactile btn-tactile--primary btn-tactile--lg btn-tactile--block"
+              :disabled="isClosing"
+              @click="handleContinue"
+            >
+              {{ primaryButtonText }}
+            </button>
+
+            <button
+              v-if="transition.secondaryLabel"
+              type="button"
+              class="btn-tactile btn-tactile--secondary btn-tactile--block"
+              :disabled="isClosing"
+              @click="emit('secondary', selectedPerception)"
+            >
+              {{ transition.secondaryLabel }}
+            </button>
+          </div>
+        </div>
+      </article>
+    </Transition>
 
     <!-- Fade-out unificado de virada de dia -->
     <div
@@ -519,6 +676,111 @@ onBeforeUnmount(() => {
   background-image: radial-gradient(circle, #ffd166 1.6px, transparent 2.4px);
   background-size: 12px 15px;
   transition: opacity 1.8s ease;
+}
+
+.timelapse-stage {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: max(76px, calc(env(safe-area-inset-top, 0px) + 12vh)) 20px 24px;
+  cursor: pointer;
+}
+
+.timelapse-clock-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  min-width: min(260px, 84vw);
+  padding: 20px 28px 18px;
+  border-radius: 26px;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.88) 0%,
+    rgba(224, 242, 254, 0.74) 55%,
+    rgba(186, 230, 253, 0.8) 100%
+  );
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 20px 44px rgba(14, 74, 110, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  color: #0f172a;
+  text-align: center;
+}
+
+.timelapse-clock-meta {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #0369a1;
+}
+
+.timelapse-clock-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.timelapse-clock-analog {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  color: #0284c7;
+}
+
+.timelapse-clock-time {
+  font-family: var(--font-mono);
+  font-size: clamp(2.1rem, 8vw, 2.8rem);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.timelapse-clock-hint {
+  margin: 2px 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: #475569;
+  opacity: 0.8;
+}
+
+.summary-details-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.timelapse-fade-leave-active {
+  transition:
+    opacity 0.24s ease,
+    transform 0.24s ease;
+}
+
+.timelapse-fade-leave-to {
+  opacity: 0;
+  transform: scale(0.96);
+}
+
+.summary-pop-enter-active {
+  transition:
+    opacity 0.28s ease,
+    transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.summary-pop-enter-from {
+  opacity: 0;
+  transform: translateY(14px) scale(0.96);
 }
 
 .summary-window {

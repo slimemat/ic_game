@@ -919,6 +919,8 @@
       "clock_badge": "Dia {day} · {time}",
       "day_label": "Dia {day}",
       "tap_to_continue": "Toque para continuar",
+      "btn_view_summary": "Ver resumo do dia",
+      "btn_hide_summary": "Ocultar resumo",
       "periods": {
         "morning": "Manhã",
         "lunch": "Intervalo",
@@ -1034,8 +1036,8 @@
         "malu_morning_greeting": "Bom dia, meu bem! Dormiu bem? Já tem chamado novo esperando no painel!"
       },
       "post-pattern-recognition-2": {
-        "tipster_bot_intro": "Bip-bop… sou o Tipster, sistema do turno noturno. Só sobrou você aqui no prédio.",
-        "tipster_bot_advice": "A fila da noite zerou. Regra do prédio: luzes apagam em breve. Vai descansar e volta amanhã!",
+        "manager_closing_1": "Eita, ainda por aqui? Cara, show de bola essa entrega, mandou bem demais nos chamados difíceis!",
+        "manager_closing_2": "Mas ó, vaza daqui agora! Estágio não pode fazer hora extra de jeito nenhum, vai dar B.O. pro meu lado. Vai descansar que amanhã a gente continua, beleza?",
         "night_day2_ready": "Bom dia! Vi que você matou tudo ontem à noite — sua área de trabalho já tá liberada. Qualquer coisa me chama!",
         "assistant_all_done": "Prontinho! Os chamados desse turno acabaram.",
         "assistant_go_to_lobby": "Pode relaxar lá na área de trabalho enquanto não chega nada novo, tá? Se aparecer pepino eu te aviso!"

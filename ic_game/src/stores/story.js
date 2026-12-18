@@ -373,21 +373,13 @@ export const useStoryStore = defineStore("story", () => {
     currentStageMistakes.value = 0;
 
     const stage = currentStage.value;
-    const isNightStage2 =
-      stage.stageNumber === 2 &&
-      storyDecisions.value?.stage2TimeOfDay === "night";
-    const stageStartMinutes = isNightStage2
-      ? stage.workday?.nightStartMinutes || 1110
-      : stage.workday?.startMinutes;
+    const stageStartMinutes = stage.workday?.startMinutes;
 
     if (Number.isFinite(stageStartMinutes)) {
-      const needsAdvance =
-        isNightStage2 || workdayClock.value.minutesOfDay < stageStartMinutes;
-      if (needsAdvance) {
+      if (workdayClock.value.minutesOfDay < stageStartMinutes) {
         workdayClock.value = createInitialWorkdayClock(
-          isNightStage2 ? 1 : workdayClock.value.day,
+          workdayClock.value.day,
           stageStartMinutes,
-          isNightStage2 ? WORKDAY_PERIODS.OVERTIME : undefined,
         );
       }
     }
@@ -460,7 +452,7 @@ export const useStoryStore = defineStore("story", () => {
     const fromDay = workdayClock.value.day;
     const endMinutes = Math.max(
       workdayClock.value.minutesOfDay,
-      storyDecisions.value?.stage2TimeOfDay === "night" ? 1290 : 1050,
+      storyDecisions.value?.stage2TimeOfDay === "night" ? 1080 : 1020,
     );
     return {
       fromDay,
@@ -485,8 +477,15 @@ export const useStoryStore = defineStore("story", () => {
       Boolean(completedStage.opensLobbyOnComplete) || deferredHardMatrix;
     const isFinalCampaignStage = !completedStage.nextStageId;
 
+    const endsDayRule = completedStage.workday?.endsDay;
+    const shouldShowDayTransition =
+      dailyLog.value.length > 0 &&
+      (endsDayRule === "always" ||
+        (endsDayRule === "if_overtime" &&
+          workdayClock.value.period === WORKDAY_PERIODS.OVERTIME));
+
     if (completedStage.opensLobbyOnComplete) {
-      if (workdayClock.value.day < 2) {
+      if (!shouldShowDayTransition && workdayClock.value.day < 2) {
         workdayClock.value = createInitialWorkdayClock(2);
       }
       lobbyUnlocked.value = true;
@@ -501,13 +500,6 @@ export const useStoryStore = defineStore("story", () => {
       : shouldOpenLobby
         ? STORY_CHECKPOINTS.LOBBY
         : STORY_CHECKPOINTS.DASHBOARD;
-
-    const endsDayRule = completedStage.workday?.endsDay;
-    const shouldShowDayTransition =
-      dailyLog.value.length > 0 &&
-      (endsDayRule === "always" ||
-        (endsDayRule === "if_overtime" &&
-          workdayClock.value.period === WORKDAY_PERIODS.OVERTIME));
 
     advanceToNextStage();
 
@@ -694,11 +686,6 @@ export const useStoryStore = defineStore("story", () => {
 
     if (key === "stage2TimeOfDay") {
       if (value === "night") {
-        workdayClock.value = createInitialWorkdayClock(
-          1,
-          1110,
-          WORKDAY_PERIODS.OVERTIME,
-        );
         recordDayChoice("story.workday.choices.worked_late");
       } else {
         recordDayChoice("story.workday.choices.rested_early");
@@ -716,6 +703,9 @@ export const useStoryStore = defineStore("story", () => {
 
   function setCurrentDay(day) {
     const safeDay = Math.max(1, Math.trunc(Number(day) || 1));
+    if (safeDay === workdayClock.value.day) {
+      return;
+    }
     if (safeDay > workdayClock.value.day && dailyLog.value.length > 0) {
       commitDayRollover(safeDay);
       return;

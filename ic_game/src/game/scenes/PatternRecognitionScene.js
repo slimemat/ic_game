@@ -603,6 +603,91 @@ export default class PatternRecognitionScene extends Phaser.Scene {
           .setDepth(DEPTH_DIMMER),
       );
     }
+
+    // Camadas de céu atrás das nuvens (-11) e das janelas do escritório (-10)
+    this.duskSunsetOverlay = this.track(
+      this.add
+        .rectangle(width / 2, height / 2, width, height, 0xf97316, 0)
+        .setDepth(DEPTH_CLOUDS - 0.2),
+    );
+    this.duskTwilightOverlay = this.track(
+      this.add
+        .rectangle(width / 2, height / 2, width, height, 0x1e1b4b, 0)
+        .setDepth(DEPTH_CLOUDS - 0.1),
+    );
+    // Sutil escurecimento interno da sala apenas no entardecer final
+    this.duskRoomOverlay = this.track(
+      this.add
+        .rectangle(width / 2, height / 2, width, height, 0x0f172a, 0)
+        .setDepth(DEPTH_DIMMER + 0.1),
+    );
+    this.setDuskProgress(this.registry.get("duskProgress") ?? 0, {
+      immediate: true,
+    });
+  }
+
+  /**
+   * Atualiza gradualmente a tonalidade do céu nas janelas durante a Etapa 2:
+   * 0.0 (azul claro) -> 0.5 (pôr do sol alaranjado) -> 1.0 (entardecer ~18:00).
+   */
+  setDuskProgress(progress, { immediate = false } = {}) {
+    const p = Phaser.Math.Clamp(Number(progress) || 0, 0, 1);
+    const sunsetAlpha =
+      p <= 0.5 ? (p / 0.5) * 0.85 : 0.85 - ((p - 0.5) / 0.5) * 0.55;
+    const twilightAlpha = p <= 0.35 ? 0 : ((p - 0.35) / 0.65) * 0.88;
+    const roomAlpha = p <= 0.6 ? 0 : ((p - 0.6) / 0.4) * 0.16;
+
+    if (Array.isArray(this.clouds)) {
+      this.clouds.forEach((cloud) => {
+        if (!cloud || cloud.scene !== this) return;
+        if (p < 0.25) {
+          cloud.clearTint();
+        } else if (p < 0.72) {
+          cloud.setTint(0xfed7aa);
+        } else {
+          cloud.setTint(0xc7d2fe);
+        }
+      });
+    }
+
+    if (
+      !this.duskSunsetOverlay ||
+      !this.duskTwilightOverlay ||
+      !this.duskRoomOverlay
+    ) {
+      return;
+    }
+
+    if (immediate || !this.tweens) {
+      this.duskSunsetOverlay.setAlpha(sunsetAlpha);
+      this.duskTwilightOverlay.setAlpha(twilightAlpha);
+      this.duskRoomOverlay.setAlpha(roomAlpha);
+      return;
+    }
+
+    this.tweens.killTweensOf([
+      this.duskSunsetOverlay,
+      this.duskTwilightOverlay,
+      this.duskRoomOverlay,
+    ]);
+    this.tweens.add({
+      targets: this.duskSunsetOverlay,
+      alpha: sunsetAlpha,
+      duration: 750,
+      ease: "Sine.easeInOut",
+    });
+    this.tweens.add({
+      targets: this.duskTwilightOverlay,
+      alpha: twilightAlpha,
+      duration: 750,
+      ease: "Sine.easeInOut",
+    });
+    this.tweens.add({
+      targets: this.duskRoomOverlay,
+      alpha: roomAlpha,
+      duration: 750,
+      ease: "Sine.easeInOut",
+    });
   }
 
   getActiveStep() {

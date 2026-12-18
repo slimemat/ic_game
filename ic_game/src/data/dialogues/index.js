@@ -218,7 +218,6 @@ export const scenes = {
             onSelect: ({ story }) => {
               story.recordDecision("stage2TimeOfDay", "night");
               story.recordDecision("workedLateDay1", true);
-              story.setCurrentDay(1);
             },
           },
           {
@@ -269,8 +268,8 @@ export const scenes = {
 
   // Cutscene pós-conclusão da Etapa 2
   // Condicional conforme a escolha do Dia 1 (story.storyDecisions.stage2TimeOfDay):
-  // - "night" (trabalhou até tarde): aparece apenas o tipster_bot (neutral + explaining)
-  //   seguido da transição para o DIA 2.
+  // - "night" (estendeu o turno no entardecer): entra o Sérgio W. (manager) elogiando
+  //   a entrega e avisando que já vai fechar o escritório, seguido da transição para o DIA 2.
   // - "day" (já está no Dia 2): aparece apenas a assistente avisando que os chamados
   //   acabaram e que o jogador pode aguardar na área de trabalho (Lobby).
   "post-pattern-recognition-2": {
@@ -281,35 +280,29 @@ export const scenes = {
         type: "branch",
         branch: ({ story }) =>
           story.storyDecisions?.stage2TimeOfDay === "night"
-            ? "tipster_bot_joins"
+            ? "manager_closing_joins"
             : "assistant_all_done",
       },
-      tipster_bot_joins: {
+      manager_closing_joins: {
         type: "presence",
         action: "join",
-        char: "tipster_bot",
-        header: {
-          variant: "bot",
-          eyebrowKey: "story.chat.night_shift_eyebrow",
-          titleKey: "story.variables.tipsterBotName",
-          participants: ["tipster_bot"],
-        },
-        next: "tipster_bot_intro",
+        char: "manager",
+        next: "manager_closing_1",
       },
-      tipster_bot_intro: {
-        speaker: "tipster_bot",
-        emotion: "neutral",
-        next: "tipster_bot_advice",
-      },
-      tipster_bot_advice: {
-        speaker: "tipster_bot",
+      manager_closing_1: {
+        speaker: "manager",
         emotion: "explaining",
-        next: "tipster_bot_leaves",
+        next: "manager_closing_2",
       },
-      tipster_bot_leaves: {
+      manager_closing_2: {
+        speaker: "manager",
+        emotion: "neutral",
+        next: "manager_closing_leaves",
+      },
+      manager_closing_leaves: {
         type: "presence",
         action: "leave",
-        char: "tipster_bot",
+        char: "manager",
         next: "transition_night_to_day2",
       },
       transition_night_to_day2: {

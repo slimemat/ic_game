@@ -146,8 +146,8 @@ export const STORY_STAGES = Object.freeze([
     nextStageId: "stage-3-advanced-system",
     workday: {
       startMinutes: 510,
-      nightStartMinutes: 1110,
-      durationMinutes: 150,
+      nightStartMinutes: 900,
+      durationMinutes: 180,
       endsDay: false,
     },
     learnedKey: "story.workday.learned.stage2",
