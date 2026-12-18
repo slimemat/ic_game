@@ -655,7 +655,8 @@ const triggerWarning = (msg, type = "info") => {
     <SpotlightTutorialOverlay
       v-if="showUiSpotlight"
       :steps="PATTERN_SPOTLIGHT_STEPS"
-      :speakerName="$t('pattern.spotlight.bot_name')"
+      speakerId="assistant"
+      :speakerName="$t('story.characters.assistant')"
       :dialogLabel="$t('pattern.spotlight.dialog_label')"
       @complete="completeUiSpotlight"
     />

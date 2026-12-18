@@ -4,6 +4,8 @@ import { useI18n } from "vue-i18n";
 import { characters } from "../../data/characters";
 import tipsterBotNeutral from "../../assets/sprites/tipster_bot_neutral.png";
 import tipsterBotExplaining from "../../assets/sprites/tipster_bot_explaining.png";
+import assistantNeutral from "../../assets/sprites/assistant_neutral.png";
+import assistantExplaining from "../../assets/sprites/assistant_explaining.png";
 
 const props = defineProps({
   steps: {
@@ -13,6 +15,11 @@ const props = defineProps({
   dialogLabel: {
     type: String,
     default: "",
+  },
+  speakerId: {
+    type: String,
+    default: "tipster_bot",
+    validator: (value) => ["tipster_bot", "assistant"].includes(value),
   },
   speakerName: {
     type: String,
@@ -24,9 +31,15 @@ const emit = defineEmits(["complete"]);
 
 const { t } = useI18n();
 
-const SPRITES = Object.freeze({
-  neutral: tipsterBotNeutral,
-  explaining: tipsterBotExplaining,
+const SPEAKER_SPRITES = Object.freeze({
+  tipster_bot: Object.freeze({
+    neutral: tipsterBotNeutral,
+    explaining: tipsterBotExplaining,
+  }),
+  assistant: Object.freeze({
+    neutral: assistantNeutral,
+    explaining: assistantExplaining,
+  }),
 });
 const SPOTLIGHT_PAD = 8;
 
@@ -38,11 +51,18 @@ const isFirst = computed(() => stepIndex.value === 0);
 const isLast = computed(() => stepIndex.value === props.steps.length - 1);
 
 const assistantName = computed(() => props.speakerName);
+const activeSprites = computed(
+  () => SPEAKER_SPRITES[props.speakerId] || SPEAKER_SPRITES.tipster_bot,
+);
 const assistantAvatar = computed(
-  () => SPRITES[currentStep.value.emotion] ?? SPRITES.neutral,
+  () =>
+    activeSprites.value[currentStep.value.emotion] ??
+    activeSprites.value.neutral,
 );
 const bubbleStyle = computed(() => ({
-  "--char-color": characters.tipster_bot?.color || "#805ad5",
+  "--char-color":
+    characters[props.speakerId]?.color ||
+    (props.speakerId === "assistant" ? "#2b6cb0" : "#805ad5"),
 }));
 
 function measureTarget() {

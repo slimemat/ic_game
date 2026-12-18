@@ -7,7 +7,6 @@ import {
   WORKDAY_START_MINUTES,
   formatWorkdayTime,
 } from "../../game/logic/workdayClock";
-import AppIcon from "../ui/AppIcon.vue";
 
 const props = defineProps({
   day: {
@@ -46,7 +45,7 @@ const settings = useSettingsStore();
 const isVisible = ref(true);
 const isCompleted = ref(false);
 const isSettled = ref(false);
-const displayedMinutes = ref(props.fromMinutes);
+const preciseMinutes = ref(props.fromMinutes);
 const progressRatio = ref(0);
 
 let rafId = null;
@@ -54,7 +53,11 @@ let leaveTimer = null;
 let elapsedMs = 0;
 let lastFrameTime = null;
 
-const formattedTime = computed(() => formatWorkdayTime(displayedMinutes.value));
+const formattedTime = computed(() =>
+  formatWorkdayTime(Math.round(preciseMinutes.value)),
+);
+const minuteAngle = computed(() => (preciseMinutes.value % 60) * 6);
+const hourAngle = computed(() => ((preciseMinutes.value / 60) % 12) * 30);
 const isTechTheme = computed(() => settings.uiThemeId === "tech-no-logic");
 
 const effectiveTotalMs = computed(() =>
@@ -91,15 +94,14 @@ function tick(now) {
       props.minutes > props.fromMinutes;
 
     if (!canAnimateClock || elapsedMs >= props.timelapseMs) {
-      displayedMinutes.value = props.minutes;
+      preciseMinutes.value = props.minutes;
       isSettled.value = true;
       emit("timelapse-state", false);
     } else {
       const t = Math.min(1, elapsedMs / props.timelapseMs);
       const eased = 1 - Math.pow(1 - t, 3);
-      displayedMinutes.value = Math.round(
-        props.fromMinutes + (props.minutes - props.fromMinutes) * eased,
-      );
+      preciseMinutes.value =
+        props.fromMinutes + (props.minutes - props.fromMinutes) * eased;
     }
   }
 
@@ -162,10 +164,10 @@ onMounted(() => {
     props.timelapseMs > 0 &&
     props.minutes > props.fromMinutes;
   if (willAnimateClock) {
-    displayedMinutes.value = props.fromMinutes;
+    preciseMinutes.value = props.fromMinutes;
     emit("timelapse-state", true);
   } else {
-    displayedMinutes.value = props.minutes;
+    preciseMinutes.value = props.minutes;
     isSettled.value = true;
     emit("timelapse-state", false);
   }
@@ -207,7 +209,85 @@ onBeforeUnmount(() => {
         </div>
 
         <div class="clock-beat-time-row">
-          <AppIcon name="clock" :size="26" class="clock-beat-icon" />
+          <svg
+            class="clock-beat-analog"
+            viewBox="0 0 36 36"
+            fill="none"
+            aria-hidden="true"
+          >
+            <circle
+              cx="18"
+              cy="18"
+              r="15.5"
+              stroke="currentColor"
+              stroke-width="2.2"
+              opacity="0.9"
+            />
+            <!-- Marcações cardeais 12, 3, 6, 9 -->
+            <line
+              x1="18"
+              y1="4.5"
+              x2="18"
+              y2="6.8"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              opacity="0.55"
+            />
+            <line
+              x1="31.5"
+              y1="18"
+              x2="29.2"
+              y2="18"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              opacity="0.55"
+            />
+            <line
+              x1="18"
+              y1="31.5"
+              x2="18"
+              y2="29.2"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              opacity="0.55"
+            />
+            <line
+              x1="4.5"
+              y1="18"
+              x2="6.8"
+              y2="18"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              opacity="0.55"
+            />
+            <!-- Ponteiro pequeno (horas) -->
+            <line
+              x1="18"
+              y1="18"
+              x2="18"
+              y2="10.2"
+              stroke="currentColor"
+              stroke-width="2.5"
+              stroke-linecap="round"
+              :transform="`rotate(${hourAngle} 18 18)`"
+            />
+            <!-- Ponteiro grande (minutos) -->
+            <line
+              x1="18"
+              y1="18"
+              x2="18"
+              y2="6.8"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              :transform="`rotate(${minuteAngle} 18 18)`"
+            />
+            <circle cx="18" cy="18" r="1.9" fill="currentColor" />
+          </svg>
           <span class="clock-beat-time">{{ formattedTime }}</span>
         </div>
 
@@ -301,7 +381,10 @@ onBeforeUnmount(() => {
   gap: 10px;
 }
 
-.clock-beat-icon {
+.clock-beat-analog {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
   color: var(--aero-accent, #0284c7);
 }
 
@@ -365,9 +448,9 @@ onBeforeUnmount(() => {
 }
 
 .clock-beat-card.is-tech-theme .clock-beat-period,
-.clock-beat-card.is-tech-theme .clock-beat-icon,
+.clock-beat-card.is-tech-theme .clock-beat-analog,
 :global([data-ui-theme="tech-no-logic"]) .clock-beat-period,
-:global([data-ui-theme="tech-no-logic"]) .clock-beat-icon {
+:global([data-ui-theme="tech-no-logic"]) .clock-beat-analog {
   color: #12f423;
 }
 
