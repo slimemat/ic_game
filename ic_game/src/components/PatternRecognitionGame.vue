@@ -29,6 +29,8 @@ import WarningCard from "./ui/WarningCard.vue";
 import { useTutorialTrigger } from "../composables/useTutorialTrigger";
 import InteractiveTutorialModal from "./tutorials/InteractiveTutorialModal.vue";
 import RardiHintPostIt from "./tutorials/RardiHintPostIt.vue";
+import SpotlightTutorialOverlay from "./tutorials/SpotlightTutorialOverlay.vue";
+import { PATTERN_SPOTLIGHT_STEPS } from "../data/patternSpotlightSteps";
 import { resolveVisualHintForLevel } from "../game/data/tutorialsConfig";
 
 const INACTIVITY_HINT_DELAY_MS = 8000;
@@ -82,6 +84,8 @@ const isDraggingPiece = ref(false);
 const showInactivityHint = ref(false);
 const currentStepIndex = ref(0);
 const isOverlayDismissCooldown = ref(false);
+const showUiSpotlight = ref(false);
+const SPOTLIGHT_SEEN_KEY = "ic_pattern_ui_spotlight_seen";
 let inactivityTimer = null;
 let warningTimer = null;
 let dismissCooldownTimer = null;
@@ -244,6 +248,7 @@ function toggleHint() {
 const isGameInputLocked = computed(
   () =>
     Boolean(activeTutorial.value) ||
+    showUiSpotlight.value ||
     isHintOpen.value ||
     isPaused.value ||
     isOverlayDismissCooldown.value,
@@ -271,9 +276,50 @@ function dismissOverlaySafely(dismissFn) {
   });
 }
 
-const handleTutorialComplete = () =>
+function hasSeenUiSpotlight() {
+  if (props.storyMode) {
+    return story.hasSeenFeatureIntro("pattern-ui-spotlight");
+  }
+  try {
+    return localStorage.getItem(SPOTLIGHT_SEEN_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function markUiSpotlightSeen() {
+  if (props.storyMode) {
+    story.markFeatureIntroSeen("pattern-ui-spotlight");
+  }
+  try {
+    localStorage.setItem(SPOTLIGHT_SEEN_KEY, "1");
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+function maybeOpenUiSpotlight() {
+  if (!hasSeenUiSpotlight()) {
+    showUiSpotlight.value = true;
+  }
+}
+
+function completeUiSpotlight() {
+  markUiSpotlightSeen();
+  dismissOverlaySafely(() => {
+    showUiSpotlight.value = false;
+    scheduleInactivityTimer();
+  });
+}
+
+const handleTutorialComplete = () => {
   dismissOverlaySafely(completeActiveTutorial);
-const handleTutorialSkip = () => dismissOverlaySafely(skipActiveTutorial);
+  maybeOpenUiSpotlight();
+};
+const handleTutorialSkip = () => {
+  dismissOverlaySafely(skipActiveTutorial);
+  maybeOpenUiSpotlight();
+};
 
 function closeHint() {
   dismissOverlaySafely(() => {
@@ -585,12 +631,33 @@ const triggerWarning = (msg, type = "info") => {
       />
     </transition>
 
+    <!-- Âncoras invisíveis para o Spotlight medir áreas do Canvas Phaser -->
+    <div
+      class="spotlight-anchor spotlight-anchor--reference"
+      data-tutorial-target="pattern-reference"
+      aria-hidden="true"
+    ></div>
+    <div
+      class="spotlight-anchor spotlight-anchor--options"
+      data-tutorial-target="pattern-options"
+      aria-hidden="true"
+    ></div>
+
     <!-- Micro-Tutorial Interativo Just-in-Time (Bancada de Edição) -->
     <InteractiveTutorialModal
       v-if="activeTutorial"
       :tutorial="activeTutorial"
       @complete="handleTutorialComplete"
       @skip="handleTutorialSkip"
+    />
+
+    <!-- Tutorial Spotlight da Interface (exibido uma vez após a prancheta) -->
+    <SpotlightTutorialOverlay
+      v-if="showUiSpotlight"
+      :steps="PATTERN_SPOTLIGHT_STEPS"
+      :speakerName="$t('pattern.spotlight.bot_name')"
+      :dialogLabel="$t('pattern.spotlight.dialog_label')"
+      @complete="completeUiSpotlight"
     />
 
     <!-- Modals Compartilhados -->
@@ -654,6 +721,25 @@ const triggerWarning = (msg, type = "info") => {
 .game-root.is-input-locked {
   pointer-events: none;
   user-select: none;
+}
+
+.spotlight-anchor {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(560px, 92vw);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.spotlight-anchor--reference {
+  top: clamp(148px, 24vh, 210px);
+  height: clamp(120px, 24vh, 190px);
+}
+
+.spotlight-anchor--options {
+  bottom: clamp(24px, 5vh, 52px);
+  height: clamp(120px, 22vh, 175px);
 }
 
 .pattern-bottom-microcopy {

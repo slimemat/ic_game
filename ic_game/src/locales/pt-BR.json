@@ -457,6 +457,36 @@
     "err_incorrect": "Padrão incorreto! Observe com mais atenção.",
     "hint_button_label": "Dica",
     "hint_button_aria": "Mostrar ou ocultar dica da fase",
+    "spotlight": {
+      "bot_name": "Tipster Bot",
+      "dialog_label": "Guia da interface do desafio",
+      "steps": {
+        "welcome": {
+          "title": "Como funciona a rotação",
+          "body": "A peça gira sempre ao redor do centro. Observe uma ponta, cor ou detalhe assimétrico e acompanhe para onde ele aponta após o giro."
+        },
+        "prompt": {
+          "title": "Instrução do chamado",
+          "body": "Aqui em cima fica o objetivo da fase. Leia o sentido (horário ou anti-horário) e o ângulo antes de escolher."
+        },
+        "reference": {
+          "title": "Sequência e posição '?'",
+          "body": "Compare as peças da sequência para perceber o padrão do giro e descobrir qual peça completa o espaço '?'."
+        },
+        "options": {
+          "title": "Onde pegar a resposta",
+          "body": "Nesta bandeja ficam as peças candidatas. Toque ou arraste a peça correta até o espaço '?' para confirmar."
+        },
+        "hint": {
+          "title": "Botão de Dica (?)",
+          "body": "Bateu dúvida? Toque aqui para abrir o post-it de ajuda e rever o guia visual da transformação."
+        },
+        "pause": {
+          "title": "Menu de Pause",
+          "body": "Use este botão para pausar, conferir o dia e horário do expediente ou ajustar som e tema."
+        }
+      }
+    },
     "mechanics": {
       "drag_to_slot": "Arraste ou toque em uma peça para levá-la até o '?'"
     },
