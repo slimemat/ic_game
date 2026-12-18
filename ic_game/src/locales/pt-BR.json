@@ -889,6 +889,8 @@
     },
     "workday": {
       "clock_badge": "Dia {day} · {time}",
+      "day_label": "Dia {day}",
+      "tap_to_continue": "Toque para continuar",
       "periods": {
         "morning": "Manhã",
         "lunch": "Intervalo",

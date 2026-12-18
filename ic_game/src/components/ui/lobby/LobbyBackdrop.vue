@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { LOBBY_THEMES } from "../../../game/data/lobbyThemes";
 
 const props = defineProps({
@@ -7,6 +7,73 @@ const props = defineProps({
     type: Object,
     default: () => LOBBY_THEMES.chapter1,
   },
+  cloudSpeed: {
+    type: Number,
+    default: 1,
+  },
+});
+
+const cloudLayerRef = ref(null);
+let currentPlaybackRate = Math.max(0.1, Number(props.cloudSpeed) || 1);
+let speedRafId = null;
+
+function applyCloudPlaybackRate(rate) {
+  const layer = cloudLayerRef.value;
+  if (!layer || typeof layer.getAnimations !== "function") return;
+  const clouds = layer.querySelectorAll(".aero-cloud");
+  clouds.forEach((cloud) => {
+    if (typeof cloud.getAnimations !== "function") return;
+    cloud.getAnimations().forEach((anim) => {
+      anim.playbackRate = rate;
+    });
+  });
+}
+
+function easeCloudPlaybackRate(targetRate, durationMs = 420) {
+  if (speedRafId !== null) {
+    cancelAnimationFrame(speedRafId);
+    speedRafId = null;
+  }
+  const safeTarget = Math.max(0.1, Number(targetRate) || 1);
+  const startRate = currentPlaybackRate;
+  if (Math.abs(safeTarget - startRate) < 0.01) {
+    currentPlaybackRate = safeTarget;
+    applyCloudPlaybackRate(safeTarget);
+    return;
+  }
+
+  const startTime = performance.now();
+  const step = (now) => {
+    const t = Math.min(1, (now - startTime) / durationMs);
+    const eased = 1 - Math.pow(1 - t, 3);
+    currentPlaybackRate = startRate + (safeTarget - startRate) * eased;
+    applyCloudPlaybackRate(currentPlaybackRate);
+    if (t < 1) {
+      speedRafId = requestAnimationFrame(step);
+    } else {
+      currentPlaybackRate = safeTarget;
+      speedRafId = null;
+    }
+  };
+  speedRafId = requestAnimationFrame(step);
+}
+
+watch(
+  () => props.cloudSpeed,
+  (nextSpeed) => {
+    easeCloudPlaybackRate(nextSpeed);
+  },
+);
+
+onMounted(() => {
+  applyCloudPlaybackRate(currentPlaybackRate);
+});
+
+onBeforeUnmount(() => {
+  if (speedRafId !== null) {
+    cancelAnimationFrame(speedRafId);
+    speedRafId = null;
+  }
 });
 
 const backdropStyle = computed(() => ({
@@ -30,7 +97,7 @@ const backdropStyle = computed(() => ({
     <div class="horizon-wash"></div>
 
     <!-- Lightweight GPU-animated cloud sprites reused from src/assets/images/cloud.png -->
-    <div v-if="theme.cloudSprite" class="cloud-layer">
+    <div v-if="theme.cloudSprite" ref="cloudLayerRef" class="cloud-layer">
       <img
         :src="theme.cloudSprite"
         alt=""

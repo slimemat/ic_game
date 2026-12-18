@@ -19,9 +19,11 @@ import ChatSystemNotice from "./story/ChatSystemNotice.vue";
 import StickyNotesCarousel from "./story/StickyNotesCarousel.vue";
 import ColorSymbolsPreview from "./story/ColorSymbolsPreview.vue";
 import IncomingCallWidget from "./story/IncomingCallWidget.vue";
+import WorkdayClockBeat from "./story/WorkdayClockBeat.vue";
 import WorkdayTransitionOverlay from "./story/WorkdayTransitionOverlay.vue";
 import { resolveChatBackdropTheme } from "../game/data/lobbyThemes";
 import { getUiTheme } from "../game/data/uiThemes";
+import { WORKDAY_PRE_START_MINUTES } from "../game/logic/workdayClock";
 import spritepaintImg from "../assets/images/spritepaint.png";
 
 /**
@@ -109,6 +111,15 @@ const isFading = ref(false);
 const transitionText = ref("");
 const chatDayTransition = ref(null);
 const pendingTransitionNode = ref(null);
+const showInitialClockBeat = ref(
+  props.sceneId === "intro" && props.interactive,
+);
+const isIntroTimelapseActive = ref(false);
+const introCloudSpeed = computed(() =>
+  showInitialClockBeat.value && isIntroTimelapseActive.value && !story.isPaused
+    ? 3
+    : 1,
+);
 
 const isPlaceholder = computed(
   () => currentDialogue.value?.type === "placeholder",
@@ -548,6 +559,15 @@ watch(hasActiveChoices, (active) => {
   if (active) scrollToBottom();
 });
 
+function beginIntroDialogue() {
+  if (!showInitialClockBeat.value) return;
+  showInitialClockBeat.value = false;
+  isIntroTimelapseActive.value = false;
+  if (scene.value && props.interactive) {
+    processNode(scene.value.start);
+  }
+}
+
 onMounted(() => {
   if (!props.interactive) return;
   story.setPaused(false);
@@ -557,6 +577,7 @@ onMounted(() => {
     emit("finished");
     return;
   }
+  if (showInitialClockBeat.value) return;
   processNode(scene.value.start);
 });
 
@@ -580,7 +601,7 @@ onUnmounted(() => {
       'is-night-mode': headerInfo?.variant === 'bot',
     }"
   >
-    <LobbyBackdrop :theme="chatBackdropTheme" />
+    <LobbyBackdrop :theme="chatBackdropTheme" :cloudSpeed="introCloudSpeed" />
 
     <template v-if="interactive">
       <PauseButton class="pause-btn-fixed" @click="story.setPaused(true)" />
@@ -599,8 +620,19 @@ onUnmounted(() => {
       />
     </template>
 
+    <WorkdayClockBeat
+      v-if="showInitialClockBeat"
+      :day="story.currentDay"
+      :fromMinutes="WORKDAY_PRE_START_MINUTES"
+      :minutes="story.workdayClock.minutesOfDay"
+      :period="story.workdayPeriod"
+      :paused="story.isPaused"
+      @timelapse-state="(active) => (isIntroTimelapseActive = active)"
+      @complete="beginIntroDialogue"
+    />
+
     <ChatHeader
-      v-if="interactive && headerInfo"
+      v-if="interactive && !showInitialClockBeat && headerInfo"
       :eyebrow="headerInfo.eyebrow"
       :title="headerInfo.title"
       :participants="headerInfo.participants"
@@ -609,6 +641,7 @@ onUnmounted(() => {
     />
 
     <div
+      v-show="!showInitialClockBeat"
       class="chat-history"
       :class="{
         'has-header': interactive && headerInfo,
@@ -776,7 +809,7 @@ onUnmounted(() => {
     </div>
 
     <!-- ÁREA DE INPUT / OPÇÕES -->
-    <div class="reply-area" v-if="showReplyArea">
+    <div class="reply-area" v-if="showReplyArea && !showInitialClockBeat">
       <p v-if="hasActiveChoices" class="reply-placeholder-hint">
         {{ $t("story.chat.select_choice_hint") }}
       </p>

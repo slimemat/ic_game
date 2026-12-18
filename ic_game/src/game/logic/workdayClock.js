@@ -5,6 +5,7 @@ export const WORKDAY_PERIODS = Object.freeze({
   OVERTIME: "overtime",
 });
 
+export const WORKDAY_PRE_START_MINUTES = 8 * 60; // 08:00
 export const WORKDAY_START_MINUTES = 8 * 60 + 30; // 08:30
 export const LUNCH_START_MINUTES = 12 * 60; // 12:00
 export const AFTERNOON_START_MINUTES = 13 * 60 + 30; // 13:30
