@@ -11,19 +11,23 @@ const props = defineProps({
     type: Number,
     default: 1,
   },
+  blurred: {
+    type: Boolean,
+    default: false,
+  },
 });
 
-const cloudLayerRef = ref(null);
+const backdropRef = ref(null);
 let currentPlaybackRate = Math.max(0.1, Number(props.cloudSpeed) || 1);
 let speedRafId = null;
 
 function applyCloudPlaybackRate(rate) {
-  const layer = cloudLayerRef.value;
-  if (!layer || typeof layer.getAnimations !== "function") return;
-  const clouds = layer.querySelectorAll(".aero-cloud");
-  clouds.forEach((cloud) => {
-    if (typeof cloud.getAnimations !== "function") return;
-    cloud.getAnimations().forEach((anim) => {
+  const root = backdropRef.value;
+  if (!root) return;
+  const animatedEls = root.querySelectorAll(".aero-cloud, .aero-orb");
+  animatedEls.forEach((el) => {
+    if (typeof el.getAnimations !== "function") return;
+    el.getAnimations().forEach((anim) => {
       anim.playbackRate = rate;
     });
   });
@@ -90,14 +94,20 @@ const backdropStyle = computed(() => ({
 </script>
 
 <template>
-  <div class="lobby-backdrop" :style="backdropStyle" aria-hidden="true">
+  <div
+    ref="backdropRef"
+    class="lobby-backdrop"
+    :class="{ 'is-blurred': blurred }"
+    :style="backdropStyle"
+    aria-hidden="true"
+  >
     <div class="sky-gradient"></div>
     <div v-if="theme.showStars" class="star-field"></div>
     <div class="sun-bloom"></div>
     <div class="horizon-wash"></div>
 
     <!-- Lightweight GPU-animated cloud sprites reused from src/assets/images/cloud.png -->
-    <div v-if="theme.cloudSprite" ref="cloudLayerRef" class="cloud-layer">
+    <div v-if="theme.cloudSprite" class="cloud-layer">
       <img
         :src="theme.cloudSprite"
         alt=""
@@ -131,6 +141,14 @@ const backdropStyle = computed(() => ({
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
+  transition:
+    filter 0.35s ease,
+    transform 0.35s ease;
+}
+
+.lobby-backdrop.is-blurred {
+  filter: blur(4px);
+  transform: scale(1.03);
 }
 
 .sky-gradient {

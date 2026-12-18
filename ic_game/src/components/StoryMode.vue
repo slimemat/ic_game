@@ -601,7 +601,11 @@ onUnmounted(() => {
       'is-night-mode': headerInfo?.variant === 'bot',
     }"
   >
-    <LobbyBackdrop :theme="chatBackdropTheme" :cloudSpeed="introCloudSpeed" />
+    <LobbyBackdrop
+      :theme="chatBackdropTheme"
+      :cloudSpeed="introCloudSpeed"
+      :blurred="interactive && !showInitialClockBeat"
+    />
 
     <template v-if="interactive">
       <PauseButton class="pause-btn-fixed" @click="story.setPaused(true)" />
