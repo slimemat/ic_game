@@ -348,7 +348,7 @@ onBeforeUnmount(() => {
   -webkit-backdrop-filter: blur(18px) saturate(140%);
   color: var(--aero-text-primary, #0f172a);
   text-align: center;
-  animation: clock-beat-in 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: clock-beat-in 0.42s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .clock-beat-meta {
@@ -471,8 +471,8 @@ onBeforeUnmount(() => {
 
 @keyframes clock-beat-in {
   from {
-    opacity: 0;
-    transform: translateY(10px) scale(0.96);
+    opacity: 0.72;
+    transform: translateY(-12px) scale(0.86);
   }
   to {
     opacity: 1;
