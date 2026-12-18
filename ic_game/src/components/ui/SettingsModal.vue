@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, onUnmounted, useSlots } from "vue";
+import { computed, onMounted, onUnmounted, ref, useSlots } from "vue";
 import { useSettingsStore } from "../../stores/settings";
 import { listUiThemes } from "../../game/data/uiThemes";
 import { useFullscreen } from "../../composables/useFullscreen";
@@ -14,7 +14,7 @@ const props = defineProps({
   },
   showThemeSelector: {
     type: Boolean,
-    default: false,
+    default: true,
   },
   gameSectionTitle: {
     type: String,
@@ -28,6 +28,10 @@ const slots = useSlots();
 const settings = useSettingsStore();
 const fullscreen = useFullscreen();
 const uiThemes = listUiThemes();
+const isThemeExpanded = ref(false);
+const activeTheme = computed(
+  () => uiThemes.find((t) => t.id === settings.uiThemeId) || uiThemes[0],
+);
 
 const showDisplaySection = computed(
   () => fullscreen.isSupported.value || props.showThemeSelector,
@@ -161,16 +165,51 @@ onUnmounted(() => {
                 </div>
 
                 <div v-if="showThemeSelector" class="theme-group">
-                  <div class="setting-copy">
-                    <span class="setting-label">
-                      {{ $t("hub.settings.theme_label") }}
+                  <button
+                    type="button"
+                    class="theme-accordion-trigger"
+                    :aria-expanded="isThemeExpanded"
+                    aria-controls="settings-theme-options"
+                    @click="isThemeExpanded = !isThemeExpanded"
+                  >
+                    <div class="setting-copy">
+                      <span class="setting-label">
+                        {{ $t("hub.settings.theme_label") }}
+                      </span>
+                      <p class="setting-desc">
+                        {{ $t("hub.settings.theme_desc") }}
+                      </p>
+                    </div>
+
+                    <span class="theme-accordion-summary">
+                      <span
+                        v-if="activeTheme"
+                        class="theme-swatches theme-swatches--compact"
+                        aria-hidden="true"
+                      >
+                        <span
+                          v-for="swatch in activeTheme.swatches"
+                          :key="swatch"
+                          class="theme-swatch-dot"
+                          :style="{ backgroundColor: swatch }"
+                        />
+                      </span>
+                      <span v-if="activeTheme" class="theme-accordion-current">
+                        {{ $t(activeTheme.nameKey) }}
+                      </span>
+                      <span
+                        class="theme-accordion-chevron"
+                        :class="{ 'is-open': isThemeExpanded }"
+                        aria-hidden="true"
+                      >
+                        ▾
+                      </span>
                     </span>
-                    <p class="setting-desc">
-                      {{ $t("hub.settings.theme_desc") }}
-                    </p>
-                  </div>
+                  </button>
 
                   <div
+                    v-if="isThemeExpanded"
+                    id="settings-theme-options"
                     class="theme-options"
                     role="radiogroup"
                     :aria-label="$t('hub.settings.theme_label')"
@@ -424,11 +463,15 @@ onUnmounted(() => {
   --lobby-text-secondary: var(--os-text-secondary, #334155);
   --lobby-text-muted: var(--os-text-muted, #475569);
   --lobby-accent: var(--os-card-border-accent, #0284c7);
+  --lobby-teal-deep: var(--os-card-border-accent, #0f766e);
   --lobby-surface-soft-bg: var(--os-surface-subtle, rgba(255, 255, 255, 0.85));
   --lobby-surface-soft-border: var(
     --os-surface-subtle-border,
     rgba(148, 163, 184, 0.35)
   );
+  --lobby-card-accent-bg: var(--os-surface-subtle, rgba(255, 255, 255, 0.92));
+  --lobby-card-accent-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+  --lobby-card-hover-border: var(--os-card-border-accent, #0ea5e9);
   --lobby-switch-bg: var(--os-switch-bg, rgba(148, 163, 184, 0.35));
   --lobby-switch-border: var(--os-switch-border, rgba(148, 163, 184, 0.48));
   --lobby-switch-on-bg: var(
@@ -552,10 +595,75 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 12px;
+  padding: 10px 12px;
   border-radius: 12px;
   background: var(--lobby-surface-soft-bg);
   border: 1px solid var(--lobby-surface-soft-border);
+}
+
+.theme-accordion-trigger {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 12px;
+  padding: 2px 0;
+  background: transparent;
+  border: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.theme-accordion-trigger .setting-copy {
+  flex: 1 1 200px;
+}
+
+.theme-accordion-trigger:focus-visible {
+  outline: 2px solid var(--lobby-accent, #0284c7);
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+
+.theme-accordion-summary {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 8px 4px 5px;
+  border-radius: 999px;
+  background: var(--lobby-surface-soft-bg);
+  border: 1px solid var(--lobby-surface-soft-border);
+}
+
+.theme-swatches--compact {
+  padding: 3px 4px;
+  gap: 3px;
+}
+
+.theme-swatches--compact .theme-swatch-dot {
+  width: 9px;
+  height: 9px;
+}
+
+.theme-accordion-current {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--lobby-text-primary, #0f172a);
+  white-space: nowrap;
+}
+
+.theme-accordion-chevron {
+  font-size: 0.8rem;
+  line-height: 1;
+  color: var(--lobby-text-muted, #475569);
+  transition: transform 0.18s ease;
+}
+
+.theme-accordion-chevron.is-open {
+  transform: rotate(180deg);
 }
 
 .theme-options {
@@ -729,6 +837,21 @@ onUnmounted(() => {
   flex-wrap: wrap;
   gap: 8px;
   padding-top: 2px;
+}
+
+@media (max-width: 480px) {
+  .theme-accordion-trigger .setting-copy {
+    flex-basis: 100%;
+  }
+
+  .theme-accordion-summary {
+    width: 100%;
+    padding: 6px 10px 6px 7px;
+  }
+
+  .theme-accordion-chevron {
+    margin-left: auto;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

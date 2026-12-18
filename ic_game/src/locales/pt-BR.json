@@ -67,8 +67,8 @@
       "sound_desc": "Ativa ou silencia os sons de interface e dos mini-jogos.",
       "reduced_motion_label": "Reduzir animações",
       "reduced_motion_desc": "Suaviza transições e desativa efeitos de movimento intenso.",
-      "theme_label": "Tema do Lobby",
-      "theme_desc": "Altera o visual, cores e efeitos da área de descanso.",
+      "theme_label": "Tema da interface",
+      "theme_desc": "Altera o visual, cores e efeitos do lobby e dos menus do jogo.",
       "theme_active": "Ativo",
       "themes": {
         "frutiger_aero": {
