@@ -111,6 +111,7 @@ const isFading = ref(false);
 const transitionText = ref("");
 const chatDayTransition = ref(null);
 const pendingTransitionNode = ref(null);
+const activeParticipantIds = ref([]);
 const showInitialClockBeat = ref(
   props.sceneId === "intro" && props.interactive,
 );
@@ -138,66 +139,75 @@ const currentStageNumber = computed(() => {
 /** Permite que nós específicos de diálogo sobrescrevam o header dinamicamente. */
 const activeHeaderOverride = ref(null);
 
+function addParticipant(id) {
+  if (!id || activeParticipantIds.value.includes(id)) return;
+  activeParticipantIds.value = [...activeParticipantIds.value, id];
+}
+
+function removeParticipant(id) {
+  if (!id) return;
+  activeParticipantIds.value = activeParticipantIds.value.filter(
+    (item) => item !== id,
+  );
+}
+
 // ── Header de grupo (chamado atual + participantes derivados da cena) ─────
 const headerInfo = computed(() => {
   const override = activeHeaderOverride.value;
   if (override === false) return null;
 
-  if (override && typeof override === "object") {
-    const participantsList = Array.isArray(override.participants)
-      ? override.participants
-          .map(charName)
-          .concat(t("story.chat.participants_you"))
-      : [];
-
-    return {
-      avatarImg: override.avatarImg || null,
-      variant: override.variant || "default",
-      eyebrow: override.eyebrowKey
-        ? t(override.eyebrowKey, storyVariables.value)
-        : override.eyebrow || "",
-      title: override.titleKey
-        ? t(override.titleKey, storyVariables.value)
-        : override.title || "",
-      participants:
-        override.participantsText ||
-        (participantsList.length
-          ? new Intl.ListFormat(locale.value, {
-              style: "long",
-              type: "conjunction",
-            }).format(participantsList)
-          : ""),
-    };
-  }
-
-  if (!scene.value?.header) return null;
+  const isObjOverride = Boolean(override && typeof override === "object");
+  if (!isObjOverride && !scene.value?.header) return null;
 
   const stage =
     STORY_STAGES.find((s) => s.postStageCutsceneId === props.sceneId) ||
     story.currentStage;
-  const participantIds = [
-    ...new Set(
-      Object.values(scene.value.nodes)
-        .map((node) => node.speaker ?? node.char)
-        .filter(Boolean),
-    ),
-  ];
-  const names = [
-    ...participantIds.map(charName),
-    t("story.chat.participants_you"),
-  ];
+
+  const baseIds =
+    activeParticipantIds.value.length > 0
+      ? activeParticipantIds.value
+      : isObjOverride && Array.isArray(override.participants)
+        ? override.participants
+        : [];
+
+  const participantsList = baseIds
+    .map(charName)
+    .concat(t("story.chat.participants_you"));
+
+  const baseEyebrow = isObjOverride
+    ? override.eyebrowKey
+      ? t(override.eyebrowKey, storyVariables.value)
+      : override.eyebrow || ""
+    : props.sceneId === "intro"
+      ? t("hub.story.prologue_eyebrow")
+      : t("story.chat.header_chapter_eyebrow", { chapter: 1 });
+
+  const clockBadge = t("story.workday.clock_badge", {
+    day: story.currentDay,
+    time: story.formattedWorkdayTime,
+  });
+
+  const eyebrow = baseEyebrow ? `${baseEyebrow} · ${clockBadge}` : clockBadge;
+
+  const title = isObjOverride
+    ? override.titleKey
+      ? t(override.titleKey, storyVariables.value)
+      : override.title || ""
+    : t("story.chat.stage_short_title", {
+        num: String(stage?.stageNumber || 1).padStart(2, "0"),
+      });
 
   return {
-    avatarImg: null,
-    variant: "default",
-    eyebrow: t("story.dashboard.ticket_eyebrow", {
-      num: stage?.stageNumber || 1,
-    }),
-    title: stage?.titleKey ? t(stage.titleKey) : charName("assistant"),
-    participants: new Intl.ListFormat(locale.value, {
-      style: "long",
-      type: "conjunction",
-    }).format(names),
+    avatarImg: isObjOverride ? override.avatarImg || null : null,
+    variant: isObjOverride ? override.variant || "default" : "default",
+    eyebrow,
+    title,
+    participants:
+      (isObjOverride && override.participantsText) ||
+      new Intl.ListFormat(locale.value, {
+        style: "long",
+        type: "conjunction",
+      }).format(participantsList),
   };
 });
 
@@ -255,6 +265,7 @@ function pushLog(entry) {
 
 /** Fala de personagem: mostra "digitando..." e depois a mensagem. */
 function playMessage(node, nodeId) {
+  addParticipant(node.speaker);
   isTyping.value = true;
   typingChar.value = node.speaker;
   typingName.value = charName(node.speaker);
@@ -273,6 +284,11 @@ function playMessage(node, nodeId) {
 function playPresence(node) {
   // Ao entrar/sair alguém, efeitos pendentes (ex.: telefone tocando) param
   stopEffects();
+  if (node.action === "leave") {
+    removeParticipant(node.char);
+  } else {
+    addParticipant(node.char);
+  }
 
   const messageKey = node.action === "leave" ? "left" : "joined";
   pushLog({

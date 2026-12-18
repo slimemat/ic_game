@@ -66,10 +66,6 @@ export const scenes = {
         type: "presence",
         action: "join",
         char: "manager",
-        header: {
-          ...INTRO_HEADER_BASE,
-          participants: ["assistant", "manager"],
-        },
         next: "manager_enters",
       },
       manager_enters: {
@@ -102,10 +98,6 @@ export const scenes = {
         type: "presence",
         action: "leave",
         char: "manager",
-        header: {
-          ...INTRO_HEADER_BASE,
-          participants: ["assistant"],
-        },
         next: "assistant_finish_player",
       },
       assistant_finish_player: {

@@ -810,6 +810,8 @@
       "tipsterBotName": "Tipster Bot"
     },
     "chat": {
+      "header_chapter_eyebrow": "CAP. {chapter}",
+      "stage_short_title": "Chamado #{num}",
       "dev_track_eyebrow": "Parceria · {partnerCompanyName}",
       "dev_track_day1_title": "Trilha Dev · Dia 1",
       "dev_track_day2_title": "Trilha Dev · Dia 2",
