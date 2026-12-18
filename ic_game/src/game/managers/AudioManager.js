@@ -158,8 +158,12 @@ class AudioManager {
   }
 
   stopAll() {
-    if (this.scene && this.scene.sound) {
-      this.scene.sound.stopAll();
+    if (this.scene && this.scene.sound && !this.scene.sound.pendingRemove) {
+      try {
+        this.scene.sound.stopAll();
+      } catch {
+        // Ignore stale Phaser sound manager during scene teardown
+      }
     }
     Object.values(this.activeUiSources).forEach((sourceArray) => {
       sourceArray.forEach((source) => {
@@ -173,15 +177,35 @@ class AudioManager {
 
   setVolume(volume) {
     this.globalVolume = Math.max(0, Math.min(1, volume));
-    if (this.scene && this.scene.sound) {
-      this.scene.sound.volume = this.globalVolume;
+    if (this.scene && this.scene.sound && !this.scene.sound.pendingRemove) {
+      try {
+        if (
+          "masterVolumeNode" in this.scene.sound &&
+          !this.scene.sound.masterVolumeNode
+        ) {
+          return;
+        }
+        this.scene.sound.volume = this.globalVolume;
+      } catch {
+        // Ignore stale Phaser sound manager during scene teardown
+      }
     }
   }
 
   setMuted(muted) {
     this.muted = Boolean(muted);
-    if (this.scene && this.scene.sound) {
-      this.scene.sound.mute = this.muted;
+    if (this.scene && this.scene.sound && !this.scene.sound.pendingRemove) {
+      try {
+        if (
+          "masterMuteNode" in this.scene.sound &&
+          !this.scene.sound.masterMuteNode
+        ) {
+          return this.muted;
+        }
+        this.scene.sound.mute = this.muted;
+      } catch {
+        // Ignore stale Phaser sound manager during scene teardown
+      }
     }
     return this.muted;
   }

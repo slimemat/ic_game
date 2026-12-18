@@ -29,15 +29,15 @@ export const useSettingsStore = defineStore("settings", () => {
   const reducedMotion = ref(detectSystemReducedMotion());
 
   function applySideEffects() {
-    AudioManager.setMuted(!soundEnabled.value);
-    pythonBlocksConfig.som = soundEnabled.value;
-    pythonBlocksConfig.reduzirMovimento = reducedMotion.value;
     if (typeof document !== "undefined" && document.documentElement) {
       document.documentElement.dataset.uiTheme = uiThemeId.value;
       document.documentElement.dataset.reducedMotion = String(
         reducedMotion.value,
       );
     }
+    pythonBlocksConfig.som = soundEnabled.value;
+    pythonBlocksConfig.reduzirMovimento = reducedMotion.value;
+    AudioManager.setMuted(!soundEnabled.value);
   }
 
   function save() {
