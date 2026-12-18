@@ -124,16 +124,21 @@ function pauseDevTrackFocus() {
         <AeroGlassCard
           padding="sm"
           class="game-row-card"
-          :class="{ 'is-locked': !isCardPlayable(game) }"
+          :class="{
+            'is-locked': !isCardPlayable(game),
+            'has-diff': isCardPlayable(game) && game.supportsHard,
+          }"
         >
-          <div class="game-main-row">
-            <ChallengeThumbnail
-              :src="game.previewImage"
-              :category="game.category"
-              :icon="isCardPlayable(game) ? game.icon : 'lock'"
-            />
+          <div class="game-main-grid">
+            <div class="game-thumb-wrap">
+              <ChallengeThumbnail
+                :src="game.previewImage"
+                :category="game.category"
+                :icon="isCardPlayable(game) ? game.icon : 'lock'"
+              />
+            </div>
 
-            <div class="game-info">
+            <div class="game-head-text">
               <div class="game-badges-row">
                 <span class="game-category-pill">
                   {{ $t(`global.categories.${game.category}`) }}
@@ -157,7 +162,9 @@ function pauseDevTrackFocus() {
               <strong class="game-title">
                 {{ $t(`games.${game.id}.title`) }}
               </strong>
+            </div>
 
+            <div class="game-copy-block">
               <p v-if="!game.unlock.unlocked" class="game-lock-hint">
                 <AppIcon name="lock" :size="13" />
                 <span>{{ $t(game.unlockHintKey) }}</span>
@@ -171,88 +178,89 @@ function pauseDevTrackFocus() {
               </p>
             </div>
 
-            <AeroActionButton
-              :variant="isCardPlayable(game) ? 'primary' : 'secondary'"
-              size="sm"
-              :icon="isCardPlayable(game) ? 'play' : 'lock'"
-              :disabled="!isCardPlayable(game)"
-              class="game-play-btn"
-              @click="handlePlay(game)"
-            >
-              {{
-                isCardPlayable(game)
-                  ? $t("global.buttons.play")
-                  : $t("hub.challenges.locked_btn")
-              }}
-            </AeroActionButton>
-          </div>
-
-          <!-- Switch de Modo Normal | Hard no card antes de entrar -->
-          <div
-            v-if="isCardPlayable(game) && game.supportsHard"
-            class="game-difficulty-bar"
-          >
+            <!-- Switch de Modo Normal | Hard no card antes de entrar -->
             <div
-              class="difficulty-switch"
-              role="group"
-              :aria-label="$t('hub.challenges.difficulty_aria')"
+              v-if="isCardPlayable(game) && game.supportsHard"
+              class="game-difficulty-slot"
             >
-              <button
-                type="button"
-                class="difficulty-btn"
-                :class="{
-                  'is-active': getSelectedDifficulty(game) === 'normal',
-                }"
-                :aria-pressed="getSelectedDifficulty(game) === 'normal'"
-                @click="setSelectedDifficulty(game, 'normal')"
+              <div
+                class="difficulty-switch"
+                role="group"
+                :aria-label="$t('hub.challenges.difficulty_aria')"
               >
-                {{ $t("hub.challenges.mode_normal") }}
-              </button>
+                <button
+                  type="button"
+                  class="difficulty-btn"
+                  :class="{
+                    'is-active': getSelectedDifficulty(game) === 'normal',
+                  }"
+                  :aria-pressed="getSelectedDifficulty(game) === 'normal'"
+                  @click="setSelectedDifficulty(game, 'normal')"
+                >
+                  {{ $t("hub.challenges.mode_normal") }}
+                </button>
 
-              <button
-                type="button"
-                class="difficulty-btn is-hard"
-                :class="{
-                  'is-active': getSelectedDifficulty(game) === 'hard',
-                  'is-locked': !game.hardUnlock.unlocked,
-                }"
-                :disabled="!game.hardUnlock.unlocked"
-                :aria-pressed="getSelectedDifficulty(game) === 'hard'"
-                :title="
-                  !game.hardUnlock.unlocked && game.hardUnlockHintKey
-                    ? $t(game.hardUnlockHintKey)
-                    : ''
-                "
-                @click="setSelectedDifficulty(game, 'hard')"
-              >
-                <AppIcon
-                  v-if="!game.hardUnlock.unlocked"
-                  name="lock"
-                  :size="12"
-                />
-                <span>{{ $t("hub.challenges.mode_hard") }}</span>
-              </button>
+                <button
+                  type="button"
+                  class="difficulty-btn is-hard"
+                  :class="{
+                    'is-active': getSelectedDifficulty(game) === 'hard',
+                    'is-locked': !game.hardUnlock.unlocked,
+                  }"
+                  :disabled="!game.hardUnlock.unlocked"
+                  :aria-pressed="getSelectedDifficulty(game) === 'hard'"
+                  :title="
+                    !game.hardUnlock.unlocked && game.hardUnlockHintKey
+                      ? $t(game.hardUnlockHintKey)
+                      : ''
+                  "
+                  @click="setSelectedDifficulty(game, 'hard')"
+                >
+                  <AppIcon
+                    v-if="!game.hardUnlock.unlocked"
+                    name="lock"
+                    :size="12"
+                  />
+                  <span>{{ $t("hub.challenges.mode_hard") }}</span>
+                </button>
+              </div>
             </div>
 
-            <span
-              v-if="!game.hardUnlock.unlocked && game.hardUnlockHintKey"
-              class="hard-lock-note"
+            <div class="game-action-slot">
+              <AeroActionButton
+                :variant="isCardPlayable(game) ? 'primary' : 'secondary'"
+                size="sm"
+                :icon="isCardPlayable(game) ? 'play' : 'lock'"
+                :disabled="!isCardPlayable(game)"
+                class="game-play-btn"
+                @click="handlePlay(game)"
+              >
+                {{
+                  isCardPlayable(game)
+                    ? $t("global.buttons.play")
+                    : $t("hub.challenges.locked_btn")
+                }}
+              </AeroActionButton>
+            </div>
+
+            <p
+              v-if="
+                isCardPlayable(game) &&
+                game.supportsHard &&
+                !game.hardUnlock.unlocked &&
+                game.hardUnlockHintKey
+              "
+              class="game-note-slot hard-lock-note"
             >
               {{ $t(game.hardUnlockHintKey) }}
-            </span>
-            <span
-              v-else-if="isLaunchUnlockedByCheat(game)"
-              class="hard-cheat-note"
+            </p>
+            <p
+              v-else-if="game.unlock.unlocked && isLaunchUnlockedByCheat(game)"
+              class="game-note-slot hard-cheat-note"
             >
               {{ $t("hub.challenges.cheat_no_xp_note") }}
-            </span>
+            </p>
           </div>
-          <p
-            v-else-if="game.unlock.unlocked && isLaunchUnlockedByCheat(game)"
-            class="hard-cheat-note"
-          >
-            {{ $t("hub.challenges.cheat_no_xp_note") }}
-          </p>
         </AeroGlassCard>
       </li>
     </ul>
@@ -279,18 +287,52 @@ function pauseDevTrackFocus() {
   opacity: 0.78;
 }
 
-.game-main-row {
-  display: flex;
+.game-main-grid {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    "thumb head action"
+    "thumb copy action"
+    "diff  diff diff"
+    "note  note note";
   align-items: center;
-  gap: 12px;
+  gap: 6px 12px;
 }
 
-.game-info {
-  flex: 1;
+.game-thumb-wrap {
+  grid-area: thumb;
+}
+
+.game-head-text {
+  grid-area: head;
   min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 4px;
+}
+
+.game-copy-block {
+  grid-area: copy;
+  min-width: 0;
+}
+
+.game-difficulty-slot {
+  grid-area: diff;
+  display: flex;
+  align-items: center;
+  padding-top: 8px;
+  margin-top: 2px;
+  border-top: 1px solid var(--lobby-divider-color, rgba(148, 163, 184, 0.25));
+}
+
+.game-action-slot {
+  grid-area: action;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.game-note-slot {
+  grid-area: note;
 }
 
 .game-badges-row {
@@ -368,16 +410,6 @@ function pauseDevTrackFocus() {
   flex-shrink: 0;
 }
 
-.game-difficulty-bar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding-top: 8px;
-  border-top: 1px solid var(--lobby-divider-color, rgba(148, 163, 184, 0.25));
-}
-
 .difficulty-switch {
   display: inline-flex;
   padding: 2px;
@@ -428,9 +460,47 @@ function pauseDevTrackFocus() {
   color: var(--lobby-text-muted, #475569);
 }
 
-@media (max-width: 390px) {
-  .game-main-row {
-    gap: 10px;
+@media (max-width: 560px) {
+  .game-main-grid {
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-areas:
+      "thumb head"
+      "copy  copy"
+      "diff  action"
+      "note  note";
+    gap: 8px 10px;
+  }
+
+  .game-thumb-wrap :deep(.challenge-thumb) {
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+  }
+
+  .game-copy-block {
+    padding-top: 2px;
+  }
+
+  .game-difficulty-slot {
+    padding-top: 6px;
+    margin-top: 0;
+    border-top: 1px solid var(--lobby-divider-color, rgba(148, 163, 184, 0.22));
+  }
+
+  .game-row-card:not(.has-diff) .game-action-slot {
+    grid-column: 1 / -1;
+    padding-top: 4px;
+    border-top: 1px solid var(--lobby-divider-color, rgba(148, 163, 184, 0.22));
+  }
+
+  .game-row-card:not(.has-diff) .game-play-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .game-row-card.has-diff .game-action-slot {
+    padding-top: 6px;
+    border-top: 1px solid var(--lobby-divider-color, rgba(148, 163, 184, 0.22));
   }
 }
 
