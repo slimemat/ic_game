@@ -116,6 +116,22 @@ export function normalizeWorkdayClock(raw, fallbackDay = 1) {
 }
 
 /**
+ * Determines whether a story stage runs late enough to show the sunset sky effect.
+ * Single source of truth reused by mini-games and tests.
+ *
+ * @param {Record<string, any> | null | undefined} stage
+ * @param {Record<string, any> | null | undefined} [storyDecisions={}]
+ * @returns {boolean}
+ */
+export function isStageLateShift(stage, storyDecisions = {}) {
+  if (!stage) return false;
+  if (stage.stageNumber === 2 && storyDecisions?.stage2TimeOfDay === "night") {
+    return true;
+  }
+  return stage.workday?.endsDay === "always";
+}
+
+/**
  * Aggregates daily activities, XP, stars, choices, and learnings into a Visual Novel summary.
  * @param {{
  *   day: number,

@@ -3,6 +3,7 @@ import i18n from "../../i18n";
 import { LEVELS, COLORS, toGrid } from "../data/MatrixMirrorLevels";
 import AudioManager from "../managers/AudioManager";
 import { FONT_MAIN, createPostIt, showApprovedStamp } from "../utils/pixelUi";
+import { advanceDuskController, createDuskSkyLayers } from "../utils/duskSky";
 
 import connectAudio from "../../assets/audio/connect.mp3";
 import errorAudio from "../../assets/audio/error.mp3";
@@ -99,7 +100,12 @@ export default class MatrixMirrorScene extends Phaser.Scene {
   }
 
   update(_time, delta) {
-    if (this.isShutdown || !this.clouds.length) return;
+    if (this.isShutdown) return;
+    if (!this.isNightMode()) {
+      advanceDuskController(this, delta, { locked: this.isInputLocked });
+    }
+
+    if (!this.clouds.length) return;
     const width = this.scale.width;
     const dt = delta / 1000;
     for (const cloud of this.clouds) {
@@ -359,6 +365,13 @@ export default class MatrixMirrorScene extends Phaser.Scene {
         .rectangle(width / 2, height / 2, width, height, 0x000000, BG_DIM_ALPHA)
         .setDepth(DEPTH_DIMMER),
     );
+
+    this.duskLayers = isNight
+      ? null
+      : createDuskSkyLayers(this, width, height, {
+          depthClouds: DEPTH_CLOUDS,
+          depthDimmer: DEPTH_DIMMER,
+        });
   }
 
   drawPanels(layout, animateIn) {

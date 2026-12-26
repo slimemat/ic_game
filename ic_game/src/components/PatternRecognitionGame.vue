@@ -32,6 +32,11 @@ import RardiHintPostIt from "./tutorials/RardiHintPostIt.vue";
 import SpotlightTutorialOverlay from "./tutorials/SpotlightTutorialOverlay.vue";
 import { PATTERN_SPOTLIGHT_STEPS } from "../data/patternSpotlightSteps";
 import { resolveVisualHintForLevel } from "../game/data/tutorialsConfig";
+import { isStageLateShift } from "../game/logic/workdayClock";
+import {
+  DUSK_REGISTRY_ELAPSED_KEY,
+  DUSK_REGISTRY_ENABLED_KEY,
+} from "../game/utils/duskSky";
 
 const INACTIVITY_HINT_DELAY_MS = 8000;
 
@@ -333,22 +338,15 @@ function closeHint() {
   });
 }
 
-const isStage2Dusk = computed(
+const isStageDuskEnabled = computed(
   () =>
     props.storyMode &&
-    story.currentStage?.stageNumber === 2 &&
-    story.storyDecisions?.stage2TimeOfDay === "night",
+    isStageLateShift(story.currentStage, story.storyDecisions),
 );
-
-const duskProgress = computed(() => {
-  if (!isStage2Dusk.value) return 0;
-  const denom = Math.max(1, targetPatternCount.value - 1);
-  return Math.min(1, Math.max(0, currentPatternCount.value / denom));
-});
 
 const resolvedTimeOfDay = computed(() => {
   if (!props.storyMode) return "day";
-  if (isStage2Dusk.value) return "day";
+  if (isStageDuskEnabled.value) return "day";
   if (story.workdayPeriod === "overtime") return "night";
   return "day";
 });
@@ -360,17 +358,19 @@ function syncRegistry() {
   game.value?.registry.set("stageLevel", stageLevel.value);
   game.value?.registry.set("totalLevels", totalLevels.value);
   game.value?.registry.set("stage2TimeOfDay", resolvedTimeOfDay.value);
-  game.value?.registry.set("duskProgress", duskProgress.value);
+  game.value?.registry.set(DUSK_REGISTRY_ENABLED_KEY, isStageDuskEnabled.value);
   game.value?.registry.set("colorSymbolsEnabled", settings.colorSymbolsEnabled);
   game.value?.registry.set("alwaysRight", cheats.alwaysRight);
 }
 
-watch(() => [settings.colorSymbolsEnabled, cheats.alwaysRight], syncRegistry);
-
-watch(duskProgress, (nextProgress) => {
-  game.value?.registry.set("duskProgress", nextProgress);
-  gameScene.value?.setDuskProgress?.(nextProgress);
-});
+watch(
+  () => [
+    settings.colorSymbolsEnabled,
+    cheats.alwaysRight,
+    isStageDuskEnabled.value,
+  ],
+  syncRegistry,
+);
 
 watch(currentLevel, () => {
   resetLevelUxState();
@@ -518,6 +518,11 @@ onMounted(() => {
         gameInstance.registry.set("totalLevels", totalLevels.value);
         gameInstance.registry.set("stage2TimeOfDay", resolvedTimeOfDay.value);
         gameInstance.registry.set(
+          DUSK_REGISTRY_ENABLED_KEY,
+          isStageDuskEnabled.value,
+        );
+        gameInstance.registry.set(DUSK_REGISTRY_ELAPSED_KEY, 0);
+        gameInstance.registry.set(
           "colorSymbolsEnabled",
           settings.colorSymbolsEnabled,
         );
@@ -555,6 +560,7 @@ const resetGame = () => {
     : challengePool.value[0] || 1;
   currentLevelConfig.value = resolveLevelConfig(currentLevel.value);
   resetLevelUxState();
+  game.value?.registry.set(DUSK_REGISTRY_ELAPSED_KEY, 0);
   syncRegistry();
   gameScene.value?.resetLevel();
   hasWon.value = false;

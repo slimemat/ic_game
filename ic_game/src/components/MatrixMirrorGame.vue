@@ -20,6 +20,11 @@ import { useCheatsStore } from "../stores/cheats";
 import { getChallengeXpConfig } from "../game/data/challengesCatalog";
 import { useStagePerformance } from "../composables/useStagePerformance";
 import { useTutorialTrigger } from "../composables/useTutorialTrigger";
+import { isStageLateShift } from "../game/logic/workdayClock";
+import {
+  DUSK_REGISTRY_ELAPSED_KEY,
+  DUSK_REGISTRY_ENABLED_KEY,
+} from "../game/utils/duskSky";
 import AudioManager from "../game/managers/AudioManager";
 import GameHud from "./ui/GameHud.vue";
 import PauseModal from "./ui/PauseModal.vue";
@@ -199,11 +204,20 @@ function handleReplayTutorial(tutorialId) {
   replayTutorial(tutorialId || "matrix_basics");
 }
 
+const isStageDuskEnabled = computed(
+  () =>
+    props.storyMode &&
+    isStageLateShift(story.currentStage, story.storyDecisions),
+);
+
 function syncRegistry() {
   game.value?.registry.set("level", currentLevel.value);
   game.value?.registry.set("levelData", currentLevelData.value);
   game.value?.registry.set("inputLocked", isGameInputLocked.value);
+  game.value?.registry.set(DUSK_REGISTRY_ENABLED_KEY, isStageDuskEnabled.value);
 }
+
+watch(isStageDuskEnabled, syncRegistry);
 
 watch(
   isGameInputLocked,
@@ -308,6 +322,11 @@ onMounted(() => {
         gameInstance.registry.set("inputLocked", isGameInputLocked.value);
         gameInstance.registry.set("level", currentLevel.value);
         gameInstance.registry.set("levelData", currentLevelData.value);
+        gameInstance.registry.set(
+          DUSK_REGISTRY_ENABLED_KEY,
+          isStageDuskEnabled.value,
+        );
+        gameInstance.registry.set(DUSK_REGISTRY_ELAPSED_KEY, 0);
       },
     },
     scene,
@@ -341,6 +360,7 @@ const resetGame = () => {
   isHintOpen.value = false;
   shouldPulseHint.value = false;
   hasWon.value = false;
+  game.value?.registry.set(DUSK_REGISTRY_ELAPSED_KEY, 0);
   syncRegistry();
   gameScene.value?.resetLevel({ animateIn: true });
   resumeGame();
