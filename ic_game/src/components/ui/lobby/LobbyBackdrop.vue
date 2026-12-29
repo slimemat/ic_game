@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { LOBBY_THEMES } from "../../../game/data/lobbyThemes";
 
 const props = defineProps({
@@ -7,6 +7,77 @@ const props = defineProps({
     type: Object,
     default: () => LOBBY_THEMES.chapter1,
   },
+  cloudSpeed: {
+    type: Number,
+    default: 1,
+  },
+  blurred: {
+    type: Boolean,
+    default: false,
+  },
+});
+
+const backdropRef = ref(null);
+let currentPlaybackRate = Math.max(0.1, Number(props.cloudSpeed) || 1);
+let speedRafId = null;
+
+function applyCloudPlaybackRate(rate) {
+  const root = backdropRef.value;
+  if (!root) return;
+  const animatedEls = root.querySelectorAll(".aero-cloud, .aero-orb");
+  animatedEls.forEach((el) => {
+    if (typeof el.getAnimations !== "function") return;
+    el.getAnimations().forEach((anim) => {
+      anim.playbackRate = rate;
+    });
+  });
+}
+
+function easeCloudPlaybackRate(targetRate, durationMs = 420) {
+  if (speedRafId !== null) {
+    cancelAnimationFrame(speedRafId);
+    speedRafId = null;
+  }
+  const safeTarget = Math.max(0.1, Number(targetRate) || 1);
+  const startRate = currentPlaybackRate;
+  if (Math.abs(safeTarget - startRate) < 0.01) {
+    currentPlaybackRate = safeTarget;
+    applyCloudPlaybackRate(safeTarget);
+    return;
+  }
+
+  const startTime = performance.now();
+  const step = (now) => {
+    const t = Math.min(1, (now - startTime) / durationMs);
+    const eased = 1 - Math.pow(1 - t, 3);
+    currentPlaybackRate = startRate + (safeTarget - startRate) * eased;
+    applyCloudPlaybackRate(currentPlaybackRate);
+    if (t < 1) {
+      speedRafId = requestAnimationFrame(step);
+    } else {
+      currentPlaybackRate = safeTarget;
+      speedRafId = null;
+    }
+  };
+  speedRafId = requestAnimationFrame(step);
+}
+
+watch(
+  () => props.cloudSpeed,
+  (nextSpeed) => {
+    easeCloudPlaybackRate(nextSpeed);
+  },
+);
+
+onMounted(() => {
+  applyCloudPlaybackRate(currentPlaybackRate);
+});
+
+onBeforeUnmount(() => {
+  if (speedRafId !== null) {
+    cancelAnimationFrame(speedRafId);
+    speedRafId = null;
+  }
 });
 
 const backdropStyle = computed(() => ({
@@ -23,7 +94,13 @@ const backdropStyle = computed(() => ({
 </script>
 
 <template>
-  <div class="lobby-backdrop" :style="backdropStyle" aria-hidden="true">
+  <div
+    ref="backdropRef"
+    class="lobby-backdrop"
+    :class="{ 'is-blurred': blurred }"
+    :style="backdropStyle"
+    aria-hidden="true"
+  >
     <div class="sky-gradient"></div>
     <div v-if="theme.showStars" class="star-field"></div>
     <div class="sun-bloom"></div>
@@ -64,6 +141,14 @@ const backdropStyle = computed(() => ({
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
+  transition:
+    filter 0.35s ease,
+    transform 0.35s ease;
+}
+
+.lobby-backdrop.is-blurred {
+  filter: blur(4px);
+  transform: scale(1.03);
 }
 
 .sky-gradient {

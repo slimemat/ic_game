@@ -79,6 +79,7 @@ defineEmits(["toggle-hint", "pause"]);
           v-if="hasHint"
           type="button"
           class="hint-toggle-btn"
+          data-tutorial-target="hud-hint"
           :class="{
             'is-open': isHintOpen,
             'is-pulsing': shouldPulseHint && !isHintOpen,
@@ -91,11 +92,11 @@ defineEmits(["toggle-hint", "pause"]);
           <span class="hint-btn-text">{{ hintButtonLabel }}</span>
         </button>
 
-        <PauseButton @click="$emit('pause')" />
+        <PauseButton data-tutorial-target="hud-pause" @click="$emit('pause')" />
       </div>
     </div>
 
-    <div class="game-prompt-card">
+    <div class="game-prompt-card" data-tutorial-target="hud-prompt">
       <template v-if="steps">
         <ol class="game-steps-list" :key="promptKey">
           <li

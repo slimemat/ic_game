@@ -66,10 +66,6 @@ export const scenes = {
         type: "presence",
         action: "join",
         char: "manager",
-        header: {
-          ...INTRO_HEADER_BASE,
-          participants: ["assistant", "manager"],
-        },
         next: "manager_enters",
       },
       manager_enters: {
@@ -102,10 +98,6 @@ export const scenes = {
         type: "presence",
         action: "leave",
         char: "manager",
-        header: {
-          ...INTRO_HEADER_BASE,
-          participants: ["assistant"],
-        },
         next: "assistant_finish_player",
       },
       assistant_finish_player: {
@@ -226,7 +218,6 @@ export const scenes = {
             onSelect: ({ story }) => {
               story.recordDecision("stage2TimeOfDay", "night");
               story.recordDecision("workedLateDay1", true);
-              story.setCurrentDay(1);
             },
           },
           {
@@ -255,6 +246,8 @@ export const scenes = {
         effects: ["morningCock"],
         duration: 1800,
         overlayTextKey: "story.chat.day_2",
+        showDaySummary: true,
+        targetDay: 2,
         clearChat: true,
         onTransition: ({ story }) => story.setCurrentDay(2),
         next: "malu_morning_greeting",
@@ -275,8 +268,8 @@ export const scenes = {
 
   // Cutscene pós-conclusão da Etapa 2
   // Condicional conforme a escolha do Dia 1 (story.storyDecisions.stage2TimeOfDay):
-  // - "night" (trabalhou até tarde): aparece apenas o tipster_bot (neutral + explaining)
-  //   seguido da transição para o DIA 2.
+  // - "night" (estendeu o turno no entardecer): entra o Sérgio W. (manager) elogiando
+  //   a entrega e avisando que já vai fechar o escritório, seguido da transição para o DIA 2.
   // - "day" (já está no Dia 2): aparece apenas a assistente avisando que os chamados
   //   acabaram e que o jogador pode aguardar na área de trabalho (Lobby).
   "post-pattern-recognition-2": {
@@ -287,35 +280,29 @@ export const scenes = {
         type: "branch",
         branch: ({ story }) =>
           story.storyDecisions?.stage2TimeOfDay === "night"
-            ? "tipster_bot_joins"
+            ? "manager_closing_joins"
             : "assistant_all_done",
       },
-      tipster_bot_joins: {
+      manager_closing_joins: {
         type: "presence",
         action: "join",
-        char: "tipster_bot",
-        header: {
-          variant: "bot",
-          eyebrowKey: "story.chat.night_shift_eyebrow",
-          titleKey: "story.variables.tipsterBotName",
-          participants: ["tipster_bot"],
-        },
-        next: "tipster_bot_intro",
+        char: "manager",
+        next: "manager_closing_1",
       },
-      tipster_bot_intro: {
-        speaker: "tipster_bot",
-        emotion: "neutral",
-        next: "tipster_bot_advice",
-      },
-      tipster_bot_advice: {
-        speaker: "tipster_bot",
+      manager_closing_1: {
+        speaker: "manager",
         emotion: "explaining",
-        next: "tipster_bot_leaves",
+        next: "manager_closing_2",
       },
-      tipster_bot_leaves: {
+      manager_closing_2: {
+        speaker: "manager",
+        emotion: "neutral",
+        next: "manager_closing_leaves",
+      },
+      manager_closing_leaves: {
         type: "presence",
         action: "leave",
-        char: "tipster_bot",
+        char: "manager",
         next: "transition_night_to_day2",
       },
       transition_night_to_day2: {
@@ -323,6 +310,8 @@ export const scenes = {
         effects: ["morningCock"],
         duration: 1800,
         overlayTextKey: "story.chat.day_2",
+        showDaySummary: true,
+        targetDay: 2,
         clearChat: true,
         onTransition: ({ story }) => story.setCurrentDay(2),
         next: "night_day2_ready",
@@ -463,6 +452,155 @@ export const scenes = {
         next: null,
       },
       replyRestAfterMatrix: {
+        speaker: "assistant",
+        emotion: "neutral",
+        next: null,
+      },
+    },
+  },
+  // ── Trilha Dev / Blocos Python (Tech No Logic — Placeholder Etapa 3) ──────
+  "pre-python-blocks": {
+    start: "pb_welcome_manager",
+    header: true,
+    nodes: {
+      pb_welcome_manager: {
+        speaker: "manager",
+        emotion: "neutral",
+        header: {
+          variant: "default",
+          eyebrowKey: "story.chat.dev_track_eyebrow",
+          titleKey: "story.chat.dev_track_day1_title",
+          participants: ["manager", "assistant"],
+        },
+        next: "pb_welcome_assistant",
+      },
+      pb_welcome_assistant: {
+        speaker: "assistant",
+        emotion: "explaining",
+        next: "pb_welcome_manager_ready",
+      },
+      pb_welcome_manager_ready: {
+        speaker: "manager",
+        emotion: "explaining",
+        next: null,
+      },
+    },
+  },
+  "python-blocks-day-2": {
+    start: "pb_day2_open",
+    header: true,
+    nodes: {
+      pb_day2_open: {
+        speaker: "manager",
+        emotion: "explaining",
+        header: {
+          variant: "default",
+          eyebrowKey: "story.chat.dev_track_eyebrow",
+          titleKey: "story.chat.dev_track_day2_title",
+          participants: ["manager"],
+        },
+        next: "pb_day2_brief",
+      },
+      pb_day2_brief: {
+        speaker: "manager",
+        emotion: "neutral",
+        next: null,
+      },
+    },
+  },
+  "python-blocks-day-3": {
+    start: "pb_day3_open",
+    header: true,
+    nodes: {
+      pb_day3_open: {
+        speaker: "manager",
+        emotion: "explaining",
+        header: {
+          variant: "default",
+          eyebrowKey: "story.chat.dev_track_eyebrow",
+          titleKey: "story.chat.dev_track_day3_title",
+          participants: ["manager"],
+        },
+        next: "pb_day3_brief",
+      },
+      pb_day3_brief: {
+        speaker: "manager",
+        emotion: "neutral",
+        next: null,
+      },
+    },
+  },
+  "post-python-blocks": {
+    start: "pb_done_manager",
+    header: true,
+    nodes: {
+      pb_done_manager: {
+        speaker: "manager",
+        emotion: "explaining",
+        header: {
+          variant: "default",
+          eyebrowKey: "story.chat.dev_track_eyebrow",
+          titleKey: "story.chat.dev_track_done_title",
+          participants: ["manager", "assistant"],
+        },
+        next: "pb_done_assistant",
+      },
+      pb_done_assistant: {
+        speaker: "assistant",
+        emotion: "explaining",
+        next: "pb_done_exchange",
+      },
+      pb_done_exchange: {
+        speaker: "manager",
+        emotion: "neutral",
+        next: null,
+      },
+    },
+  },
+  // ── Charadas Lógicas (Logicompany — Placeholder Etapa 3) ──────────────────
+  "pre-charade-game": {
+    start: "charade_intro_assistant",
+    header: true,
+    nodes: {
+      charade_intro_assistant: {
+        speaker: "assistant",
+        emotion: "explaining",
+        header: {
+          variant: "default",
+          eyebrowKey: "story.chat.charade_eyebrow",
+          titleKey: "story.chat.charade_intro_title",
+          participants: ["assistant", "tipster_bot"],
+        },
+        next: "charade_intro_bot",
+      },
+      charade_intro_bot: {
+        speaker: "tipster_bot",
+        emotion: "neutral",
+        next: "charade_intro_ready",
+      },
+      charade_intro_ready: {
+        speaker: "assistant",
+        emotion: "neutral",
+        next: null,
+      },
+    },
+  },
+  "post-charade-game": {
+    start: "charade_done_assistant",
+    header: true,
+    nodes: {
+      charade_done_assistant: {
+        speaker: "assistant",
+        emotion: "explaining",
+        header: {
+          variant: "default",
+          eyebrowKey: "story.chat.charade_eyebrow",
+          titleKey: "story.chat.charade_done_title",
+          participants: ["assistant"],
+        },
+        next: "charade_done_next",
+      },
+      charade_done_next: {
         speaker: "assistant",
         emotion: "neutral",
         next: null,

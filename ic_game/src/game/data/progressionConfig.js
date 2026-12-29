@@ -1,4 +1,9 @@
 import { resolveStageStartIndex } from "./PatternRecognitionLevels.js";
+import {
+  MATRIX_AFTERNOON_START_MINUTES,
+  STAGE_2_EXTENDED_START_MINUTES,
+  WORKDAY_START_MINUTES,
+} from "../logic/workdayClock.js";
 
 /**
  * Career Ranks in the corporate ladder.
@@ -110,6 +115,12 @@ export const STORY_STAGES = Object.freeze([
     introCutsceneId: "pre-pattern-recognition",
     postStageCutsceneId: "post-pattern-recognition-1",
     nextStageId: "stage-2-corrupted-archives",
+    workday: {
+      startMinutes: WORKDAY_START_MINUTES,
+      durationMinutes: 180,
+      endsDay: false,
+    },
+    learnedKey: "story.workday.learned.stage1",
   },
   {
     id: "stage-2-corrupted-archives",
@@ -138,6 +149,13 @@ export const STORY_STAGES = Object.freeze([
     introCutsceneId: null,
     postStageCutsceneId: "post-pattern-recognition-2",
     nextStageId: "stage-3-advanced-system",
+    workday: {
+      startMinutes: WORKDAY_START_MINUTES,
+      nightStartMinutes: STAGE_2_EXTENDED_START_MINUTES,
+      durationMinutes: 180,
+      endsDay: false,
+    },
+    learnedKey: "story.workday.learned.stage2",
   },
   {
     id: "stage-3-advanced-system",
@@ -146,10 +164,10 @@ export const STORY_STAGES = Object.freeze([
     titleKey: "story.stages.stage3.title",
     descriptionKey: "story.stages.stage3.description",
     gameId: "pattern-recognition",
-    targetChallengesCount: 5,
+    targetChallengesCount: 10,
     tags: ["hard", "special"],
-    xpRewardPerChallenge: 35, // 5 * 35 = 175 XP
-    completionBonusXp: 100, // 175 + 100 = 275 XP
+    xpRewardPerChallenge: 20, // 10 * 20 = 200 XP
+    completionBonusXp: 75, // 200 + 75 = 275 XP (mantém total da campanha para grind)
     perfectBonusXp: 40, // Bônus extra ao concluir com 3 estrelas (0 erros) -> Total 315 XP
     patternConfig: {
       difficultyTier: 3,
@@ -160,6 +178,12 @@ export const STORY_STAGES = Object.freeze([
     introCutsceneId: "pre-pattern-recognition-3",
     postStageCutsceneId: "post-pattern-recognition-3",
     nextStageId: "stage-4-matrix-manipulation",
+    workday: {
+      startMinutes: WORKDAY_START_MINUTES,
+      durationMinutes: 180,
+      endsDay: false,
+    },
+    learnedKey: "story.workday.learned.stage3",
   },
   {
     id: "stage-4-matrix-manipulation",
@@ -182,6 +206,12 @@ export const STORY_STAGES = Object.freeze([
     introCutsceneId: null,
     postStageCutsceneId: "post-matrix-mirror-1",
     nextStageId: "stage-5-matrix-hard",
+    workday: {
+      startMinutes: MATRIX_AFTERNOON_START_MINUTES,
+      durationMinutes: 90,
+      endsDay: "always",
+    },
+    learnedKey: "story.workday.learned.stage4",
   },
   {
     id: "stage-5-matrix-hard",
@@ -204,6 +234,12 @@ export const STORY_STAGES = Object.freeze([
     introCutsceneId: null,
     postStageCutsceneId: null,
     nextStageId: null, // Fim das etapas disponíveis nesta versão
+    workday: {
+      startMinutes: WORKDAY_START_MINUTES,
+      durationMinutes: 180,
+      endsDay: "always",
+    },
+    learnedKey: "story.workday.learned.stage5",
   },
 ]);
 

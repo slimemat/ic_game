@@ -2,6 +2,7 @@ import { computed, onBeforeUnmount, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useStoryStore, STORY_CHECKPOINTS } from "../stores/story";
 import { useProgressionStore } from "../stores/progression";
+import { useCheatsStore } from "../stores/cheats";
 import { STORY_STAGES } from "../game/data/progressionConfig";
 import {
   PROLOGUE_CHAPTER_ID,
@@ -21,6 +22,7 @@ export function useStoryChapterSelect() {
   const { t } = useI18n();
   const story = useStoryStore();
   const progression = useProgressionStore();
+  const cheats = useCheatsStore();
 
   const feedbackMessage = ref("");
   let feedbackTimer = null;
@@ -83,6 +85,7 @@ export function useStoryChapterSelect() {
       checkpoint: story.checkpoint,
       completedStageIds: progression.completedStageIds,
       introCheckpoint: STORY_CHECKPOINTS.INTRO_CUTSCENE,
+      unlockAllLevels: cheats.unlockAllLevels,
     }).map((item) => {
       if (item.kind === "prologue") {
         return {
@@ -118,6 +121,16 @@ export function useStoryChapterSelect() {
   function selectChapter(chapterId) {
     story.setPaused(false);
     progression.pendingPromotion = null;
+
+    const chapter = chapters.value.find((c) => c.id === chapterId);
+    if (chapter?.status === "locked") {
+      clearTimeout(feedbackTimer);
+      feedbackMessage.value = t("hub.story.locked_feedback");
+      feedbackTimer = setTimeout(() => {
+        feedbackMessage.value = "";
+      }, FEEDBACK_MS);
+      return false;
+    }
 
     if (chapterId === PROLOGUE_CHAPTER_ID) {
       story.currentStageId = STORY_STAGES[0].id;
@@ -162,6 +175,7 @@ export function useStoryChapterSelect() {
     currentDay,
     recap,
     chapters,
+    allInitialCompleted: story.allInitialStagesCompleted,
     feedbackMessage,
     selectChapter,
     resetStoryProgress,

@@ -81,6 +81,16 @@ test("applyScreenTransform: involuções (flip_h, flip_v, rotate_180) e inversas
     }
   }
 
+  // Operadores de relógio (múltiplos de 30° com clock_hand)
+  const clock0 = { angle: 30, flipX: false, flipY: false };
+  const plus60 = applyScreenTransform(clock0, "rotate_60_cw");
+  assert.equal(plus60.angle, 90);
+  const back60 = applyScreenTransform(plus60, "rotate_60_ccw");
+  assert.equal(back60.angle, 30);
+  const plus120 = applyScreenTransform(clock0, "rotate_120_cw");
+  assert.equal(plus120.angle, 150);
+  assert.equal(applyScreenTransform(plus120, "rotate_120_ccw").angle, 30);
+
   // Caso específico: split_triangle em 90° (ponta p/ direita), flip_h deve apontar p/ esquerda (270°)
   const triRight = { angle: 90, flipX: false, flipY: false };
   const triFlippedH = canonicalTransformState(
@@ -92,15 +102,15 @@ test("applyScreenTransform: involuções (flip_h, flip_v, rotate_180) e inversas
 });
 
 test("resolvePatternLevel: determinístico com mesma seed e variado entre seeds diferentes", () => {
-  const level2 = LEVEL_CONFIGS[1];
-  const a1 = resolvePatternLevel(level2, createSeededRng(42));
-  const a2 = resolvePatternLevel(level2, createSeededRng(42));
+  const level3 = LEVEL_CONFIGS[2];
+  const a1 = resolvePatternLevel(level3, createSeededRng(42));
+  const a2 = resolvePatternLevel(level3, createSeededRng(42));
   assert.deepEqual(a1, a2);
 
   // Coleta variantes ao longo de várias seeds
   const signatures = new Set();
   for (let seed = 1; seed <= 20; seed++) {
-    const res = resolvePatternLevel(level2, createSeededRng(seed));
+    const res = resolvePatternLevel(level3, createSeededRng(seed));
     signatures.add(`${res.shape}|${res.sequence.join(",")}`);
   }
   assert.ok(
@@ -109,7 +119,9 @@ test("resolvePatternLevel: determinístico com mesma seed e variado entre seeds 
   );
 });
 
-test("resolvePatternLevel: todas as 25 fases geram instâncias válidas ao longo de 30 seeds", () => {
+test("resolvePatternLevel: todas as 30 fases geram instâncias válidas ao longo de 30 seeds", () => {
+  assert.equal(LEVEL_CONFIGS.length, 30);
+
   LEVEL_CONFIGS.forEach((template, levelIdx) => {
     for (let seed = 1; seed <= 30; seed++) {
       const resolved = resolvePatternLevel(
@@ -180,13 +192,38 @@ test("resolvePatternLevel: todas as 25 fases geram instâncias válidas ao longo
         }
       } else {
         // rotation ou color: opções únicas e resposta dentro da sequência completa
+        const optionSignatures = resolved.answerOptions.map((opt) =>
+          opt && typeof opt === "object"
+            ? `${opt.color}:${opt.angle}`
+            : String(opt),
+        );
         assert.equal(
-          new Set(resolved.answerOptions).size,
+          new Set(optionSignatures).size,
           resolved.answerOptions.length,
           `Opções duplicadas na fase ${levelIdx + 1}`,
         );
-        if (Array.isArray(resolved.fullSequence)) {
-          assert.equal(
+
+        if (Array.isArray(resolved.steps)) {
+          assert.ok(Array.isArray(resolved.fullSequence));
+          resolved.steps.forEach((step, sIdx) => {
+            assert.ok(
+              Number.isInteger(step.missingIndex) &&
+                step.missingIndex >= 0 &&
+                step.missingIndex < resolved.fullSequence.length,
+              `missingIndex inválido no step ${sIdx} da fase ${levelIdx + 1}`,
+            );
+            assert.deepEqual(
+              resolved.fullSequence[step.missingIndex],
+              resolved.answerOptions[step.correctOptionIndex],
+            );
+            assert.equal(
+              typeof resolveI18nPath(ptBR, step.promptKey),
+              "string",
+            );
+            assert.equal(typeof resolveI18nPath(ptBR, step.hintKey), "string");
+          });
+        } else if (Array.isArray(resolved.fullSequence)) {
+          assert.deepEqual(
             resolved.fullSequence[resolved.missingIndex],
             resolved.answerOptions[resolved.correctOptionIndex],
           );
@@ -195,10 +232,10 @@ test("resolvePatternLevel: todas as 25 fases geram instâncias válidas ao longo
         if (resolved.type === "rotation") {
           assert.equal(
             Boolean(resolved.preserveColors),
-            resolved.shape === "pointer",
-            `preserveColors só pode ser true quando shape === 'pointer' (fase ${levelIdx + 1}, shape=${resolved.shape})`,
+            resolved.shape === "pointer" || resolved.shape === "clock_hand",
+            `preserveColors inválido na fase ${levelIdx + 1} (shape=${resolved.shape})`,
           );
-          if (levelIdx < 4) {
+          if (levelIdx < 2) {
             assert.equal(resolved.missingIndex, 3);
             assert.ok(
               [90, 180, 270].includes(resolved.fullSequence[0]),
@@ -209,4 +246,22 @@ test("resolvePatternLevel: todas as 25 fases geram instâncias válidas ao longo
       }
     }
   });
+});
+
+test("clock progression e hybrid: fases novas preservam matemática angular e combinação cor+ângulo", () => {
+  // Fase 9 (progressive: +30, +60, +90, +120)
+  const prog = resolvePatternLevel(LEVEL_CONFIGS[8], createSeededRng(7));
+  assert.equal(prog.shape, "clock_hand");
+  assert.equal(prog.fullSequence.length, 5);
+  assert.equal((prog.fullSequence[0] + 30) % 360, prog.fullSequence[1]);
+  assert.equal((prog.fullSequence[1] + 60) % 360, prog.fullSequence[2]);
+  assert.equal((prog.fullSequence[2] + 90) % 360, prog.fullSequence[3]);
+  assert.equal((prog.fullSequence[3] + 120) % 360, prog.fullSequence[4]);
+
+  // Fase 30 (color_rotation_hybrid)
+  const hybrid = resolvePatternLevel(LEVEL_CONFIGS[29], createSeededRng(11));
+  assert.equal(hybrid.hybridRotation, true);
+  assert.equal(hybrid.fullSequence.length, 5);
+  assert.equal(hybrid.fullSequence[0].color, hybrid.fullSequence[3].color);
+  assert.equal(hybrid.fullSequence[1].color, hybrid.fullSequence[4].color);
 });

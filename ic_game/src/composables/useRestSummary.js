@@ -7,6 +7,11 @@ import {
   calculateStageTotalPayout,
 } from "../game/data/progressionConfig";
 import { hasStoryProgress } from "../game/logic/storyChapters";
+import {
+  WORKDAY_PRE_START_MINUTES,
+  WORKDAY_START_MINUTES,
+  formatWorkdayTime,
+} from "../game/logic/workdayClock";
 
 /**
  * Resume cargo, XP, progresso da história e chamado ativo para o Lobby.
@@ -36,10 +41,18 @@ export function useRestSummary() {
       introCheckpoint: STORY_CHECKPOINTS.INTRO_CUTSCENE,
     });
 
+    const resolvedMinutes = !hasProgress
+      ? WORKDAY_PRE_START_MINUTES
+      : (story.workdayClock?.minutesOfDay ?? WORKDAY_START_MINUTES);
+
     return {
       hasProgress,
       currentDay: story.currentDay || 1,
+      workdayMinutes: resolvedMinutes,
+      workdayTime: formatWorkdayTime(resolvedMinutes),
+      workdayPeriod: story.workdayPeriod,
       chapterNumber: 1,
+      allInitialCompleted: story.allInitialStagesCompleted,
       rank: {
         title: t(rank.titleKey),
         badgeLabel: rank.badgeLabel,

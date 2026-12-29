@@ -18,7 +18,7 @@ function resolveI18nPath(obj, dotPath) {
   return dotPath.split(".").reduce((acc, part) => acc?.[part], obj);
 }
 
-test("buildStoryChapters: novo jogador inicia com o Prólogo atual e etapas disponíveis", () => {
+test("buildStoryChapters: novo jogador inicia com o Prólogo atual e etapas futuras bloqueadas", () => {
   const chapters = buildStoryChapters({
     stages: STORY_STAGES,
     currentStageId: STORY_STAGES[0].id,
@@ -35,11 +35,11 @@ test("buildStoryChapters: novo jogador inicia com o Prólogo atual e etapas disp
   chapters.slice(1).forEach((chapter, idx) => {
     assert.equal(chapter.kind, "stage");
     assert.equal(chapter.id, STORY_STAGES[idx].id);
-    assert.equal(chapter.status, "available");
+    assert.equal(chapter.status, "locked");
   });
 });
 
-test("buildStoryChapters: marca Prólogo e etapas concluídas como done e a ativa como current", () => {
+test("buildStoryChapters: marca Prólogo e etapas concluídas como done, ativa como current e libera futuras apenas com unlockAllLevels", () => {
   const chapters = buildStoryChapters({
     stages: STORY_STAGES,
     currentStageId: STORY_STAGES[1].id,
@@ -51,8 +51,19 @@ test("buildStoryChapters: marca Prólogo e etapas concluídas como done e a ativ
   assert.equal(chapters[0].status, "done");
   assert.equal(chapters[1].status, "done");
   assert.equal(chapters[2].status, "current");
-  assert.equal(chapters[3].status, "available");
-  assert.equal(chapters[4].status, "available");
+  assert.equal(chapters[3].status, "locked");
+  assert.equal(chapters[4].status, "locked");
+
+  const unlocked = buildStoryChapters({
+    stages: STORY_STAGES,
+    currentStageId: STORY_STAGES[1].id,
+    checkpoint: "dashboard",
+    completedStageIds: [STORY_STAGES[0].id],
+    introCheckpoint: "intro-cutscene",
+    unlockAllLevels: true,
+  });
+  assert.equal(unlocked[3].status, "available");
+  assert.equal(unlocked[4].status, "available");
 });
 
 test("resolveChapterDay: resolve dia coerente por etapa e decisão de turno", () => {
@@ -80,6 +91,11 @@ test("i18n: chaves do seletor amigável da História e toggle de debug existem e
     "hub.story.status_done",
     "hub.story.status_current",
     "hub.story.status_available",
+    "hub.story.status_locked",
+    "hub.story.locked_feedback",
+    "hub.story.grind_banner_title",
+    "hub.story.grind_banner_desc",
+    "hub.story.grind_banner_btn",
     "hub.story.reset_btn",
     "hub.story.reset_confirm_title",
     "hub.story.reset_confirm_message",
@@ -89,6 +105,23 @@ test("i18n: chaves do seletor amigável da História e toggle de debug existem e
     "hub.home.btn_start",
     "hub.home.btn_continue",
     "hub.home.chapter_badge",
+    "hub.home.chapter_badge_clock",
+    "hub.home.grind_title",
+    "hub.home.grind_desc",
+    "hub.home.grind_btn_challenges",
+    "hub.cheats.toggle_btn",
+    "hub.cheats.title",
+    "hub.cheats.apply_btn",
+    "hub.cheats.invalid_code",
+    "hub.cheats.codes.unlock_levels.enabled",
+    "hub.cheats.codes.dev_mode.enabled",
+    "story.workday.clock_badge",
+    "story.workday.transition_end_title",
+    "story.workday.btn_next_day",
+    "story.campaignComplete.title",
+    "story.campaignComplete.grind_title",
+    "story.campaignComplete.partial_notice_title",
+    "story.campaignComplete.btn_go_challenges",
     "hub.ranking.subtitle",
     "hub.debug.toggle_show",
     "hub.debug.toggle_hide",

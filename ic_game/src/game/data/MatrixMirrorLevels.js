@@ -63,11 +63,11 @@ export const LEVELS = [
     dimensions: { rows: 2, cols: 2 },
   },
   {
-    // Fase 3: Desafio 3x3 (Linha 1 ⇄ Linha 3, Linha 2 fixa no centro)
+    // Fase 3: Espelhamento Vertical 3x3
     mode: "mirror",
     i18nKey: "matrix.levels.lock3",
     hintKey: "matrix.hints.lock3",
-    visualHintConcept: "matrix_coords",
+    visualHintConcept: "matrix_mirror",
     axis: "vertical",
     density: { minOn: 3, maxOn: 5 },
     input: [
@@ -83,7 +83,7 @@ export const LEVELS = [
     dimensions: { rows: 3, cols: 3 },
   },
   {
-    // Fase 4: Padrão 3x3 mais denso (espelhamento vertical completo)
+    // Fase 4: Espelhamento Vertical 3x3 mais denso
     mode: "mirror",
     i18nKey: "matrix.levels.cross3",
     hintKey: "matrix.hints.cross3",
@@ -177,35 +177,37 @@ export const LEVELS = [
     dimensions: { rows: 3, cols: 4 },
   },
   {
-    // Fase 9: Diagonal principal (L = C) em 3x3
+    // Fase 9: Desafio de fechamento — Diagonal principal (L = C) em 4x4
     mode: "select",
     i18nKey: "matrix.levels.main_diagonal",
     hintKey: "matrix.hints.main_diagonal",
     visualHintConcept: "matrix_coords",
     predicate: (r, c) => r === c,
     expected: [
-      [1, 0, 0],
-      [0, 1, 0],
-      [0, 0, 1],
+      [1, 0, 0, 0],
+      [0, 1, 0, 0],
+      [0, 0, 1, 0],
+      [0, 0, 0, 1],
     ],
-    dimensions: { rows: 3, cols: 3 },
+    dimensions: { rows: 4, cols: 4 },
   },
   {
-    // Fase 10: Coluna maior que a linha (C > L) em 3x3
+    // Fase 10: Desafio de fechamento — Coluna maior que a linha (C > L) em 4x4
     mode: "select",
     i18nKey: "matrix.levels.col_gt_row",
     hintKey: "matrix.hints.col_gt_row",
     visualHintConcept: "matrix_coords",
     predicate: (r, c) => c > r,
     expected: [
-      [0, 1, 1],
-      [0, 0, 1],
-      [0, 0, 0],
+      [0, 1, 1, 1],
+      [0, 0, 1, 1],
+      [0, 0, 0, 1],
+      [0, 0, 0, 0],
     ],
-    dimensions: { rows: 3, cols: 3 },
+    dimensions: { rows: 4, cols: 4 },
   },
 
-  // ── Fases 11–14: Espelhamento Vertical Difícil (Matrizes Maiores) ────────
+  // ── Fases 11–20 (Etapa 5 / Hard): Curva Alternada + Desafios no Fim do Bloco ──
   {
     // Fase 11: Espelhamento vertical 4x4 assimétrico
     mode: "mirror",
@@ -229,7 +231,45 @@ export const LEVELS = [
     dimensions: { rows: 4, cols: 4 },
   },
   {
-    // Fase 12: Espelhamento vertical 4x5
+    // Fase 12: L + C = target em 4x4
+    mode: "select",
+    i18nKey: "matrix.levels.sum_equals_5",
+    hintKey: "matrix.hints.sum_equals_5",
+    visualHintConcept: "matrix_coords",
+    defaultParams: { target: 5 },
+    generateParams: (_rows, _cols, rng) => ({
+      target: pickRandom([3, 4, 5, 6], rng),
+    }),
+    predicate: (r, c, { target }) => r + c === target,
+    expected: [
+      [0, 0, 0, 1],
+      [0, 0, 1, 0],
+      [0, 1, 0, 0],
+      [1, 0, 0, 0],
+    ],
+    dimensions: { rows: 4, cols: 4 },
+  },
+  {
+    // Fase 13: C - L = diff em 4x4
+    mode: "select",
+    i18nKey: "matrix.levels.col_minus_row_1",
+    hintKey: "matrix.hints.col_minus_row_1",
+    visualHintConcept: "matrix_coords",
+    defaultParams: { diff: 1 },
+    generateParams: (_rows, _cols, rng) => ({
+      diff: pickRandom([1, 2], rng),
+    }),
+    predicate: (r, c, { diff }) => c - r === diff,
+    expected: [
+      [0, 1, 0, 0],
+      [0, 0, 1, 0],
+      [0, 0, 0, 1],
+      [0, 0, 0, 0],
+    ],
+    dimensions: { rows: 4, cols: 4 },
+  },
+  {
+    // Fase 14: Espelhamento vertical 4x5
     mode: "mirror",
     i18nKey: "matrix.levels.mirror_4x5",
     hintKey: "matrix.hints.mirror_4x5",
@@ -251,7 +291,80 @@ export const LEVELS = [
     dimensions: { rows: 4, cols: 5 },
   },
   {
-    // Fase 13: Espelhamento vertical 4x5 (padrão intercalado)
+    // Fase 15: C = 2 * L em 4x4
+    mode: "select",
+    i18nKey: "matrix.levels.double_row_eq_col",
+    hintKey: "matrix.hints.double_row_eq_col",
+    visualHintConcept: "matrix_coords",
+    predicate: (r, c) => c === 2 * r,
+    expected: [
+      [0, 1, 0, 0],
+      [0, 0, 0, 1],
+      [0, 0, 0, 0],
+      [0, 0, 0, 0],
+    ],
+    dimensions: { rows: 4, cols: 4 },
+  },
+  {
+    // Fase 16: L * C >= minProduct em 4x4
+    mode: "select",
+    i18nKey: "matrix.levels.product_ge_9",
+    hintKey: "matrix.hints.product_ge_9",
+    visualHintConcept: "matrix_coords",
+    defaultParams: { minProduct: 9 },
+    generateParams: (_rows, _cols, rng) => ({
+      minProduct: pickRandom([8, 9, 10, 12], rng),
+    }),
+    predicate: (r, c, { minProduct }) => r * c >= minProduct,
+    expected: [
+      [0, 0, 0, 0],
+      [0, 0, 0, 0],
+      [0, 0, 1, 1],
+      [0, 0, 1, 1],
+    ],
+    dimensions: { rows: 4, cols: 4 },
+  },
+  {
+    // Fase 17: L + C múltiplo de 3 ou 4 em 4x4
+    mode: "select",
+    i18nKey: "matrix.levels.sum_mult_4",
+    hintKey: "matrix.hints.sum_mult_4",
+    visualHintConcept: "matrix_coords",
+    defaultParams: { m1: 4, m2: 8 },
+    generateParams: (_rows, _cols, rng) => {
+      const base = pickRandom([3, 4], rng);
+      return { m1: base, m2: base * 2 };
+    },
+    predicate: (r, c, { m1, m2 }) => r + c === m1 || r + c === m2,
+    expected: [
+      [0, 0, 1, 0],
+      [0, 1, 0, 0],
+      [1, 0, 0, 0],
+      [0, 0, 0, 1],
+    ],
+    dimensions: { rows: 4, cols: 4 },
+  },
+  {
+    // Fase 18: Desafio de lógica — |L - C| = diff em 4x4
+    mode: "select",
+    i18nKey: "matrix.levels.diff_equals_2",
+    hintKey: "matrix.hints.diff_equals_2",
+    visualHintConcept: "matrix_coords",
+    defaultParams: { diff: 2 },
+    generateParams: (_rows, _cols, rng) => ({
+      diff: pickRandom([1, 2], rng),
+    }),
+    predicate: (r, c, { diff }) => Math.abs(r - c) === diff,
+    expected: [
+      [0, 0, 1, 0],
+      [0, 0, 0, 1],
+      [1, 0, 0, 0],
+      [0, 1, 0, 0],
+    ],
+    dimensions: { rows: 4, cols: 4 },
+  },
+  {
+    // Fase 19: Desafio final — Espelhamento vertical 4x5 denso
     mode: "mirror",
     i18nKey: "matrix.levels.mirror_5x4",
     hintKey: "matrix.hints.mirror_5x4",
@@ -273,7 +386,7 @@ export const LEVELS = [
     dimensions: { rows: 4, cols: 5 },
   },
   {
-    // Fase 14: Espelhamento vertical 4x5 denso
+    // Fase 20: Desafio final — Espelhamento vertical 4x5 denso
     mode: "mirror",
     i18nKey: "matrix.levels.mirror_5x5",
     hintKey: "matrix.hints.mirror_5x5",
@@ -293,119 +406,6 @@ export const LEVELS = [
       [1, 1, 0, 1, 0],
     ],
     dimensions: { rows: 4, cols: 5 },
-  },
-
-  // ── Fases 15–20: Contas e Relações entre Linha (L) e Coluna (C) ─────────
-  {
-    // Fase 15: L + C = target em 4x4
-    mode: "select",
-    i18nKey: "matrix.levels.sum_equals_5",
-    hintKey: "matrix.hints.sum_equals_5",
-    visualHintConcept: "matrix_coords",
-    defaultParams: { target: 5 },
-    generateParams: (_rows, _cols, rng) => ({
-      target: pickRandom([3, 4, 5, 6], rng),
-    }),
-    predicate: (r, c, { target }) => r + c === target,
-    expected: [
-      [0, 0, 0, 1],
-      [0, 0, 1, 0],
-      [0, 1, 0, 0],
-      [1, 0, 0, 0],
-    ],
-    dimensions: { rows: 4, cols: 4 },
-  },
-  {
-    // Fase 16: C - L = diff em 4x4
-    mode: "select",
-    i18nKey: "matrix.levels.col_minus_row_1",
-    hintKey: "matrix.hints.col_minus_row_1",
-    visualHintConcept: "matrix_coords",
-    defaultParams: { diff: 1 },
-    generateParams: (_rows, _cols, rng) => ({
-      diff: pickRandom([1, 2], rng),
-    }),
-    predicate: (r, c, { diff }) => c - r === diff,
-    expected: [
-      [0, 1, 0, 0],
-      [0, 0, 1, 0],
-      [0, 0, 0, 1],
-      [0, 0, 0, 0],
-    ],
-    dimensions: { rows: 4, cols: 4 },
-  },
-  {
-    // Fase 17: L * C >= minProduct em 4x4
-    mode: "select",
-    i18nKey: "matrix.levels.product_ge_9",
-    hintKey: "matrix.hints.product_ge_9",
-    visualHintConcept: "matrix_coords",
-    defaultParams: { minProduct: 9 },
-    generateParams: (_rows, _cols, rng) => ({
-      minProduct: pickRandom([8, 9, 10, 12], rng),
-    }),
-    predicate: (r, c, { minProduct }) => r * c >= minProduct,
-    expected: [
-      [0, 0, 0, 0],
-      [0, 0, 0, 0],
-      [0, 0, 1, 1],
-      [0, 0, 1, 1],
-    ],
-    dimensions: { rows: 4, cols: 4 },
-  },
-  {
-    // Fase 18: C = 2 * L em 4x4
-    mode: "select",
-    i18nKey: "matrix.levels.double_row_eq_col",
-    hintKey: "matrix.hints.double_row_eq_col",
-    visualHintConcept: "matrix_coords",
-    predicate: (r, c) => c === 2 * r,
-    expected: [
-      [0, 1, 0, 0],
-      [0, 0, 0, 1],
-      [0, 0, 0, 0],
-      [0, 0, 0, 0],
-    ],
-    dimensions: { rows: 4, cols: 4 },
-  },
-  {
-    // Fase 19: L + C múltiplo de 3 ou 4 em 4x4
-    mode: "select",
-    i18nKey: "matrix.levels.sum_mult_4",
-    hintKey: "matrix.hints.sum_mult_4",
-    visualHintConcept: "matrix_coords",
-    defaultParams: { m1: 4, m2: 8 },
-    generateParams: (_rows, _cols, rng) => {
-      const base = pickRandom([3, 4], rng);
-      return { m1: base, m2: base * 2 };
-    },
-    predicate: (r, c, { m1, m2 }) => r + c === m1 || r + c === m2,
-    expected: [
-      [0, 0, 1, 0],
-      [0, 1, 0, 0],
-      [1, 0, 0, 0],
-      [0, 0, 0, 1],
-    ],
-    dimensions: { rows: 4, cols: 4 },
-  },
-  {
-    // Fase 20: |L - C| = diff em 4x4
-    mode: "select",
-    i18nKey: "matrix.levels.diff_equals_2",
-    hintKey: "matrix.hints.diff_equals_2",
-    visualHintConcept: "matrix_coords",
-    defaultParams: { diff: 2 },
-    generateParams: (_rows, _cols, rng) => ({
-      diff: pickRandom([1, 2], rng),
-    }),
-    predicate: (r, c, { diff }) => Math.abs(r - c) === diff,
-    expected: [
-      [0, 0, 1, 0],
-      [0, 0, 0, 1],
-      [1, 0, 0, 0],
-      [0, 1, 0, 0],
-    ],
-    dimensions: { rows: 4, cols: 4 },
   },
 ];
 

@@ -47,10 +47,11 @@ onBeforeUnmount(() => window.removeEventListener("keydown", aoTecla));
 .conf__janela {
   width: min(420px, 100%);
   padding: 20px 22px;
-  background: var(--pb-painel);
-  border: 1px solid #5a2a2f;
+  background: var(--os-window-body-bg, #ffffff);
+  color: var(--os-text-primary, #0f172a);
+  border: 2px solid var(--os-window-border, #cbd5e1);
   border-radius: 14px;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.48);
 }
 .conf__titulo {
   margin: 0 0 8px;
@@ -58,7 +59,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", aoTecla));
 }
 .conf__texto {
   margin: 0 0 16px;
-  color: var(--pb-texto-suave);
+  color: var(--os-text-secondary, #475569);
   line-height: 1.45;
   font-size: 0.95rem;
 }
@@ -69,16 +70,16 @@ onBeforeUnmount(() => window.removeEventListener("keydown", aoTecla));
 }
 .conf__btn {
   padding: 8px 18px;
-  border: 1px solid #3a4b5e;
+  border: 1px solid var(--os-window-border, #cbd5e1);
   border-radius: 8px;
   background: transparent;
-  color: var(--pb-texto);
+  color: var(--os-text-primary, #0f172a);
   font-weight: 700;
   cursor: pointer;
 }
 .conf__btn--perigo {
-  background: var(--pb-erro);
-  border-color: var(--pb-erro);
-  color: #2a0709;
+  background: #dc2626;
+  border-color: #dc2626;
+  color: #ffffff;
 }
 </style>

@@ -322,10 +322,10 @@ test("LEVEL_CONFIGS: todas as fases possuem promptKey e hintKey traduzidos em pt
   });
 });
 
-test("post-pattern-recognition-2 e Etapa 2: bifurcação dia/noite, tipster_bot e lobby", () => {
-  assert.ok(characters.tipster_bot);
+test("post-pattern-recognition-2 e Etapa 2: bifurcação dia/entardecer, manager e lobby", () => {
+  assert.ok(characters.manager);
   assert.equal(
-    typeof resolveI18nPath(ptBR, "story.characters.tipster_bot"),
+    typeof resolveI18nPath(ptBR, "story.characters.manager"),
     "string",
   );
 
@@ -344,7 +344,7 @@ test("post-pattern-recognition-2 e Etapa 2: bifurcação dia/noite, tipster_bot 
   const branchFn = postScene.nodes.check_shift.branch;
   assert.equal(
     branchFn({ story: { storyDecisions: { stage2TimeOfDay: "night" } } }),
-    "tipster_bot_joins",
+    "manager_closing_joins",
   );
   assert.equal(
     branchFn({ story: { storyDecisions: { stage2TimeOfDay: "day" } } }),

@@ -11,6 +11,7 @@ import {
 } from "../game/data/progressionConfig";
 import PauseModal from "./ui/PauseModal.vue";
 import PauseButton from "./ui/PauseButton.vue";
+import AppIcon from "./ui/AppIcon.vue";
 import assistantAvatar from "../assets/sprites/assistant_explaining.png";
 
 defineEmits(["play"]);
@@ -65,6 +66,9 @@ const stageSteps = computed(() =>
     <PauseModal
       :isOpen="story.isPaused"
       :showRestart="false"
+      :clockDay="story.currentDay"
+      :clockTime="story.formattedWorkdayTime"
+      :clockPeriod="story.workdayPeriod"
       @resume="story.setPaused(false)"
       @quit="quitDashboard"
     />
@@ -86,6 +90,24 @@ const stageSteps = computed(() =>
       </header>
 
       <div class="window-body">
+        <!-- Relógio e Período do Expediente -->
+        <div class="workday-status-bar" :class="`is-${story.workdayPeriod}`">
+          <span class="workday-clock-chip">
+            <AppIcon name="clock" :size="14" />
+            <span>
+              {{
+                $t("story.workday.clock_badge", {
+                  day: story.currentDay,
+                  time: story.formattedWorkdayTime,
+                })
+              }}
+            </span>
+          </span>
+          <span class="workday-period-label">
+            {{ $t(`story.workday.periods.${story.workdayPeriod}`) }}
+          </span>
+        </div>
+
         <!-- Trilho minimalista de progressão linear -->
         <nav
           class="stage-stepper"
@@ -319,6 +341,42 @@ const stageSteps = computed(() =>
   display: flex;
   flex-direction: column;
   gap: 1.05rem;
+}
+
+.workday-status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--os-stats-bg, #ffffff);
+  border: 1px solid var(--os-window-border, #cbd5e1);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.workday-clock-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--os-text-primary, #0f172a);
+}
+
+.workday-period-label {
+  color: var(--os-card-border-accent, #0369a1);
+  text-transform: uppercase;
+  font-size: 0.68rem;
+}
+
+.workday-status-bar.is-overtime {
+  background: rgba(88, 28, 135, 0.14);
+  border-color: rgba(167, 139, 250, 0.5);
+}
+
+.workday-status-bar.is-overtime .workday-period-label {
+  color: #7c3aed;
 }
 
 /* ── TRILHO MINIMALISTA DE PROGRESSÃO (STEPPER) ── */

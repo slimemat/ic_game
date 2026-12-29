@@ -22,6 +22,11 @@ import {
 import { isLevelUnlocked } from "../game/logic/pythonBlocksRules";
 import { PythonBlocksScene } from "../game/scenes/PythonBlocksScene";
 import { usePythonBlocksTimer } from "../composables/usePythonBlocksTimer";
+import { useProgressionStore } from "../stores/progression";
+import { useGameSessionStore } from "../stores/gameSession";
+import { useStoryStore } from "../stores/story";
+import { useCheatsStore } from "../stores/cheats";
+import { getChallengeXpConfig } from "../game/data/challengesCatalog";
 import {
   pythonBlocksConfig,
   pythonBlocksProgress,
@@ -37,14 +42,17 @@ import VictoryOverlay from "./pythonBlocks/VictoryOverlay.vue";
 import RankingModal from "./pythonBlocks/RankingModal.vue";
 import TutorialModal from "./pythonBlocks/TutorialModal.vue";
 import ConfirmModal from "./pythonBlocks/ConfirmModal.vue";
-import DayTransitionOverlay from "./pythonBlocks/DayTransitionOverlay.vue";
+import WorkdayTransitionOverlay from "./story/WorkdayTransitionOverlay.vue";
 import StagePickerModal from "./pythonBlocks/StagePickerModal.vue";
+import StoryMode from "./StoryMode.vue";
 import PauseModal from "./ui/PauseModal.vue";
 import WarningCard from "./ui/WarningCard.vue";
 import AppIcon from "./ui/AppIcon.vue";
 
-defineProps({
+const props = defineProps({
   storyMode: { type: Boolean, default: false },
+  difficulty: { type: String, default: "normal" },
+  unlockAllOverride: { type: Boolean, default: false },
 });
 
 const emit = defineEmits(["back", "quit"]);
@@ -52,6 +60,10 @@ const emit = defineEmits(["back", "quit"]);
 const { t, tm } = useI18n();
 const toque = isTouchDevice();
 const cron = usePythonBlocksTimer();
+const progression = useProgressionStore();
+const session = useGameSessionStore();
+const story = useStoryStore();
+const cheats = useCheatsStore();
 
 const gameRoot = ref(null);
 const game = shallowRef(null);
@@ -119,7 +131,8 @@ const estado = reactive({
   seletorAberto: false,
   legendaAberta: false,
   rankingAberto: false,
-  tutorialAberto: !pythonBlocksProgress.tutorialVisto(),
+  tutorialAberto: false,
+  activeCutsceneId: null,
   confirmacao: null,
   transicao: null,
   diaApresentado: 0,
@@ -136,7 +149,7 @@ const desbloqueada = (index) =>
     levels: ALL_LEVELS,
     days: DAYS,
     totalNormal: TOTAL_NORMAL,
-    freeMode: pythonBlocksConfig.modoLivre,
+    freeMode: pythonBlocksConfig.modoLivre || props.unlockAllOverride,
   });
 
 const trancadas = computed(() =>
@@ -153,6 +166,7 @@ const telaAberta = computed(
     estado.legendaAberta ||
     estado.rankingAberto ||
     estado.tutorialAberto ||
+    Boolean(estado.activeCutsceneId) ||
     Boolean(estado.transicao),
 );
 const modalSobreEmail = computed(
@@ -162,6 +176,7 @@ const modalSobreEmail = computed(
     estado.legendaAberta ||
     estado.rankingAberto ||
     estado.tutorialAberto ||
+    Boolean(estado.activeCutsceneId) ||
     Boolean(estado.confirmacao) ||
     Boolean(estado.transicao),
 );
@@ -172,6 +187,7 @@ const modalSobreTransicao = computed(
     estado.legendaAberta ||
     estado.rankingAberto ||
     estado.tutorialAberto ||
+    Boolean(estado.activeCutsceneId) ||
     Boolean(estado.confirmacao),
 );
 
@@ -233,37 +249,73 @@ const diaDaTransicao = computed(() => {
   const dayDef = DAYS[estado.transicao.dia - 1];
   return dayDef ? resolveDayTexts(dayDef, t, tm) : null;
 });
-const servicosNaTransicao = computed(() => {
-  if (!estado.transicao) return 0;
-  const dayDef = DAYS[estado.transicao.dia - 1];
-  return dayDef ? dayDef.servicos.length : 0;
+
+const workdayTransitionPayload = computed(() => {
+  if (!estado.transicao || !diaDaTransicao.value) return null;
+  const tipo = estado.transicao.tipo;
+  const diaNum = estado.transicao.dia;
+  const dayData = diaDaTransicao.value;
+  if (tipo === "almoco") {
+    return {
+      mode: "lunch",
+      fromDay: diaNum,
+      toDay: diaNum,
+      fromMinutes: 720,
+      toMinutes: 810,
+      period: "lunch",
+      kickerText: t("pythonBlocks.transition.kickerLunch"),
+      titleText: t("pythonBlocks.transition.titleLunch"),
+      subtitleText: dayData.almoco?.text || "",
+      showPerception: false,
+      skipFadeOut: true,
+      primaryLabel: t("pythonBlocks.transition.backToWorkBtn"),
+      summary: {
+        day: diaNum,
+        totalXp: 0,
+        entries: [],
+        learnedKeys: [],
+        learnedTexts: [],
+        choiceKeys: [],
+      },
+    };
+  }
+  const isLastDay = diaNum === DAYS.length;
+  return {
+    mode: "end_day",
+    fromDay: diaNum,
+    toDay: isLastDay ? diaNum + 1 : diaNum + 1,
+    fromMinutes: 1020,
+    toMinutes: 1080,
+    period: "afternoon",
+    kickerText: t("pythonBlocks.transition.kickerEnd"),
+    titleText: t("pythonBlocks.transition.titleEnd", { day: diaNum }),
+    showPerception: true,
+    skipFadeOut: isLastDay,
+    primaryLabel: isLastDay
+      ? t("pythonBlocks.transition.finishTrackBtn")
+      : t("pythonBlocks.transition.nextDayBtn", { day: diaNum + 1 }),
+    secondaryLabel:
+      diaNum === 1 ? t("pythonBlocks.transition.extraChallengeBtn") : "",
+    summary: {
+      day: diaNum,
+      totalXp: 0,
+      entries: [],
+      learnedKeys: [],
+      learnedTexts: dayData.aprendizados || [],
+      choiceKeys: [],
+    },
+  };
 });
-
-const irPara = (nivel) => {
-  if (!desbloqueada(nivel)) return;
-  estado.faseSolicitada = nivel;
-  sceneRef.value?.loadLevel(nivel);
-};
-
-const validar = () => sceneRef.value?.validateLine();
-const limpar = () => sceneRef.value?.clearCurrentLine();
-const desfazer = () => sceneRef.value?.undoLastBlock();
-const digitarAutomatico = () => sceneRef.value?.startAutoTyping();
-
-const abrirPausa = () => {
-  estado.pausaAberta = true;
-};
-const fecharPausa = () => {
-  estado.pausaAberta = false;
-};
-const abrirSubModalDaPausa = (campo) => {
-  estado.pausaAberta = false;
-  estado[campo] = true;
-};
 
 const voltarAoLobby = () => {
   cron.zerar();
   emit("back");
+};
+
+const pausarTrilhaEVoltar = () => {
+  story.pauseDevTrack();
+  estado.pausaAberta = false;
+  voltarAoLobby();
 };
 
 const continuar = () => {
@@ -286,24 +338,50 @@ const acaoSecundaria = () => {
   estado.rankingAberto = true;
 };
 
-const aoContinuarTransicao = () => {
+const irPara = (nivel) => {
+  if (!desbloqueada(nivel)) return;
+  estado.faseSolicitada = nivel;
+  sceneRef.value?.loadLevel(nivel);
+};
+
+const validar = () =>
+  sceneRef.value?.validateLine({ alwaysRight: cheats.alwaysRight });
+const limpar = () => sceneRef.value?.clearCurrentLine();
+const desfazer = () => sceneRef.value?.undoLastBlock();
+const digitarAutomatico = () => sceneRef.value?.startAutoTyping();
+
+const abrirPausa = () => {
+  estado.pausaAberta = true;
+};
+const fecharPausa = () => {
+  estado.pausaAberta = false;
+};
+const abrirSubModalDaPausa = (campo) => {
+  estado.pausaAberta = false;
+  estado[campo] = true;
+};
+
+const aoContinuarTransicao = (perception) => {
   const transicao = estado.transicao;
   if (!transicao) return;
-
-  if (transicao.tipo === "inicio") {
-    estado.transicao = null;
-    pythonBlocksAudio.play("email");
-    return;
+  if (perception) {
+    aoPercepcao(perception);
   }
+
   if (transicao.tipo === "almoco") {
+    estado.transicao = null;
     irPara(estado.nivel + 1);
     return;
   }
   if (transicao.dia === DAYS.length) {
     estado.transicao = null;
-    voltarAoLobby();
+    if (!props.unlockAllOverride && !session.challengeUnlockedByCheat) {
+      story.completeDevTrack();
+    }
+    estado.activeCutsceneId = "post-python-blocks";
     return;
   }
+  estado.transicao = null;
   irPara(DAYS[transicao.dia].indiceInicial);
 };
 
@@ -313,16 +391,33 @@ const aoSecundariaTransicao = () => {
 };
 
 const aoPercepcao = (valor) => {
-  if (
-    estado.transicao &&
-    diaDaTransicao.value &&
-    diaDaTransicao.value.pergunta
-  ) {
-    pythonBlocksProgress.registrarPercepcao(
-      diaDaTransicao.value.pergunta.dia,
-      valor,
-    );
+  const dayTarget =
+    diaDaTransicao.value?.pergunta?.dia || estado.transicao?.dia;
+  if (dayTarget && valor) {
+    pythonBlocksProgress.registrarPercepcao(dayTarget, valor);
   }
+};
+
+const onCutsceneFinished = () => {
+  const finishedId = estado.activeCutsceneId;
+  estado.activeCutsceneId = null;
+  if (finishedId === "pre-python-blocks") {
+    story.markFeatureIntroSeen("pre-python-blocks");
+    if (!pythonBlocksProgress.tutorialVisto()) {
+      estado.tutorialAberto = true;
+    } else {
+      pythonBlocksAudio.play("email");
+    }
+    return;
+  }
+  if (finishedId === "post-python-blocks") {
+    voltarAoLobby();
+    return;
+  }
+  if (finishedId) {
+    story.markFeatureIntroSeen(finishedId);
+  }
+  pythonBlocksAudio.play("email");
 };
 
 const alternarPausa = () => {
@@ -379,8 +474,20 @@ const confirmar = async () => {
 };
 
 const concluirFase = async () => {
+  const isFirstCompletion = !estado.concluidos.includes(estado.id);
   pythonBlocksProgress.marcar(estado.id);
   estado.concluidos = pythonBlocksProgress.listar();
+
+  if (isFirstCompletion && !session.challengeUnlockedByCheat) {
+    const xpCfg = getChallengeXpConfig(
+      "python-blocks",
+      estado.hard ? "hard" : "normal",
+    );
+    if (xpCfg.perLevel > 0) {
+      progression.addXp(xpCfg.perLevel, "python_blocks_service");
+    }
+  }
+
   if (!estado.hard) return;
 
   const tempoMs = Math.round(cron.parar());
@@ -449,11 +556,39 @@ const aoFaseIniciada = (d) => {
   });
 
   const abreODia =
-    d.dia > 0 && d.servicoNoDia === 1 && estado.diaApresentado !== d.dia;
+    !d.hard &&
+    d.dia > 0 &&
+    d.servicoNoDia === 1 &&
+    estado.diaApresentado !== d.dia;
   if (abreODia) estado.diaApresentado = d.dia;
-  estado.transicao = abreODia ? { tipo: "inicio", dia: d.dia } : null;
+  estado.transicao = null;
 
-  if (!abreODia && !estado.tutorialAberto) pythonBlocksAudio.play("email");
+  if (d.dia === 1 && d.servicoNoDia === 1 && !d.hard) {
+    if (!story.hasSeenFeatureIntro("pre-python-blocks")) {
+      estado.activeCutsceneId = "pre-python-blocks";
+      return;
+    }
+    if (!pythonBlocksProgress.tutorialVisto()) {
+      estado.tutorialAberto = true;
+      return;
+    }
+  } else if (
+    abreODia &&
+    d.dia === 2 &&
+    !story.hasSeenFeatureIntro("python-blocks-day-2")
+  ) {
+    estado.activeCutsceneId = "python-blocks-day-2";
+    return;
+  } else if (
+    abreODia &&
+    d.dia === 3 &&
+    !story.hasSeenFeatureIntro("python-blocks-day-3")
+  ) {
+    estado.activeCutsceneId = "python-blocks-day-3";
+    return;
+  }
+
+  pythonBlocksAudio.play("email");
 };
 
 const aoLinhaIniciada = (d) => {
@@ -541,7 +676,13 @@ const aoTecla = (e) => {
 };
 
 onMounted(() => {
-  const startIndex = findNextPendingIndex(estado.concluidos);
+  if (!props.unlockAllOverride && !session.challengeUnlockedByCheat) {
+    story.startDevTrack();
+  }
+  const startIndex =
+    props.difficulty === "hard" && desbloqueada(TOTAL_NORMAL)
+      ? TOTAL_NORMAL
+      : findNextPendingIndex(estado.concluidos);
   const scene = new PythonBlocksScene({
     initialLevel: startIndex,
     translate: t,
@@ -712,6 +853,9 @@ onBeforeUnmount(() => {
         :description="estado.titulo"
         :show-restart="false"
         :game-settings-title="$t('pythonBlocks.config.title')"
+        :clockDay="storyMode ? story.currentDay : 0"
+        :clockTime="storyMode ? story.formattedWorkdayTime : ''"
+        :clockPeriod="story.workdayPeriod"
         @resume="fecharPausa"
         @quit="voltarAoLobby"
       >
@@ -745,6 +889,14 @@ onBeforeUnmount(() => {
               @click="abrirSubModalDaPausa('legendaAberta')"
             >
               <span>{{ $t("pythonBlocks.hud.legendBtn") }}</span>
+            </button>
+            <button
+              v-if="story.devTrackStatus === 'in_progress'"
+              type="button"
+              class="btn-tactile btn-tactile--secondary pb-grid-span"
+              @click="pausarTrilhaEVoltar"
+            >
+              <span>{{ $t("pythonBlocks.hud.pauseTrackBtn") }}</span>
             </button>
           </div>
         </template>
@@ -843,26 +995,31 @@ onBeforeUnmount(() => {
           :contador="rotuloContador"
           :hard="estado.hard"
           :tempo-limite="estado.tempoLimite"
+          :toque="toque"
           :ativo="!modalSobreEmail"
           @comecar="estado.emailAberto = false"
         />
       </Transition>
 
       <Transition name="pb-fade">
-        <DayTransitionOverlay
-          v-if="estado.transicao && diaDaTransicao"
+        <WorkdayTransitionOverlay
+          v-if="estado.transicao && workdayTransitionPayload"
           :key="estado.transicao.tipo + estado.transicao.dia"
-          :tipo="estado.transicao.tipo"
-          :dia="diaDaTransicao"
-          :aprendizados="diaDaTransicao.aprendizados"
-          :servicos="servicosNaTransicao"
-          :ultimo-dia="estado.transicao.dia === DAYS.length"
-          :tem-extra="estado.transicao.dia === 1"
-          :ativo="!modalSobreTransicao"
-          @continuar="aoContinuarTransicao"
-          @secundaria="aoSecundariaTransicao"
-          @percepcao="aoPercepcao"
+          :transition="workdayTransitionPayload"
+          @complete="aoContinuarTransicao"
+          @secondary="aoSecundariaTransicao"
         />
+      </Transition>
+
+      <Transition name="pb-fade">
+        <div v-if="estado.activeCutsceneId" class="pb-cutscene-overlay">
+          <StoryMode
+            :key="estado.activeCutsceneId"
+            :scene-id="estado.activeCutsceneId"
+            @finished="onCutsceneFinished"
+            @quit="voltarAoLobby"
+          />
+        </div>
       </Transition>
 
       <Transition name="pb-fade">
@@ -899,13 +1056,17 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .pb-shell {
-  --pb-bg: #0b0f14;
-  --pb-painel: #0f1722;
-  --pb-texto: #e6edf3;
-  --pb-texto-suave: #8b98a5;
-  --pb-ok: #2ecc71;
-  --pb-erro: #ff6b6b;
-  --pb-destaque: #4cc9f0;
+  --pb-bg: var(--bg-app, #dff2fe);
+  --pb-painel: var(--os-window-body-bg, rgba(255, 255, 255, 0.92));
+  --pb-pill-bg: var(--os-window-body-bg, rgba(255, 255, 255, 0.88));
+  --pb-pill-border: var(--os-window-border, rgba(14, 165, 233, 0.35));
+  --pb-pill-text: var(--os-text-primary, #0f172a);
+  --pb-strip-border: var(--os-window-border, rgba(14, 165, 233, 0.28));
+  --pb-texto: var(--os-text-primary, #0f172a);
+  --pb-texto-suave: var(--os-text-muted, #475569);
+  --pb-ok: #16a34a;
+  --pb-erro: #dc2626;
+  --pb-destaque: var(--os-card-border-accent, #0284c7);
   --pb-fonte-codigo: var(--font-mono, "DM Mono", "Courier New", monospace);
   --pb-fonte-ui: var(--font-main, "Space Grotesk", system-ui, sans-serif);
 
@@ -922,6 +1083,12 @@ onBeforeUnmount(() => {
 :global([data-ui-theme="tech-no-logic"]) .pb-shell {
   --pb-bg: #141418;
   --pb-painel: #1d1d23;
+  --pb-pill-bg: rgba(20, 24, 34, 0.9);
+  --pb-pill-border: rgba(255, 255, 255, 0.16);
+  --pb-pill-text: #f1f5f9;
+  --pb-strip-border: rgba(255, 255, 255, 0.14);
+  --pb-texto: #e6edf3;
+  --pb-texto-suave: #94a3b8;
   --pb-ok: #12f423;
   --pb-erro: #f51161;
   --pb-destaque: #f51161;
@@ -1039,13 +1206,20 @@ onBeforeUnmount(() => {
   -webkit-backdrop-filter: blur(6px);
 }
 
+.pb-cutscene-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+}
+
 .pb-legend-modal {
   width: min(340px, 100%);
   padding: 18px;
   border-radius: 14px;
-  background: #111927;
-  border: 1px solid #263448;
-  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.5);
+  background: var(--os-window-body-bg, #ffffff);
+  color: var(--os-text-primary, #0f172a);
+  border: 2px solid var(--os-window-border, #cbd5e1);
+  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.48);
   display: flex;
   flex-direction: column;
   gap: 14px;

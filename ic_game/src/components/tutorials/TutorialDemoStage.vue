@@ -9,6 +9,10 @@ const props = defineProps({
     type: Object,
     required: true,
   },
+  showCaption: {
+    type: Boolean,
+    default: true,
+  },
 });
 
 const { t } = useI18n();
@@ -154,7 +158,7 @@ onBeforeUnmount(() => stopTimer());
       </div>
     </template>
 
-    <p v-if="note.textKey" class="demo-caption">
+    <p v-if="showCaption && note.textKey" class="demo-caption">
       {{ t(note.textKey) }}
     </p>
   </div>

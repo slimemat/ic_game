@@ -99,7 +99,6 @@ function handleCellClick(r, c) {
             }"
             @click="handleCellClick(row, 1)"
           >
-            <span class="cell-coord">{{ row }},1</span>
             <span v-if="selectedKey === `${row},1`" class="cell-check">✓</span>
           </button>
         </div>

@@ -46,13 +46,27 @@ test("resolveLevelConfig: gera 20 fases válidas em 50 seeds sem matriz vazia, c
       );
 
       if ((resolved.mode || "mirror") === "mirror") {
-        assert.deepEqual(resolved.expected, [...resolved.input].reverse());
-        if (rows >= 2) {
-          assert.notDeepEqual(
-            resolved.input,
+        if (resolved.axis === "horizontal") {
+          assert.deepEqual(
             resolved.expected,
-            `Fase mirror ${levelNum} (seed ${seed}) gerou matriz simétrica`,
+            resolved.input.map((row) => [...row].reverse()),
           );
+          if (cols >= 2) {
+            assert.notDeepEqual(
+              resolved.input,
+              resolved.expected,
+              `Fase mirror horizontal ${levelNum} (seed ${seed}) gerou matriz simétrica`,
+            );
+          }
+        } else {
+          assert.deepEqual(resolved.expected, [...resolved.input].reverse());
+          if (rows >= 2) {
+            assert.notDeepEqual(
+              resolved.input,
+              resolved.expected,
+              `Fase mirror vertical ${levelNum} (seed ${seed}) gerou matriz simétrica`,
+            );
+          }
         }
       }
 

@@ -14,8 +14,17 @@ import MatrixMirrorScene from "../game/scenes/MatrixMirrorScene";
 import { LEVELS, resolveLevelConfig } from "../game/data/MatrixMirrorLevels";
 import { VISUAL_CONCEPT_CARDS } from "../game/data/tutorialsConfig";
 import { useStoryStore } from "../stores/story";
+import { useProgressionStore } from "../stores/progression";
+import { useGameSessionStore } from "../stores/gameSession";
+import { useCheatsStore } from "../stores/cheats";
+import { getChallengeXpConfig } from "../game/data/challengesCatalog";
 import { useStagePerformance } from "../composables/useStagePerformance";
 import { useTutorialTrigger } from "../composables/useTutorialTrigger";
+import { isStageLateShift } from "../game/logic/workdayClock";
+import {
+  DUSK_REGISTRY_ELAPSED_KEY,
+  DUSK_REGISTRY_ENABLED_KEY,
+} from "../game/utils/duskSky";
 import AudioManager from "../game/managers/AudioManager";
 import GameHud from "./ui/GameHud.vue";
 import PauseModal from "./ui/PauseModal.vue";
@@ -26,17 +35,25 @@ import RardiHintPostIt from "./tutorials/RardiHintPostIt.vue";
 
 const props = defineProps({
   storyMode: { type: Boolean, default: false },
+  difficulty: { type: String, default: "normal" },
 });
 
 const emit = defineEmits(["back"]);
 
 const { t } = useI18n();
 const story = useStoryStore();
+const progression = useProgressionStore();
+const session = useGameSessionStore();
+const cheats = useCheatsStore();
 const {
   isPaused: isStoryPaused,
   currentPatternCount,
   targetPatternCount,
 } = storeToRefs(story);
+const challengeXpEarned = ref(0);
+const storyClockLabel = computed(() =>
+  props.storyMode ? `${story.currentDay} · ${story.formattedWorkdayTime}` : "",
+);
 
 // --- VUE STATE ---
 const gameRoot = ref(null);
@@ -59,8 +76,13 @@ const isPaused = computed(() =>
   props.storyMode ? isStoryPaused.value : localPaused.value,
 );
 
-const totalLevels = computed(() =>
-  props.storyMode ? targetPatternCount.value : LEVELS.length,
+const totalLevels = computed(() => {
+  if (props.storyMode) return targetPatternCount.value;
+  return 10;
+});
+
+const challengeBaseLevel = computed(() =>
+  props.difficulty === "hard" ? 11 : 1,
 );
 
 function getStartLevel() {
@@ -72,12 +94,12 @@ function getStartLevel() {
     );
     return Math.min(startIndex + offset, LEVELS.length);
   }
-  return 1;
+  return challengeBaseLevel.value;
 }
 
 const currentLevel = ref(getStartLevel());
-const correctBlocks = ref(0);
-const totalBlocks = ref(0);
+const markedBlocks = ref(0);
+const targetBlocks = ref(0);
 
 const performance = useStagePerformance({
   storyMode: () => props.storyMode,
@@ -97,7 +119,7 @@ const {
 const stageLevel = computed(() =>
   props.storyMode
     ? currentPatternCount.value + 1
-    : ((currentLevel.value - 1) % totalLevels.value) + 1,
+    : ((currentLevel.value - challengeBaseLevel.value) % totalLevels.value) + 1,
 );
 
 const progressPercent = computed(() =>
@@ -127,10 +149,6 @@ const currentVisualHint = computed(() => {
   const concept = currentLevelData.value?.visualHintConcept;
   return concept ? VISUAL_CONCEPT_CARDS[concept] || null : null;
 });
-
-const isSynced = computed(
-  () => totalBlocks.value > 0 && correctBlocks.value === totalBlocks.value,
-);
 
 const isGameInputLocked = computed(
   () =>
@@ -186,11 +204,21 @@ function handleReplayTutorial(tutorialId) {
   replayTutorial(tutorialId || "matrix_basics");
 }
 
+const isStageDuskEnabled = computed(
+  () =>
+    props.storyMode &&
+    isStageLateShift(story.currentStage, story.storyDecisions),
+);
+
 function syncRegistry() {
   game.value?.registry.set("level", currentLevel.value);
   game.value?.registry.set("levelData", currentLevelData.value);
   game.value?.registry.set("inputLocked", isGameInputLocked.value);
+  game.value?.registry.set("storyMode", props.storyMode);
+  game.value?.registry.set(DUSK_REGISTRY_ENABLED_KEY, isStageDuskEnabled.value);
 }
+
+watch(isStageDuskEnabled, syncRegistry);
 
 watch(
   isGameInputLocked,
@@ -216,9 +244,9 @@ onMounted(() => {
     currentLevel.value = getStartLevel();
   }
 
-  const handleMatchUpdate = (correct, total) => {
-    correctBlocks.value = correct;
-    totalBlocks.value = total;
+  const handleMatchUpdate = (marked, target) => {
+    markedBlocks.value = marked;
+    targetBlocks.value = target;
   };
 
   const handleWin = () => {
@@ -226,7 +254,20 @@ onMounted(() => {
     if (props.storyMode) {
       reachedGoal = story.registerCorrectPattern();
     } else {
-      reachedGoal = currentLevel.value >= totalLevels.value;
+      const xpCfg = getChallengeXpConfig("matrix-mirror", props.difficulty);
+      if (!session.challengeUnlockedByCheat && xpCfg.perLevel > 0) {
+        progression.addXp(xpCfg.perLevel, "challenge_grind");
+        challengeXpEarned.value += xpCfg.perLevel;
+      }
+      const endLevel = challengeBaseLevel.value + totalLevels.value - 1;
+      reachedGoal = currentLevel.value >= endLevel;
+      if (reachedGoal && !session.challengeUnlockedByCheat) {
+        const bonus = xpCfg.completionBonus || 0;
+        if (bonus > 0) {
+          progression.addXp(bonus, "challenge_batch_bonus");
+          challengeXpEarned.value += bonus;
+        }
+      }
     }
 
     if (reachedGoal) {
@@ -282,6 +323,12 @@ onMounted(() => {
         gameInstance.registry.set("inputLocked", isGameInputLocked.value);
         gameInstance.registry.set("level", currentLevel.value);
         gameInstance.registry.set("levelData", currentLevelData.value);
+        gameInstance.registry.set("storyMode", props.storyMode);
+        gameInstance.registry.set(
+          DUSK_REGISTRY_ENABLED_KEY,
+          isStageDuskEnabled.value,
+        );
+        gameInstance.registry.set(DUSK_REGISTRY_ELAPSED_KEY, 0);
       },
     },
     scene,
@@ -307,13 +354,15 @@ onBeforeUnmount(() => {
 // --- CONTROLS ---
 const resetGame = () => {
   performance.resetPerformance();
+  challengeXpEarned.value = 0;
   currentLevel.value = props.storyMode
     ? story.currentStage?.levelStartIndex || 1
-    : 1;
+    : challengeBaseLevel.value;
   currentLevelData.value = resolveLevelConfig(currentLevel.value);
   isHintOpen.value = false;
   shouldPulseHint.value = false;
   hasWon.value = false;
+  game.value?.registry.set(DUSK_REGISTRY_ELAPSED_KEY, 0);
   syncRegistry();
   gameScene.value?.resetLevel({ animateIn: true });
   resumeGame();
@@ -337,7 +386,7 @@ const clearMatrix = () => {
 
 const confirmMatrix = () => {
   if (isGameInputLocked.value) return;
-  gameScene.value?.checkAnswer();
+  gameScene.value?.checkAnswer({ alwaysRight: cheats.alwaysRight });
 };
 
 const pauseGame = () => {
@@ -386,15 +435,17 @@ const triggerWarning = (msg, type = "info") => {
       :shouldPulseHint="shouldPulseHint"
       :hintAriaLabel="$t('pattern.hint_button_aria')"
       :hintButtonLabel="$t('pattern.hint_button_label')"
+      :clockText="storyClockLabel"
+      :clockPeriod="story.workdayPeriod"
       @toggle-hint="toggleHint"
       @pause="pauseGame"
     >
       <template #prompt-extra>
-        <div class="matrix-sync-pill" :class="{ 'is-synced': isSynced }">
+        <div class="matrix-sync-pill">
           {{
             $t("matrix.sync", {
-              correct: correctBlocks,
-              total: totalBlocks,
+              marked: markedBlocks,
+              target: targetBlocks,
             })
           }}
         </div>
@@ -474,13 +525,22 @@ const triggerWarning = (msg, type = "info") => {
       <template #stats>
         <div>
           <p>{{ $t("matrix.stats_level", { num: stageLevel }) }}</p>
-          <p>{{ $t("matrix.stats_blocks", { total: totalBlocks }) }}</p>
+          <p>{{ $t("matrix.stats_blocks", { total: targetBlocks }) }}</p>
           <p>
             {{
               $t("global.modals.stats_mistakes", {
                 count: performance.mistakes.value,
               })
             }}
+          </p>
+          <p v-if="!storyMode && challengeXpEarned > 0">
+            <strong>
+              {{
+                $t("global.modals.stats_xp_earned", {
+                  xp: challengeXpEarned,
+                })
+              }}
+            </strong>
           </p>
           <p v-if="storyMode && performance.perfectBonusXp.value > 0">
             <strong>
@@ -514,16 +574,6 @@ const triggerWarning = (msg, type = "info") => {
   font-size: clamp(0.78rem, 2.5vw, 0.88rem);
   font-weight: 700;
   color: var(--hud-text-muted, #cbd5e1);
-  transition:
-    color 0.2s ease,
-    border-color 0.2s ease,
-    background-color 0.2s ease;
-}
-
-.matrix-sync-pill.is-synced {
-  color: var(--hud-step-done-color, #4ade80);
-  border-color: var(--hud-step-done-border, rgba(74, 222, 128, 0.5));
-  background: var(--hud-step-done-bg, rgba(16, 185, 129, 0.16));
 }
 
 .matrix-bottom-actions {

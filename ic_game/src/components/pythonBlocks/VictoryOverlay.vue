@@ -191,7 +191,9 @@ onBeforeUnmount(() => {
   gap: 10px;
   padding: 20px;
   text-align: center;
-  background: rgba(0, 0, 0, 0.86);
+  background: var(--overlay-scrim, rgba(15, 23, 42, 0.88));
+  color: #f8fafc;
+  backdrop-filter: blur(6px);
   border-radius: 10px;
   overflow-y: auto;
 }

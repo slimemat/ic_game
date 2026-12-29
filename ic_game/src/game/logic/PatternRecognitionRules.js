@@ -11,6 +11,18 @@ export const AnswerStatus = Object.freeze({
   INCORRECT: "incorrect",
 });
 
+export function valuesEqual(a, b) {
+  if (a === b) return true;
+  if (a && b && typeof a === "object" && typeof b === "object") {
+    return a.color === b.color && a.angle === b.angle;
+  }
+  return false;
+}
+
+function findOptionIndex(answerOptions, target) {
+  return answerOptions.findIndex((opt) => valuesEqual(opt, target));
+}
+
 /**
  * Guarda qual opção (índice em answerOptions) ocupa o slot de resposta.
  */
@@ -221,7 +233,14 @@ export function shuffleLevelOptions(levelConfig, rng = Math.random) {
  * @returns {object}
  */
 export function resolveMissingSlot(levelConfig, rng = Math.random) {
-  if (!levelConfig || !Array.isArray(levelConfig.sequence)) {
+  if (
+    !levelConfig ||
+    (Array.isArray(levelConfig.steps) &&
+      Array.isArray(levelConfig.fullSequence))
+  ) {
+    return levelConfig;
+  }
+  if (!Array.isArray(levelConfig.sequence)) {
     return levelConfig;
   }
 
@@ -245,7 +264,7 @@ export function resolveMissingSlot(levelConfig, rng = Math.random) {
       (idx, pos, arr) =>
         arr.indexOf(idx) === pos &&
         idx !== defaultMissingIndex &&
-        answerOptions.includes(fullSequence[idx]),
+        findOptionIndex(answerOptions, fullSequence[idx]) !== -1,
     );
 
     const roll = rng();
@@ -263,7 +282,7 @@ export function resolveMissingSlot(levelConfig, rng = Math.random) {
         Number.isInteger(idx) &&
         idx >= 0 &&
         idx < fullSequence.length &&
-        answerOptions.includes(fullSequence[idx]),
+        findOptionIndex(answerOptions, fullSequence[idx]) !== -1,
     );
     if (validCandidates.length > 0) {
       const pick = Math.floor(rng() * validCandidates.length);
@@ -273,13 +292,14 @@ export function resolveMissingSlot(levelConfig, rng = Math.random) {
     Number.isInteger(levelConfig.missingIndex) &&
     levelConfig.missingIndex >= 0 &&
     levelConfig.missingIndex < fullSequence.length &&
-    answerOptions.includes(fullSequence[levelConfig.missingIndex])
+    findOptionIndex(answerOptions, fullSequence[levelConfig.missingIndex]) !==
+      -1
   ) {
     missingIndex = levelConfig.missingIndex;
   }
 
   const targetValue = fullSequence[missingIndex];
-  const resolvedCorrectIndex = answerOptions.indexOf(targetValue);
+  const resolvedCorrectIndex = findOptionIndex(answerOptions, targetValue);
   if (resolvedCorrectIndex === -1) {
     return {
       ...levelConfig,

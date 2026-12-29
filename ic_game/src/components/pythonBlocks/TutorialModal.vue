@@ -75,11 +75,12 @@ onBeforeUnmount(() => window.removeEventListener("keydown", aoTecla));
   width: min(640px, 100%);
   max-height: 92vh;
   padding: 20px 24px;
-  background: var(--pb-painel);
-  border: 1px solid #263445;
+  background: var(--os-window-body-bg, #ffffff);
+  color: var(--os-text-primary, #0f172a);
+  border: 2px solid var(--os-window-border, #cbd5e1);
   border-radius: 14px;
   overflow-y: auto;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
   animation: pb-tut-in 0.28s ease-out;
 }
 .tut__titulo {
@@ -101,7 +102,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", aoTecla));
 }
 .tut__passo p {
   margin: 2px 0 0;
-  color: var(--pb-texto-suave);
+  color: var(--os-text-secondary, #475569);
   font-size: 0.92rem;
   line-height: 1.45;
 }
@@ -112,18 +113,22 @@ onBeforeUnmount(() => window.removeEventListener("keydown", aoTecla));
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  background: var(--pb-destaque);
-  color: #06212b;
+  background: var(--os-card-border-accent, #0284c7);
+  color: #ffffff;
   font-size: 0.85rem;
   font-weight: 800;
 }
 .tut__dica {
   margin: 14px 0 0;
   padding: 8px 12px;
-  background: #2a2412;
+  background: rgba(245, 158, 11, 0.14);
   border-radius: 6px;
-  color: #f3e3b3;
+  color: #92400e;
   font-size: 0.88rem;
+}
+:global([data-ui-theme="tech-no-logic"]) .tut__dica {
+  background: #2a2412;
+  color: #f3e3b3;
 }
 .tut__btn {
   align-self: center;
@@ -131,8 +136,8 @@ onBeforeUnmount(() => window.removeEventListener("keydown", aoTecla));
   padding: 10px 28px;
   border: 0;
   border-radius: 8px;
-  background: var(--pb-ok);
-  color: #06210f;
+  background: var(--os-card-border-accent, #0284c7);
+  color: #ffffff;
   font-size: 1rem;
   font-weight: 700;
   cursor: pointer;

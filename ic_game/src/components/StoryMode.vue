@@ -19,8 +19,11 @@ import ChatSystemNotice from "./story/ChatSystemNotice.vue";
 import StickyNotesCarousel from "./story/StickyNotesCarousel.vue";
 import ColorSymbolsPreview from "./story/ColorSymbolsPreview.vue";
 import IncomingCallWidget from "./story/IncomingCallWidget.vue";
+import WorkdayClockBeat from "./story/WorkdayClockBeat.vue";
+import WorkdayTransitionOverlay from "./story/WorkdayTransitionOverlay.vue";
 import { resolveChatBackdropTheme } from "../game/data/lobbyThemes";
 import { getUiTheme } from "../game/data/uiThemes";
+import { WORKDAY_PRE_START_MINUTES } from "../game/logic/workdayClock";
 import spritepaintImg from "../assets/images/spritepaint.png";
 
 /**
@@ -106,6 +109,18 @@ let clearChatTimeout = null;
 const pendingChoiceNextId = ref(null);
 const isFading = ref(false);
 const transitionText = ref("");
+const chatDayTransition = ref(null);
+const pendingTransitionNode = ref(null);
+const activeParticipantIds = ref([]);
+const showInitialClockBeat = ref(
+  props.sceneId === "intro" && props.interactive,
+);
+const isIntroTimelapseActive = ref(false);
+const introCloudSpeed = computed(() =>
+  showInitialClockBeat.value && isIntroTimelapseActive.value && !story.isPaused
+    ? 3
+    : 1,
+);
 
 const isPlaceholder = computed(
   () => currentDialogue.value?.type === "placeholder",
@@ -124,66 +139,75 @@ const currentStageNumber = computed(() => {
 /** Permite que nós específicos de diálogo sobrescrevam o header dinamicamente. */
 const activeHeaderOverride = ref(null);
 
+function addParticipant(id) {
+  if (!id || activeParticipantIds.value.includes(id)) return;
+  activeParticipantIds.value = [...activeParticipantIds.value, id];
+}
+
+function removeParticipant(id) {
+  if (!id) return;
+  activeParticipantIds.value = activeParticipantIds.value.filter(
+    (item) => item !== id,
+  );
+}
+
 // ── Header de grupo (chamado atual + participantes derivados da cena) ─────
 const headerInfo = computed(() => {
   const override = activeHeaderOverride.value;
   if (override === false) return null;
 
-  if (override && typeof override === "object") {
-    const participantsList = Array.isArray(override.participants)
-      ? override.participants
-          .map(charName)
-          .concat(t("story.chat.participants_you"))
-      : [];
-
-    return {
-      avatarImg: override.avatarImg || null,
-      variant: override.variant || "default",
-      eyebrow: override.eyebrowKey
-        ? t(override.eyebrowKey, storyVariables.value)
-        : override.eyebrow || "",
-      title: override.titleKey
-        ? t(override.titleKey, storyVariables.value)
-        : override.title || "",
-      participants:
-        override.participantsText ||
-        (participantsList.length
-          ? new Intl.ListFormat(locale.value, {
-              style: "long",
-              type: "conjunction",
-            }).format(participantsList)
-          : ""),
-    };
-  }
-
-  if (!scene.value?.header) return null;
+  const isObjOverride = Boolean(override && typeof override === "object");
+  if (!isObjOverride && !scene.value?.header) return null;
 
   const stage =
     STORY_STAGES.find((s) => s.postStageCutsceneId === props.sceneId) ||
     story.currentStage;
-  const participantIds = [
-    ...new Set(
-      Object.values(scene.value.nodes)
-        .map((node) => node.speaker ?? node.char)
-        .filter(Boolean),
-    ),
-  ];
-  const names = [
-    ...participantIds.map(charName),
-    t("story.chat.participants_you"),
-  ];
+
+  const baseIds =
+    activeParticipantIds.value.length > 0
+      ? activeParticipantIds.value
+      : isObjOverride && Array.isArray(override.participants)
+        ? override.participants
+        : [];
+
+  const participantsList = baseIds
+    .map(charName)
+    .concat(t("story.chat.participants_you"));
+
+  const baseEyebrow = isObjOverride
+    ? override.eyebrowKey
+      ? t(override.eyebrowKey, storyVariables.value)
+      : override.eyebrow || ""
+    : props.sceneId === "intro"
+      ? t("hub.story.prologue_eyebrow")
+      : t("story.chat.header_chapter_eyebrow", { chapter: 1 });
+
+  const clockBadge = t("story.workday.clock_badge", {
+    day: story.currentDay,
+    time: story.formattedWorkdayTime,
+  });
+
+  const eyebrow = baseEyebrow ? `${baseEyebrow} · ${clockBadge}` : clockBadge;
+
+  const title = isObjOverride
+    ? override.titleKey
+      ? t(override.titleKey, storyVariables.value)
+      : override.title || ""
+    : t("story.chat.stage_short_title", {
+        num: String(stage?.stageNumber || 1).padStart(2, "0"),
+      });
 
   return {
-    avatarImg: null,
-    variant: "default",
-    eyebrow: t("story.dashboard.ticket_eyebrow", {
-      num: stage?.stageNumber || 1,
-    }),
-    title: stage?.titleKey ? t(stage.titleKey) : charName("assistant"),
-    participants: new Intl.ListFormat(locale.value, {
-      style: "long",
-      type: "conjunction",
-    }).format(names),
+    avatarImg: isObjOverride ? override.avatarImg || null : null,
+    variant: isObjOverride ? override.variant || "default" : "default",
+    eyebrow,
+    title,
+    participants:
+      (isObjOverride && override.participantsText) ||
+      new Intl.ListFormat(locale.value, {
+        style: "long",
+        type: "conjunction",
+      }).format(participantsList),
   };
 });
 
@@ -241,6 +265,7 @@ function pushLog(entry) {
 
 /** Fala de personagem: mostra "digitando..." e depois a mensagem. */
 function playMessage(node, nodeId) {
+  addParticipant(node.speaker);
   isTyping.value = true;
   typingChar.value = node.speaker;
   typingName.value = charName(node.speaker);
@@ -259,6 +284,11 @@ function playMessage(node, nodeId) {
 function playPresence(node) {
   // Ao entrar/sair alguém, efeitos pendentes (ex.: telefone tocando) param
   stopEffects();
+  if (node.action === "leave") {
+    removeParticipant(node.char);
+  } else {
+    addParticipant(node.char);
+  }
 
   const messageKey = node.action === "leave" ? "left" : "joined";
   pushLog({
@@ -293,6 +323,14 @@ function playBranch(node) {
 }
 
 function playTransition(node) {
+  if (node.showDaySummary && story.dailyLog.length > 0) {
+    pendingTransitionNode.value = node;
+    chatDayTransition.value = story.buildCurrentDayTransitionPayload(
+      node.targetDay,
+    );
+    return;
+  }
+
   node.onTransition?.({ story });
   transitionText.value = node.overlayTextKey
     ? t(node.overlayTextKey, storyVariables.value)
@@ -312,6 +350,23 @@ function playTransition(node) {
     transitionText.value = "";
     processNode(node.next);
   }, duration);
+}
+
+function completeChatDayTransition(perception) {
+  const node = pendingTransitionNode.value;
+  const payload = chatDayTransition.value;
+  pendingTransitionNode.value = null;
+  chatDayTransition.value = null;
+
+  if (node?.clearChat) {
+    chatLog.value = [];
+  }
+  if (payload) {
+    story.commitDayRollover(payload.toDay, perception);
+  } else {
+    node?.onTransition?.({ story });
+  }
+  processNode(node?.next ?? null);
 }
 
 function playPlaceholder(node) {
@@ -520,6 +575,15 @@ watch(hasActiveChoices, (active) => {
   if (active) scrollToBottom();
 });
 
+function beginIntroDialogue() {
+  if (!showInitialClockBeat.value) return;
+  showInitialClockBeat.value = false;
+  isIntroTimelapseActive.value = false;
+  if (scene.value && props.interactive) {
+    processNode(scene.value.start);
+  }
+}
+
 onMounted(() => {
   if (!props.interactive) return;
   story.setPaused(false);
@@ -529,6 +593,7 @@ onMounted(() => {
     emit("finished");
     return;
   }
+  if (showInitialClockBeat.value) return;
   processNode(scene.value.start);
 });
 
@@ -552,13 +617,20 @@ onUnmounted(() => {
       'is-night-mode': headerInfo?.variant === 'bot',
     }"
   >
-    <LobbyBackdrop :theme="chatBackdropTheme" />
+    <LobbyBackdrop
+      :theme="chatBackdropTheme"
+      :cloudSpeed="introCloudSpeed"
+      :blurred="interactive && !showInitialClockBeat"
+    />
 
     <template v-if="interactive">
       <PauseButton class="pause-btn-fixed" @click="story.setPaused(true)" />
 
       <PauseModal
         :isOpen="story.isPaused"
+        :clockDay="story.currentDay"
+        :clockTime="story.formattedWorkdayTime"
+        :clockPeriod="story.workdayPeriod"
         @resume="story.setPaused(false)"
         @quit="
           story.setPaused(false);
@@ -568,8 +640,19 @@ onUnmounted(() => {
       />
     </template>
 
+    <WorkdayClockBeat
+      v-if="showInitialClockBeat"
+      :day="story.currentDay"
+      :fromMinutes="WORKDAY_PRE_START_MINUTES"
+      :minutes="story.workdayClock.minutesOfDay"
+      :period="story.workdayPeriod"
+      :paused="story.isPaused"
+      @timelapse-state="(active) => (isIntroTimelapseActive = active)"
+      @complete="beginIntroDialogue"
+    />
+
     <ChatHeader
-      v-if="interactive && headerInfo"
+      v-if="interactive && !showInitialClockBeat && headerInfo"
       :eyebrow="headerInfo.eyebrow"
       :title="headerInfo.title"
       :participants="headerInfo.participants"
@@ -578,6 +661,7 @@ onUnmounted(() => {
     />
 
     <div
+      v-show="!showInitialClockBeat"
       class="chat-history"
       :class="{
         'has-header': interactive && headerInfo,
@@ -708,6 +792,12 @@ onUnmounted(() => {
       </span>
     </div>
 
+    <WorkdayTransitionOverlay
+      v-if="chatDayTransition"
+      :transition="chatDayTransition"
+      @complete="completeChatDayTransition"
+    />
+
     <!-- OPÇÕES FLUTUANTES ACIMA DO RODAPÉ (evita clique acidental no lugar do Continuar) -->
     <div v-if="hasActiveChoices" class="floating-choices-overlay">
       <div class="floating-choices-stack">
@@ -739,7 +829,7 @@ onUnmounted(() => {
     </div>
 
     <!-- ÁREA DE INPUT / OPÇÕES -->
-    <div class="reply-area" v-if="showReplyArea">
+    <div class="reply-area" v-if="showReplyArea && !showInitialClockBeat">
       <p v-if="hasActiveChoices" class="reply-placeholder-hint">
         {{ $t("story.chat.select_choice_hint") }}
       </p>

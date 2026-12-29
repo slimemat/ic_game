@@ -17,6 +17,7 @@ import {
   getCompactCellWidth,
 } from "../utils/gridLayout";
 import { assetKey, getThemeForLevel } from "../utils/patternTheme";
+import { advanceDuskController, createDuskSkyLayers } from "../utils/duskSky";
 import AudioManager from "../managers/AudioManager";
 import i18n from "../../i18n";
 
@@ -179,7 +180,10 @@ export default class PatternRecognitionScene extends Phaser.Scene {
    * @param {number} delta
    */
   update(time, delta) {
-    if (this.isShutdown || !this.clouds.length) return;
+    if (this.isShutdown) return;
+    advanceDuskController(this, delta, { locked: this.isInputLocked });
+
+    if (!this.clouds.length) return;
     const { width, height } = this.scale;
     const deltaSeconds = delta / 1000;
 
@@ -603,6 +607,12 @@ export default class PatternRecognitionScene extends Phaser.Scene {
           .setDepth(DEPTH_DIMMER),
       );
     }
+
+    // Camadas de pôr do sol em gradiente atrás das nuvens (-11) e das janelas (-10)
+    this.duskLayers = createDuskSkyLayers(this, width, height, {
+      depthClouds: DEPTH_CLOUDS,
+      depthDimmer: DEPTH_DIMMER,
+    });
   }
 
   getActiveStep() {
@@ -627,15 +637,18 @@ export default class PatternRecognitionScene extends Phaser.Scene {
       this.levelData?.type === "transformation" ||
       Boolean(this.levelData?.baseShape !== undefined);
 
+    const activeStep = this.getActiveStep();
     const fullSeq = this.levelData?.fullSequence;
     const totalItems = Array.isArray(fullSeq)
       ? fullSeq.length
       : this.levelData?.sequence
         ? this.levelData.sequence.length + 1
         : 4;
-    const missingIndex = Number.isInteger(this.levelData?.missingIndex)
-      ? this.levelData.missingIndex
-      : totalItems - 1;
+    const missingIndex = Number.isInteger(activeStep?.missingIndex)
+      ? activeStep.missingIndex
+      : Number.isInteger(this.levelData?.missingIndex)
+        ? this.levelData.missingIndex
+        : totalItems - 1;
 
     let sequenceLayout;
     let seqZoneHeight;
@@ -848,12 +861,65 @@ export default class PatternRecognitionScene extends Phaser.Scene {
       ? this.levelData.fullSequence
       : this.levelData.sequence;
 
+    const steps = Array.isArray(this.levelData.steps)
+      ? this.levelData.steps
+      : [];
+    const pendingStepMap = new Map();
+    const solvedIndices = new Set();
+    steps.forEach((step, idx) => {
+      if (!Number.isInteger(step?.missingIndex)) return;
+      if (idx < this.currentStepIndex) {
+        solvedIndices.add(step.missingIndex);
+      } else if (idx > this.currentStepIndex) {
+        pendingStepMap.set(step.missingIndex, idx + 1);
+      }
+    });
+
     items.forEach((value, i) => {
       if (i === missingIndex) return;
       const pos = positions[i];
       if (!pos) return;
       const { x, y } = pos;
 
+      if (pendingStepMap.has(i)) {
+        const pendingSize = seqLayout.slotSize;
+        this.trackTask(
+          this.add.rectangle(
+            x + 2,
+            y + 3,
+            pendingSize,
+            pendingSize,
+            0x000000,
+            0.22,
+          ),
+        );
+        this.trackTask(
+          this.add
+            .rectangle(
+              x,
+              y,
+              pendingSize,
+              pendingSize,
+              this.theme.ui.slotBg,
+              0.72,
+            )
+            .setStrokeStyle(1.5, this.theme.ui.slotBorder, 0.6),
+        );
+        this.trackTask(
+          this.add
+            .text(x, y, `?${pendingStepMap.get(i)}`, {
+              fontFamily: FONT_MAIN,
+              fontSize: `${Math.max(16, pendingSize * 0.34)}px`,
+              fill: this.theme.text.hint,
+              fontStyle: "bold",
+            })
+            .setOrigin(0.5)
+            .setAlpha(0.65),
+        );
+        return;
+      }
+
+      const isStepSolved = solvedIndices.has(i);
       this.trackTask(
         this.add.rectangle(x + 2, y + 3, tileSize, tileSize, 0x000000, 0.25),
       );
@@ -861,7 +927,11 @@ export default class PatternRecognitionScene extends Phaser.Scene {
       this.trackTask(
         this.add
           .rectangle(x, y, tileSize, tileSize, POST_IT_BG)
-          .setStrokeStyle(1.5, POST_IT_BORDER, 0.6),
+          .setStrokeStyle(
+            isStepSolved ? 2.5 : 1.5,
+            isStepSolved ? 0x10b981 : POST_IT_BORDER,
+            isStepSolved ? 0.95 : 0.6,
+          ),
       );
 
       const stripH = tileSize * 0.18;
@@ -871,7 +941,7 @@ export default class PatternRecognitionScene extends Phaser.Scene {
           y - tileSize / 2 + stripH / 2,
           tileSize,
           stripH,
-          POST_IT_TAPE,
+          isStepSolved ? 0x6ee7b7 : POST_IT_TAPE,
           0.85,
         ),
       );
@@ -1182,6 +1252,78 @@ export default class PatternRecognitionScene extends Phaser.Scene {
   }
 
   /**
+   * Desenha um mostrador de relógio analógico minimalista (12 marcações + ponteiro)
+   * garantindo leitura sem ambiguidade para rotações múltiplas de 30°.
+   */
+  createClockHandShape(x, y, angleDeg, cardSize) {
+    const r = cardSize * 0.37;
+    const dial = this.add.circle(0, 0, r, 0xffffff, 1);
+    dial.setStrokeStyle(Math.max(1.8, cardSize * 0.03), 0x1e293b, 0.92);
+
+    const ticks = this.add.graphics();
+    for (let i = 0; i < 12; i++) {
+      const rad = ((-90 + i * 30) * Math.PI) / 180;
+      const isCardinal = i % 3 === 0;
+      const innerR = r * (isCardinal ? 0.72 : 0.81);
+      const outerR = r * 0.94;
+      ticks.lineStyle(
+        isCardinal
+          ? Math.max(2, cardSize * 0.032)
+          : Math.max(1, cardSize * 0.018),
+        i === 0 ? 0xd97706 : isCardinal ? 0x0f172a : 0x64748b,
+        1,
+      );
+      ticks.lineBetween(
+        Math.cos(rad) * innerR,
+        Math.sin(rad) * innerR,
+        Math.cos(rad) * outerR,
+        Math.sin(rad) * outerR,
+      );
+    }
+
+    const handContainer = this.add.container(0, 0);
+    const handGfx = this.add.graphics();
+    const handLen = r * 0.66;
+    const shaftW = Math.max(2.6, r * 0.14);
+    handGfx.fillStyle(0x0284c7, 1);
+    handGfx.fillRoundedRect(
+      -shaftW / 2,
+      -handLen * 0.8,
+      shaftW,
+      handLen * 0.85,
+      2,
+    );
+    const headW = Math.max(5, r * 0.28);
+    handGfx.fillTriangle(
+      0,
+      -handLen * 1.05,
+      -headW,
+      -handLen * 0.56,
+      headW,
+      -handLen * 0.56,
+    );
+    handContainer.add(handGfx);
+    handContainer.setAngle(angleDeg);
+
+    const pivot = this.add.circle(0, 0, Math.max(2.8, r * 0.14), 0x0f172a, 1);
+    const children = [dial, ticks, handContainer, pivot];
+
+    if (cardSize >= 56) {
+      const twelveLabel = this.add
+        .text(0, -r * 0.55, "12", {
+          fontFamily: FONT_MAIN,
+          fontSize: `${Math.max(8, Math.round(r * 0.34))}px`,
+          fill: "#b45309",
+          fontStyle: "bold",
+        })
+        .setOrigin(0.5);
+      children.splice(2, 0, twelveLabel);
+    }
+
+    return this.add.container(x, y, children);
+  }
+
+  /**
    * @param {number} x
    * @param {number} y
    * @param {*} value
@@ -1194,6 +1336,13 @@ export default class PatternRecognitionScene extends Phaser.Scene {
     const isTransformation = this.levelData.type === "transformation";
 
     if (isRotation || isTransformation) {
+      const angle =
+        typeof value === "object" ? (value.angle ?? 0) : Number(value) || 0;
+
+      if (this.levelData.shape === "clock_hand") {
+        return this.createClockHandShape(x, y, angle, cardSize);
+      }
+
       const shapeKey = this.getShapeSpriteKey();
       if (shapeKey) {
         const size = r * 1.6;
@@ -1201,8 +1350,6 @@ export default class PatternRecognitionScene extends Phaser.Scene {
           .image(x, y, shapeKey)
           .setDisplaySize(size, size);
 
-        const angle =
-          typeof value === "object" ? (value.angle ?? 0) : Number(value) || 0;
         const flipX = typeof value === "object" ? Boolean(value.flipX) : false;
         const flipY = typeof value === "object" ? Boolean(value.flipY) : false;
 
@@ -1228,17 +1375,21 @@ export default class PatternRecognitionScene extends Phaser.Scene {
         0,
         this.theme.ui.shape,
       );
-      const angle =
-        typeof value === "object" ? (value.angle ?? 0) : Number(value) || 0;
       triangle.setAngle(angle);
       return triangle;
     }
 
     if (this.levelData.type === "color") {
-      const symInfo = COLOR_SYMBOLS[value];
-      const circle = this.add.circle(0, 0, r, value);
+      const isHybrid =
+        value && typeof value === "object" && Number.isFinite(value.angle);
+      const colorVal = isHybrid ? value.color : value;
+      const symInfo = COLOR_SYMBOLS[colorVal];
+      const circleRadius = isHybrid ? r * 0.88 : r;
+      const circle = this.add.circle(0, 0, circleRadius, colorVal);
       // Borda sutil de alto contraste ao redor do círculo colorido
       circle.setStrokeStyle(2, 0xffffff, 0.45);
+
+      const containerChildren = [circle];
 
       const showSymbols = Boolean(this.registry.get("colorSymbolsEnabled"));
       if (showSymbols && symInfo?.id) {
@@ -1247,14 +1398,34 @@ export default class PatternRecognitionScene extends Phaser.Scene {
           gfx,
           0,
           0,
-          r,
+          circleRadius,
           symInfo.id,
           symInfo.symbolColor,
         );
-        return this.add.container(x, y, [circle, gfx]);
+        containerChildren.push(gfx);
       }
 
-      return this.add.container(x, y, [circle]);
+      if (isHybrid) {
+        const pointerGroup = this.add.container(0, 0);
+        const pointerGfx = this.add.graphics();
+        const tipY = -circleRadius * 1.18;
+        const baseY = -circleRadius * 0.62;
+        const halfW = Math.max(4, circleRadius * 0.3);
+        pointerGfx.fillStyle(0x0f172a, 1);
+        pointerGfx.lineStyle(1.8, 0xffffff, 0.95);
+        const pts = [
+          { x: 0, y: tipY },
+          { x: -halfW, y: baseY },
+          { x: halfW, y: baseY },
+        ];
+        pointerGfx.fillPoints(pts, true);
+        pointerGfx.strokePoints(pts, true);
+        pointerGroup.add(pointerGfx);
+        pointerGroup.setAngle(value.angle);
+        containerChildren.push(pointerGroup);
+      }
+
+      return this.add.container(x, y, containerChildren);
     }
 
     const spriteKey = this.getDragSpriteKey();
@@ -1361,6 +1532,64 @@ export default class PatternRecognitionScene extends Phaser.Scene {
    * Bloqueia ou desbloqueia toda a entrada da cena (usado quando um tutorial ou modal está aberto).
    * @param {boolean} locked
    */
+  /**
+   * Retorna os retângulos exatos (em coordenadas do canvas) dos post-its da sequência
+   * e dos post-its brancos de opções para alinhar o tutorial Spotlight.
+   */
+  getTutorialBounds() {
+    const layout = this.boardLayout;
+    if (!layout) return null;
+
+    const canvasRect = this.game?.canvas?.getBoundingClientRect?.();
+    const scaleX =
+      canvasRect && this.scale?.width ? canvasRect.width / this.scale.width : 1;
+    const scaleY =
+      canvasRect && this.scale?.height
+        ? canvasRect.height / this.scale.height
+        : 1;
+    const offsetX = canvasRect?.left || 0;
+    const offsetY = canvasRect?.top || 0;
+
+    const toBox = (positions, size) => {
+      if (!Array.isArray(positions) || positions.length === 0 || !size) {
+        return null;
+      }
+      const half = size / 2;
+      let minX = Infinity;
+      let minY = Infinity;
+      let maxX = -Infinity;
+      let maxY = -Infinity;
+      for (const pos of positions) {
+        minX = Math.min(minX, pos.x - half);
+        minY = Math.min(minY, pos.y - half);
+        maxX = Math.max(maxX, pos.x + half);
+        maxY = Math.max(maxY, pos.y + half);
+      }
+      return {
+        left: `${Math.round(offsetX + minX * scaleX)}px`,
+        top: `${Math.round(offsetY + minY * scaleY)}px`,
+        width: `${Math.round((maxX - minX) * scaleX)}px`,
+        height: `${Math.round((maxY - minY) * scaleY)}px`,
+      };
+    };
+
+    let referencePositions = layout.sequence?.positions;
+    if (!referencePositions && layout.sequence?.y != null) {
+      const w = this.scale?.width || 400;
+      const baseX = w * (layout.isCompact ? 0.3 : 0.35);
+      const slotX = w * (layout.isCompact ? 0.72 : 0.65);
+      referencePositions = [
+        { x: baseX, y: layout.sequence.y },
+        { x: slotX, y: layout.sequence.y },
+      ];
+    }
+
+    return {
+      reference: toBox(referencePositions, layout.sequence?.tileSize),
+      options: toBox(layout.options?.positions, layout.options?.boxSize),
+    };
+  }
+
   setInputLocked(locked) {
     this.isInputLocked = Boolean(locked);
     if (this.input) {
@@ -1667,7 +1896,10 @@ export default class PatternRecognitionScene extends Phaser.Scene {
     const targetCorrectIndex =
       activeStep?.correctOptionIndex ?? this.levelData.correctOptionIndex;
 
-    const status = evaluateAnswer(this.slot.occupant, targetCorrectIndex);
+    const alwaysRight = Boolean(this.registry.get("alwaysRight"));
+    const status = alwaysRight
+      ? AnswerStatus.CORRECT
+      : evaluateAnswer(this.slot.occupant, targetCorrectIndex);
 
     if (status === AnswerStatus.CORRECT) {
       const hasNextStep =
@@ -1686,8 +1918,15 @@ export default class PatternRecognitionScene extends Phaser.Scene {
 
         const occupantPiece = this.options[this.slot.occupant];
         const { width, height } = this.scale;
-        const targetBaseX = width * 0.35;
-        const targetBaseY = height * 0.36;
+        const isTransformation =
+          this.levelData.type === "transformation" ||
+          Boolean(this.levelData.baseShape !== undefined);
+        const targetBaseX = isTransformation
+          ? width * 0.35
+          : (this.slotInfo?.x ?? width * 0.5);
+        const targetBaseY = isTransformation
+          ? height * 0.36
+          : (this.slotInfo?.y ?? height * 0.36);
 
         if (occupantPiece) {
           occupantPiece.setDepth(DEPTH_DRAGGING);
@@ -1696,7 +1935,7 @@ export default class PatternRecognitionScene extends Phaser.Scene {
             x: targetBaseX,
             y: targetBaseY,
             scale: 1.08,
-            duration: 320,
+            duration: isTransformation ? 320 : 220,
             ease: "Cubic.easeInOut",
             onComplete: () => {
               this.currentStepIndex += 1;

@@ -3,7 +3,6 @@ import { ref, computed, watch, onBeforeUnmount } from "vue";
 import { useI18n } from "vue-i18n";
 import AudioManager from "../../game/managers/AudioManager";
 import { VISUAL_CONCEPT_CARDS } from "../../game/data/tutorialsConfig";
-import AssistantPushBanner from "./AssistantPushBanner.vue";
 import TutorialDemoStage from "./TutorialDemoStage.vue";
 import TouchRotationArena from "./TouchRotationArena.vue";
 import SpatialProjectionArena from "./SpatialProjectionArena.vue";
@@ -132,13 +131,10 @@ watch(activeStepIndex, () => {
   scheduleHintPulse();
 });
 
-const counterLabel = computed(() =>
+const compactCounterLabel = computed(() =>
   isAllStepsCompleted.value
-    ? t("tutorials.desk.note_status_done")
-    : t("tutorials.desk.step_counter", {
-        current: activeStepIndex.value + 1,
-        total: totalSteps.value,
-      }),
+    ? "✓"
+    : `${activeStepIndex.value + 1}/${totalSteps.value}`,
 );
 
 const currentNotificationMessage = computed(() => {
@@ -152,6 +148,9 @@ const currentNotificationMessage = computed(() => {
     return t("tutorials.desk.step_1_solved_prompt");
   }
   const note = currentActiveNote.value;
+  if (isReadStep.value && note?.textKey) {
+    return t(note.textKey);
+  }
   return note?.promptKey ? t(note.promptKey) : "";
 });
 
@@ -265,19 +264,22 @@ function handleConfirmSkip() {
           <span class="os-dot os-dot--green" aria-hidden="true"></span>
         </div>
         <div class="os-window-bar-title">{{ windowTitle }}</div>
+        <span
+          class="tutorial-progress-chip"
+          :class="{ 'is-done': isAllStepsCompleted }"
+          :aria-label="
+            $t('tutorials.desk.step_counter', {
+              current: activeStepIndex + 1,
+              total: totalSteps,
+            })
+          "
+        >
+          {{ compactCounterLabel }}
+        </span>
       </header>
 
       <div class="tutorial-window-body">
-        <!-- 1. CABEÇALHO COMPACTO DE PAPELARIA DA MALU -->
-        <AssistantPushBanner
-          :message="currentNotificationMessage"
-          :messageKey="notificationKey"
-          :counterLabel="counterLabel"
-          :isError="Boolean(activeErrorTipKey)"
-          :isDone="isAllStepsCompleted || Boolean(currentStepSolvedOptionId)"
-        />
-
-        <!-- 2. INDICADOR DE ETAPAS LIMPO -->
+        <!-- 1. INDICADOR DE ETAPAS LIMPO -->
         <div
           v-if="rardiNotes.length > 1"
           class="step-dots-bar"
@@ -310,11 +312,30 @@ function handleConfirmSkip() {
           </button>
         </div>
 
+        <!-- 2. FAIXA COMPACTA DE DIRETIVA / FEEDBACK (1 LINHA) -->
+        <div
+          class="tutorial-directive-bar"
+          :class="{
+            'is-error': Boolean(activeErrorTipKey),
+            'is-done':
+              isAllStepsCompleted || Boolean(currentStepSolvedOptionId),
+          }"
+          role="status"
+          aria-live="polite"
+        >
+          <transition name="fade" mode="out-in">
+            <p :key="notificationKey" class="tutorial-directive-text">
+              {{ currentNotificationMessage }}
+            </p>
+          </transition>
+        </div>
+
         <div class="tutorial-stage-area">
-          <!-- 3. FASE DE LEITURA (Demonstração animada sem arena concorrente) -->
+          <!-- 3. FASE DE LEITURA (Demonstração animada sem texto duplicado) -->
           <TutorialDemoStage
             v-if="currentActiveNote && isReadStep"
             :note="currentActiveNote"
+            :showCaption="false"
           />
 
           <!-- 4. FASE DE PRÁTICA (Arena limpa sem post-it no meio) -->
@@ -480,6 +501,61 @@ function handleConfirmSkip() {
   gap: 10px;
   overflow-y: auto;
   overscroll-behavior: contain;
+}
+
+.tutorial-progress-chip {
+  margin-left: auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.2);
+  color: var(--os-window-title-color, #334155);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.tutorial-progress-chip.is-done {
+  background: rgba(22, 163, 74, 0.18);
+  color: #15803d;
+}
+
+.tutorial-directive-bar {
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  text-align: center;
+  transition:
+    background-color 0.16s ease,
+    border-color 0.16s ease;
+}
+
+.tutorial-directive-bar.is-done {
+  background: #f0fdf4;
+  border-color: #86efac;
+}
+
+.tutorial-directive-bar.is-error {
+  background: #fef2f2;
+  border-color: #fca5a5;
+}
+
+.tutorial-directive-text {
+  margin: 0;
+  font-family: var(--font-main);
+  font-size: 0.88rem;
+  font-weight: 600;
+  line-height: 1.32;
+  color: #1e293b;
+}
+
+.tutorial-directive-bar.is-done .tutorial-directive-text {
+  color: #166534;
+}
+
+.tutorial-directive-bar.is-error .tutorial-directive-text {
+  color: #991b1b;
 }
 
 .tutorial-stage-area {

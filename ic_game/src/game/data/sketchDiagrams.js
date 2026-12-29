@@ -122,11 +122,22 @@ function createMirrorDiagram(axis, shapeTransforms, arrowTransform) {
 }
 
 export const SPATIAL_DIAGRAMS = Object.freeze({
+  rotate_30: createClockDiagram(30, "cw", "+30° (1h)"),
+  rotate_60: createClockDiagram(60, "cw", "+60° (2h)"),
+  rotate_ccw_60: createClockDiagram(-60, "ccw", "-60° (-2h)"),
   rotate_cw: createClockDiagram(90, "cw", "90°", ["3h"]),
   rotate_ccw: createClockDiagram(-90, "ccw", "90°", ["9h"]),
+  rotate_120: createClockDiagram(120, "cw", "+120° (4h)", ["3h"]),
+  rotate_ccw_120: createClockDiagram(-120, "ccw", "-120° (-4h)", ["9h"]),
+  rotate_135: createClockDiagram(135, "cw", "+135°", ["3h"]),
   rotate_180: createClockDiagram(180, "half", "180°", ["3h", "6h"]),
   rotate_45: createClockDiagram(45, "cw", "+45°"),
   rotate_ccw_45: createClockDiagram(-45, "ccw", "-45°"),
+  rotate_clock_pattern: createClockDiagram(90, "cw", "1h = 30°", [
+    "3h",
+    "6h",
+    "9h",
+  ]),
   flip_h: createMirrorDiagram(
     { x1: 110, y1: 16, x2: 110, y2: 114 },
     ["translate(54, 58)", "translate(166, 58) scale(-1, 1)"],

@@ -36,7 +36,8 @@
       "rating_good": "Aprovado",
       "rating_completed": "Ok",
       "stats_mistakes": "Erros cometidos: {count}",
-      "stats_perfect_bonus": "Bônus Sem Erros: +{xp} XP"
+      "stats_perfect_bonus": "Bônus Sem Erros: +{xp} XP",
+      "stats_xp_earned": "XP conquistado: +{xp} XP"
     },
     "categories": {
       "platform": "Plataforma",
@@ -66,8 +67,8 @@
       "sound_desc": "Ativa ou silencia os sons de interface e dos mini-jogos.",
       "reduced_motion_label": "Reduzir animações",
       "reduced_motion_desc": "Suaviza transições e desativa efeitos de movimento intenso.",
-      "theme_label": "Tema do Lobby",
-      "theme_desc": "Altera o visual, cores e efeitos da área de descanso.",
+      "theme_label": "Tema da interface",
+      "theme_desc": "Altera o visual, cores e efeitos do lobby e dos menus do jogo.",
       "theme_active": "Ativo",
       "themes": {
         "frutiger_aero": {
@@ -117,14 +118,69 @@
     },
     "home": {
       "chapter_badge": "Capítulo {chapter} • Dia {day}",
+      "chapter_badge_clock": "Capítulo {chapter} • Dia {day} • {time}",
       "active_ticket": "Chamado Ativo",
       "btn_start": "Iniciar Jogo",
       "btn_continue": "Continuar Jogo",
-      "all_done": "Você concluiu todos os chamados desta versão. Aproveite o café! ☕"
+      "all_done": "Você concluiu todos os chamados desta versão. Aproveite o café!",
+      "grind_title": "Chamados iniciais concluídos!",
+      "grind_desc": "Esta parte da história chegou ao fim por enquanto. Treine na aba Desafios (faltam {xp} XP para {rank}) ou revisite capítulos.",
+      "grind_btn_challenges": "Ir para Desafios (Ganhar XP)"
     },
     "challenges": {
       "title": "Desafios",
-      "subtitle": "Selecione um jogo para treinar suas habilidades"
+      "subtitle": "Desbloqueie novos jogos avançando na história e acumule XP",
+      "locked_btn": "Bloqueado",
+      "difficulty_aria": "Selecionar dificuldade",
+      "mode_normal": "Normal",
+      "mode_hard": "Hard",
+      "cheat_unlocked_badge": "Via código",
+      "cheat_no_xp_note": "Liberado via código: não concede XP nem altera progressão.",
+      "unlock_hint": {
+        "pattern_recognition": "Conclua o Chamado #01 na História para desbloquear.",
+        "matrix_mirror": "Conclua o Chamado #04 na História para desbloquear.",
+        "charade_game": "Inicie a trilha da Tech No Logic (Analista Júnior) para desbloquear.",
+        "python_blocks": "Alcance o cargo Analista Júnior (2.000 XP) para desbloquear."
+      },
+      "dev_focus_banner_title": "Trilha de Desenvolvimento Ativa · Tech No Logic",
+      "dev_focus_banner_desc": "Enquanto o teste de aptidão em programação estiver ativo, os demais desafios da Logicompany ficam em espera.",
+      "dev_focus_resume_btn": "Retomar Trilha",
+      "dev_focus_pause_btn": "Pausar e voltar à Logicompany",
+      "dev_focus_card_hint": "Em espera durante a trilha ativa da Tech No Logic.",
+      "hard_hint": {
+        "pattern_recognition": "Modo Hard desbloqueia após o Chamado #02.",
+        "matrix_mirror": "Modo Hard desbloqueia após o Chamado #05.",
+        "python_blocks": "Disponível ao atingir Analista Júnior."
+      }
+    },
+    "cheats": {
+      "toggle_btn": "Inserir código",
+      "title": "Código de acesso",
+      "placeholder": "Ex.: UNLOCKLEVELS",
+      "apply_btn": "Aplicar",
+      "invalid_code": "Código inválido. Confira e tente novamente.",
+      "active_label": "Códigos ativos:",
+      "disable_aria": "Desativar código {code}",
+      "codes": {
+        "unlock_levels": {
+          "label": "Desbloquear Fases",
+          "desc": "Libera todos os capítulos, jogos e modos Hard sem alterar XP.",
+          "enabled": "UNLOCKLEVELS ativado! Fases e desafios liberados (XP preservado).",
+          "disabled": "UNLOCKLEVELS desativado. Travas normais restauradas."
+        },
+        "dev_mode": {
+          "label": "Painel Dev",
+          "desc": "Exibe ferramentas de debug e jogos experimentais.",
+          "enabled": "DEVMODE ativado! Painel de debug habilitado na aba História.",
+          "disabled": "DEVMODE desativado."
+        },
+        "always_right": {
+          "label": "Acerto Automático",
+          "desc": "Permite confirmar e acertar diretamente em qualquer fase.",
+          "enabled": "ALWAYSRIGHT ativado! Qualquer confirmação agora conta como acerto.",
+          "disabled": "ALWAYSRIGHT desativado."
+        }
+      }
     },
     "story": {
       "title": "Modo História",
@@ -139,6 +195,9 @@
       "recap_new_journey": "Você está prestes a iniciar seu primeiro dia na {companyName}.",
       "recap_prologue_done": "Boas-vindas concluídas na {companyName}",
       "recap_all_done": "Todos os chamados atuais foram concluídos!",
+      "grind_banner_title": "Grind de XP liberado!",
+      "grind_banner_desc": "Você concluiu os 5 chamados iniciais desta versão. Jogue na aba Desafios para somar os {xp} XP restantes até {rank}.",
+      "grind_banner_btn": "Abrir aba Desafios",
       "chapters_title": "Pontos da História",
       "chapters_aria": "Selecionar ponto da história",
       "prologue_eyebrow": "Prólogo",
@@ -147,6 +206,8 @@
       "status_done": "Concluído",
       "status_current": "Atual",
       "status_available": "Disponível",
+      "status_locked": "Bloqueado",
+      "locked_feedback": "Conclua o chamado anterior para liberar este capítulo.",
       "reset_btn": "Recomeçar história do zero",
       "reset_confirm_title": "Recomeçar do Dia 1?",
       "reset_confirm_message": "Isso reinicia sua história para o Dia 1 e zera o XP acumulado.",
@@ -204,7 +265,14 @@
         "game_stage_2_day": "🎮 Jogo Etapa 2: Transformações Diurnas Normais (Fases 11–15)",
         "game_stage_2_multi": "⚡ Jogo Etapa 2: Fase Final Multi-Passos (2 Etapas)",
         "game_stage_3": "🎨 Jogo Etapa 3: Sequência de Cores (Fases 21+)",
-        "screen_promotion": "🏆 Modal de Promoção de Cargo"
+        "game_stage_4": "🧩 Jogo Etapa 4: Matrizes Básicas (Fases 1–10)",
+        "game_stage_5": "🔥 Jogo Etapa 5: Matrizes Avançadas (Fases 11–20)",
+        "screen_day_transition": "🌇 Transição de Expediente (Resumo do Dia)",
+        "screen_campaign_complete": "🏁 Tela de Fechamento Parcial (Pós-5 Chamados)",
+        "screen_promotion": "🏆 Modal de Promoção de Cargo",
+        "career_offer": "💼 Convite Trilha Dev (Tech No Logic)",
+        "cutscene_pre_python": "💬 Cutscene Placeholder: Entrada Blocos Python",
+        "cutscene_pre_charade": "💬 Cutscene Placeholder: Entrada Charadas"
       },
       "feedback_shift_changed": "✓ Estado atualizado: {shift}",
       "feedback_stars_changed": "✓ Desempenho pré-definido: {stars} ★",
@@ -260,27 +328,27 @@
   },
   "matrix": {
     "clear_matrix": "Limpar",
-    "sync": "Sincronização: {correct} / {total}",
+    "sync": "Marcadas: {marked} / {target}",
     "progress": "Fase {num} / {total}",
     "level_title": "Fase {num}: {title}",
     "stats_level": "Fase Concluída: {num}",
-    "stats_blocks": "Blocos Sincronizados: {total}",
+    "stats_blocks": "Células validadas: {total}",
     "err_incomplete": "Ainda há blocos fora do lugar. Confira o padrão pedido!",
     "hints": {
-      "line": "Espelhe na vertical (⇅): o bloco do topo (1,1) reflete lá embaixo (3,1).",
-      "block2": "Reflexo de lago (⇅): a linha de cima vira a linha de baixo, na mesma coluna.",
-      "lock3": "Troque a Linha 1 pela Linha 3; a Linha 2 do meio continua igual!",
-      "cross3": "Inverta a matriz de cima para baixo (⇅): a Linha 1 vai para a Linha 3 e a Linha 2 permanece no meio.",
+      "line": "Espelhe na vertical: o bloco do topo na original reflete lá na base da sua matriz.",
+      "block2": "Reflexo de lago: a linha de cima da original vira a linha de baixo no espelho, na mesma coluna.",
+      "lock3": "Troque a primeira linha pela última; a linha do meio continua na mesma altura!",
+      "cross3": "Inverta a matriz de cima para baixo: a primeira linha vai para a base e a linha do meio permanece no centro.",
       "coord_single": "Lembre-se da ordem (Linha, Coluna): o 1º número é a Linha (de cima para baixo) e o 2º é a Coluna (da esquerda para a direita).",
       "coord_sequence": "Conte cada posição como (Linha, Coluna): por exemplo, a {c1}ª célula da 1ª linha fica na Linha 1, Coluna {c1}.",
       "even_rows": "O 1º número de cada bloco indica a Linha. Quais linhas têm número par?",
       "odd_cols": "O 2º número de cada bloco indica a Coluna. Quais colunas têm número ímpar?",
-      "main_diagonal": "Na diagonal principal (L = C), o número da linha é igual ao da coluna: (1,1), (2,2) e (3,3).",
+      "main_diagonal": "Na diagonal principal (L = C), o número da linha é igual ao da coluna: (1,1), (2,2), (3,3) e (4,4).",
       "col_gt_row": "Compare (L, C) em cada célula: marque apenas quando o 2º número (Coluna) for maior que o 1º (Linha), como em (1,2).",
-      "mirror_4x4": "Espelhe na vertical (⇅) em 4 linhas: Linha 1 ⇄ Linha 4 e Linha 2 ⇄ Linha 3.",
-      "mirror_4x5": "Mesmo com 5 colunas, o espelho vertical (⇅) só inverte as linhas de cima para baixo!",
-      "mirror_5x4": "Em 4 linhas e 5 colunas, troque Linha 1 ⇄ Linha 4 e Linha 2 ⇄ Linha 3. Você pode deslizar o dedo para marcar vários blocos!",
-      "mirror_5x5": "Deslize o dedo linha por linha (1 ⇄ 4 e 2 ⇄ 3) mantendo cada coluna alinhada na horizontal.",
+      "mirror_4x4": "Espelhe na vertical em 4 linhas: a primeira linha troca com a última e as duas do meio trocam entre si.",
+      "mirror_4x5": "Mesmo com mais colunas, o espelho vertical só inverte a ordem das linhas de cima para baixo, mantendo cada coluna alinhada.",
+      "mirror_5x4": "Compare linha por linha da matriz original e inverta a ordem vertical: topo vai para a base mantendo cada coluna.",
+      "mirror_5x5": "Inverta as linhas de cima para baixo mantendo cada coluna alinhada: a primeira linha vai para a base e a última sobe para o topo.",
       "sum_equals_5": "Some L + C em cada célula. Por exemplo, na Linha 1 (L=1), qual coluna dá 1 + C = {target}?",
       "col_minus_row_1": "Queremos C - L = {diff}, ou seja, a Coluna é exatamente {diff} unidade(s) maior que a Linha.",
       "product_ge_9": "Multiplique L × C em cada célula e marque apenas quando o resultado for pelo menos {minProduct}.",
@@ -290,20 +358,20 @@
     },
     "levels": {
       "line": {
-        "title": "O Básico (1 Linha)",
-        "description": "Crie o reflexo amarelo da imagem ciano."
+        "title": "Reflexo Simples",
+        "description": "Crie o reflexo vertical amarelo da matriz ciano."
       },
       "block2": {
-        "title": "Bloco 2x2",
-        "description": "Espelhe a matriz. No final, elas se dobram para a prova real!"
+        "title": "Espelho Compacto",
+        "description": "Espelhe na vertical. No final, os painéis se dobram para a prova real."
       },
       "lock3": {
-        "title": "A Fechadura 3x3",
-        "description": "A matriz completa será dobrada como uma página de livro."
+        "title": "Espelho em Bloco",
+        "description": "Espelhe toda a grade na vertical, invertendo topo e base."
       },
       "cross3": {
-        "title": "Padrão Cruzado 3x3",
-        "description": "Espelhe verticalmente (⇅) todos os blocos da matriz original."
+        "title": "Padrão Cruzado",
+        "description": "Espelhe verticalmente todos os blocos da matriz original."
       },
       "coord_single": {
         "title": "Alvo Exato",
@@ -326,24 +394,24 @@
         "description": "Selecione apenas as células onde a Linha é igual à Coluna (L = C)."
       },
       "col_gt_row": {
-        "title": "Coluna Maior que Linha",
+        "title": "Triângulo Superior",
         "description": "Selecione apenas as células onde a Coluna é maior que a Linha (C > L)."
       },
       "mirror_4x4": {
-        "title": "Espelho 4x4",
-        "description": "Espelhe verticalmente (⇅) a matriz 4×4 completa."
+        "title": "Espelho Amplo",
+        "description": "Espelhe verticalmente todos os blocos da matriz original."
       },
       "mirror_4x5": {
-        "title": "Painel Largo 4x5",
-        "description": "Espelhe verticalmente (⇅) todos os blocos da matriz 4×5."
+        "title": "Painel Largo",
+        "description": "Espelhe verticalmente todos os blocos da matriz original."
       },
       "mirror_5x4": {
-        "title": "Grade Intercalada 4x5",
-        "description": "Espelhe verticalmente (⇅) a matriz 4×5 — deslize para marcar mais rápido!"
+        "title": "Grade Intercalada",
+        "description": "Espelhe verticalmente o padrão intercalado na sua matriz."
       },
       "mirror_5x5": {
-        "title": "Desafio Denso 4x5",
-        "description": "Desafio completo de espelhamento vertical (⇅) em 4×5."
+        "title": "Desafio do Painel",
+        "description": "Desafio completo de espelhamento vertical da grade."
       },
       "sum_equals_5": {
         "title": "Soma Exata",
@@ -389,21 +457,62 @@
     "err_incorrect": "Padrão incorreto! Observe com mais atenção.",
     "hint_button_label": "Dica",
     "hint_button_aria": "Mostrar ou ocultar dica da fase",
+    "spotlight": {
+      "bot_name": "Tipster Bot",
+      "dialog_label": "Guia da interface do desafio",
+      "steps": {
+        "prompt": {
+          "title": "Instrução do chamado",
+          "body": "Pode ajudar ler a instrução inicial aqui em cima antes de analisar os post-its já colocados."
+        },
+        "reference": {
+          "title": "Sequência e padrão",
+          "body": "Os objetos nos post-its vão rotacionar ou seguir um padrão. Observe os anteriores e o ângulo de giro para descobrir a lógica até o '?'."
+        },
+        "options": {
+          "title": "Onde pegar a resposta",
+          "body": "Nestes post-its brancos ficam as peças para escolher. Toque ou arraste a peça correta até o espaço '?'."
+        },
+        "hint": {
+          "title": "Botão de Dica (?)",
+          "body": "Bateu dúvida? Toque aqui para abrir o post-it de ajuda e rever o guia visual da transformação."
+        },
+        "pause": {
+          "title": "Menu de Pause",
+          "body": "Use este botão para pausar, conferir o dia e horário do expediente ou ajustar som e tema."
+        }
+      }
+    },
     "mechanics": {
       "drag_to_slot": "Arraste ou toque em uma peça para levá-la até o '?'"
     },
     "prompts": {
       "rotation_sequence": "Observe o giro e complete a sequência:",
       "rotation_cycle": "Qual peça completa o ciclo?",
+      "clock_step_1h": "Cada marcação do relógio vale 30° (1h). Complete o avanço do ponteiro:",
+      "clock_step_2h": "O ponteiro salta de 2 em 2 horas (±60°). Qual posição falta no ciclo?",
+      "clock_step_4h": "O relógio dá saltos de 4 horas (±120°). Descubra a posição que falta:",
+      "clock_progressive": "Auditoria do relógio: o salto aumenta +1h (+30°) a cada passo (+1h, +2h, +3h…). Use a bandeja para simular e complete:",
+      "clock_compound_cycle": "Sincronização de turno: o ponteiro avança +3h (+90°) e depois recua -1h (-30°), alternando. Planeje os passos e complete:",
       "color_sequence": "Complete a sequência de cores:",
       "transform_rotate_90_cw": "Gire a forma 90° no sentido horário:",
       "transform_rotate_90_ccw": "Gire a forma 90° no sentido anti-horário:",
+      "transform_rotate_60_cw": "Avance o ponteiro +2h (+60°) no sentido horário:",
+      "transform_rotate_60_ccw": "Recue o ponteiro -2h (-60°) no sentido anti-horário:",
+      "transform_rotate_120_cw": "Avance o ponteiro +4h (+120°) no sentido horário:",
+      "transform_rotate_120_ccw": "Recue o ponteiro -4h (-120°) no sentido anti-horário:",
       "transform_flip_h": "Espelhe a forma na horizontal:",
       "transform_rotate_180": "Gire a forma 180° (sentido horário):",
       "transform_flip_v": "Espelhe a forma na vertical:",
       "transform_rotate_90_flip_h": "Transformação em 2 etapas:",
+      "clock_transform_calibrate": "Calibração de relógio em 2 etapas:",
+      "clock_transform_sync": "Ajuste fino de ponteiro em 2 etapas:",
       "step_1_rotate_90_cw": "Gire a forma base 90° no sentido horário",
       "step_1_rotate_90_ccw": "Gire a forma base 90° no sentido anti-horário",
+      "step_1_rotate_60_cw": "Avance o ponteiro base +2h (+60°)",
+      "step_1_rotate_60_ccw": "Recue o ponteiro base -2h (-60°)",
+      "step_1_rotate_120_cw": "Avance o ponteiro base +4h (+120°)",
+      "step_1_rotate_120_ccw": "Recue o ponteiro base -4h (-120°)",
       "step_1_rotate_180": "Gire a forma base 180° (sentido horário)",
       "step_1_flip_h": "Espelhe a forma base na horizontal",
       "step_1_flip_v": "Espelhe a forma base na vertical",
@@ -411,27 +520,57 @@
       "step_2_flip_v_result": "Espelhe o RESULTADO 1 na vertical",
       "step_2_rotate_90_cw_result": "Gire o RESULTADO 1 em 90° no sentido horário",
       "step_2_rotate_90_ccw_result": "Gire o RESULTADO 1 em 90° no sentido anti-horário",
+      "step_2_rotate_60_cw_result": "Avance o RESULTADO 1 em +2h (+60°)",
+      "step_2_rotate_60_ccw_result": "Recue o RESULTADO 1 em -2h (-60°)",
+      "step_2_rotate_120_cw_result": "Avance o RESULTADO 1 em +4h (+120°)",
+      "step_2_rotate_120_ccw_result": "Recue o RESULTADO 1 em -4h (-120°)",
       "step_2_rotate_180_result": "Gire o RESULTADO 1 em 180° (meia-volta)",
       "color_palindrome": "Encontre o bloco que completa a simetria da sequência:",
       "color_pairs": "Observe o agrupamento e complete o par correto:",
-      "color_intercalated": "Identifique a alternância e insira o próximo bloco:"
+      "color_intercalated": "Identifique a alternância e insira o próximo bloco:",
+      "color_growing_run": "Cada cor se repete uma vez a mais (1, 2, 3…). Qual falta?",
+      "color_cycle_4": "Descubra o bloco que fecha o ciclo de 4 cores:",
+      "color_double_interleave": "Observe duas trilhas alternadas (ímpar vs. par) e complete:",
+      "color_two_step": "Complete as duas lacunas da sequência em ordem:",
+      "color_step_1": "Passo 1: preencha a primeira lacuna (?) da sequência",
+      "color_step_2": "Passo 2: complete agora a segunda lacuna (?)",
+      "color_rotation_hybrid": "Combine a cor do ciclo com a direção do giro (90°):"
     },
     "hints": {
-      "rotate_cw_90": "Gira 1/4 de volta para a direita a cada passo.",
-      "rotate_ccw_90": "Gira 1/4 de volta para a esquerda a cada passo.",
+      "rotate_cw_30": "O relógio gira 1 hora (+30°) no sentido horário a cada passo.",
+      "rotate_ccw_30": "O relógio recua 1 hora (-30°) no sentido anti-horário a cada passo.",
+      "rotate_cw_60": "Avança 2 marcações do relógio (+60°) no sentido horário por passo.",
+      "rotate_ccw_60": "Recua 2 marcações do relógio (-60°) no sentido anti-horário por passo.",
+      "rotate_cw_90": "Gira 1/4 de volta (3h = 90°) para a direita a cada passo.",
+      "rotate_ccw_90": "Gira 1/4 de volta (3h = 90°) para a esquerda a cada passo.",
+      "rotate_cw_120": "Salta 4 horas (+120°, 1/3 de volta) no sentido horário a cada passo.",
+      "rotate_ccw_120": "Recua 4 horas (-120°, 1/3 de volta) no sentido anti-horário a cada passo.",
       "alternate_180": "Alterna de cabeça para baixo a cada passo (meia-volta).",
       "rotate_cw_45": "Inclina meio passo (45°) para a direita a cada figura.",
       "cycle_cw_90": "Completou a volta inteira: o ciclo recomeça do início.",
       "alternate_pingpong": "Vai e volta alternando sempre entre duas posições.",
       "rotate_ccw_45": "Inclina meio passo (45°) para a esquerda a cada figura.",
+      "rotate_cw_135": "Salta 90° + 45° (135°) no sentido horário por figura.",
+      "rotate_ccw_135": "Salta 90° + 45° (-135°) no sentido anti-horário por figura.",
+      "rotate_progressive_clock": "Conte quantas horas o ponteiro pula entre cada relógio: +1h (+30°), +2h (+60°), +3h (+90°), +4h (+120°).",
+      "rotate_compound_clock": "O passo alterna entre avançar +3h (+90°) e voltar -1h (-30°).",
       "transform_rotate_90_cw": "O topo tomba 1/4 de volta para a direita.",
       "transform_rotate_90_ccw": "O topo tomba 1/4 de volta para a esquerda.",
+      "transform_rotate_60_cw": "Avance 2 horas (+60°) no mostrador no sentido horário.",
+      "transform_rotate_60_ccw": "Volte 2 horas (-60°) no mostrador no sentido anti-horário.",
+      "transform_rotate_120_cw": "Avance 4 horas (+120°) no mostrador no sentido horário.",
+      "transform_rotate_120_ccw": "Volte 4 horas (-120°) no mostrador no sentido anti-horário.",
       "transform_flip_h": "O topo fica em cima; só esquerda e direita trocam de lado.",
       "transform_rotate_180": "Vire de cabeça para baixo: topo vai pra base e lados trocam.",
       "transform_flip_v": "Inverta topo e base mantendo esquerda e direita no lugar.",
       "transform_rotate_90_flip_h": "Um passo por vez: confirme o 1º e aplique o 2º no RESULTADO 1.",
+      "transform_clock_two_step": "Resolva um ajuste de ponteiro por vez: confirme o Passo 1 e aplique o Passo 2 sobre o Resultado 1.",
       "step_1_rotate_90_cw": "Gire 90° (1/4 de volta) para a direita a partir da forma base.",
       "step_1_rotate_90_ccw": "Gire 90° (1/4 de volta) para a esquerda a partir da forma base.",
+      "step_1_rotate_60_cw": "Avance 2 marcações (+60°) no sentido horário a partir da posição inicial.",
+      "step_1_rotate_60_ccw": "Volte 2 marcações (-60°) no sentido anti-horário a partir da posição inicial.",
+      "step_1_rotate_120_cw": "Avance 4 marcações (+120°) no sentido horário a partir da posição inicial.",
+      "step_1_rotate_120_ccw": "Volte 4 marcações (-120°) no sentido anti-horário a partir da posição inicial.",
       "step_1_rotate_180": "Dê meia-volta (180°) na forma base: cada lado passa para o oposto.",
       "step_1_flip_h": "Espelhe a forma base na horizontal: esquerda e direita trocam de lugar.",
       "step_1_flip_v": "Espelhe a forma base na vertical: topo e base trocam de lugar.",
@@ -439,12 +578,22 @@
       "step_2_flip_v_result": "Use o RESULTADO 1 e troque topo com base.",
       "step_2_rotate_90_cw_result": "Use o RESULTADO 1 e gire 1/4 de volta para a direita.",
       "step_2_rotate_90_ccw_result": "Use o RESULTADO 1 e gire 1/4 de volta para a esquerda.",
-      "step_2_rotate_180_result": "Use o RESULTADO 1 e dê meia-volta (180°).",
+      "step_2_rotate_60_cw_result": "Use o RESULTADO 1 e avance 2 marcações (+60°) no sentido horário.",
+      "step_2_rotate_60_ccw_result": "Use o RESULTADO 1 e volte 2 marcações (-60°) no sentido anti-horário.",
+      "step_2_rotate_120_cw_result": "Use o RESULTADO 1 e avance 4 marcações (+120°) no sentido horário.",
+      "step_2_rotate_120_ccw_result": "Use o RESULTADO 1 e volte 4 marcações (-120°) no sentido anti-horário.",
+      "step_2_rotate_180_result": "Use o RESULTADO 1 e dê meia-volta (180° / +6h).",
       "color_alternate_2": "Alterna sempre entre duas cores (A, B, A, B).",
       "color_cycle_3": "Repete o mesmo trio de cores sempre na ordem.",
       "color_palindrome": "Espelho: o final repete o começo de trás pra frente.",
       "color_pairs": "As cores aparecem em pares repetidos (AA, BB, CC).",
-      "color_intercalated": "Uma cor fixa alterna com uma nova cor a cada passo."
+      "color_intercalated": "Uma cor fixa alterna com uma nova cor a cada passo.",
+      "color_growing_run": "A 1ª cor aparece 1 vez, a 2ª aparece 2 vezes e a 3ª aparece 3 vezes (A, BB, CCC).",
+      "color_cycle_4": "O padrão percorre 4 cores distintas antes de recomeçar (A, B, C, D, A, B).",
+      "color_double_interleave": "Posições pares mantêm uma cor âncora, enquanto posições ímpares alternam entre duas cores.",
+      "color_two_step": "Descubra a regra geral da sequência e preencha primeiro a lacuna (?) ativa, depois a seguinte.",
+      "color_rotation_hybrid_cw": "Analise separado: as cores seguem um ciclo de 3 (A, B, C) e a seta gira 90° no sentido horário a cada passo.",
+      "color_rotation_hybrid_ccw": "Analise separado: as cores seguem um ciclo de 3 (A, B, C) e a seta gira 90° no sentido anti-horário a cada passo."
     },
     "colors": {
       "red": "Vermelho",
@@ -651,11 +800,22 @@
       "assistantName": "Malu",
       "managerName": "Sérgio W.",
       "companyName": "Logicompany",
+      "partnerCompanyName": "Tech No Logic",
       "taskGiver01Name": "Dra. Helena",
       "formerITguyName": "Rardi",
       "tipsterBotName": "Tipster Bot"
     },
     "chat": {
+      "header_chapter_eyebrow": "CAP. {chapter}",
+      "stage_short_title": "Chamado #{num}",
+      "dev_track_eyebrow": "Parceria · {partnerCompanyName}",
+      "dev_track_day1_title": "Trilha Dev · Dia 1",
+      "dev_track_day2_title": "Trilha Dev · Dia 2",
+      "dev_track_day3_title": "Trilha Dev · Dia 3",
+      "dev_track_done_title": "Avaliação Concluída",
+      "charade_eyebrow": "Desafio · {companyName}",
+      "charade_intro_title": "Charadas Lógicas",
+      "charade_done_title": "Charadas Resolvidas",
       "joined": "{name} entrou no chat",
       "left": "{name} saiu do chat",
       "participants_you": "você",
@@ -755,6 +915,75 @@
       "task_goal": "{count} fases",
       "btn_start": "Iniciar Chamado"
     },
+    "workday": {
+      "clock_badge": "Dia {day} · {time}",
+      "day_label": "Dia {day}",
+      "tap_to_continue": "Toque para continuar",
+      "btn_view_summary": "Ver resumo do dia",
+      "btn_hide_summary": "Ocultar resumo",
+      "periods": {
+        "morning": "Manhã",
+        "lunch": "Intervalo",
+        "afternoon": "Tarde",
+        "overtime": "Hora-extra"
+      },
+      "transition_end_kicker": "Fim do expediente",
+      "transition_end_title": "Resumo do Dia {day}",
+      "summary_xp_earned": "XP ganho no expediente: +{xp} XP",
+      "summary_tasks_title": "Chamados entregues",
+      "summary_choices_title": "Suas escolhas hoje",
+      "summary_learned_title": "O que você praticou",
+      "perception_question": "Como sentiu o ritmo de hoje?",
+      "perception_options": {
+        "easy": "Tranquilo",
+        "challenging": "Desafiador",
+        "hard": "Difícil"
+      },
+      "btn_next_day": "Encerrar e ir para o Dia {day}",
+      "lunch_break_note": "Aproveite a pausa para respirar — a segunda parte dos chamados começa logo em seguida.",
+      "day_fade_title": "DIA {day}",
+      "learned": {
+        "stage1": "Sequências de rotação horária/anti-horária, passos de 45°/135° e ângulos no relógio analógico.",
+        "stage2": "Espelhamento horizontal/vertical e transformações espaciais em duas etapas.",
+        "stage3": "Padrões cromáticos em ciclo, múltiplas lacunas e sequência híbrida com rotação.",
+        "stage4": "Espelhamento vertical e leitura de coordenadas (Linha, Coluna) em matrizes.",
+        "stage5": "Relações lógicas entre Linha e Coluna em grades maiores."
+      },
+      "choices": {
+        "worked_late": "Aceitou fazer hora-extra no turno noturno",
+        "rested_early": "Encerrou o expediente no horário para descansar",
+        "accepted_matrix_hard": "Topou encarar imediatamente as matrizes avançadas",
+        "deferred_matrix_hard": "Pausou no Lobby antes de encarar o lote avançado"
+      }
+    },
+    "career_offer": {
+      "window_title": "Proposta de Trilha · Tech No Logic",
+      "badge": "Carreira Dev Desbloqueada",
+      "title": "Convite da parceira Tech No Logic",
+      "description": "Com o seu desempenho como Analista Júnior, a empresa parceira Tech No Logic abriu uma avaliação prática de 3 dias em Blocos Python para testar seu perfil de programação.",
+      "focus_note": "Enquanto esta trilha estiver ativa, os demais desafios da Logicompany ficam pausados. Você pode pausar a trilha e retornar quando quiser.",
+      "accept_btn": "Iniciar trilha na Tech No Logic",
+      "later_btn": "Deixar para depois"
+    },
+    "campaignComplete": {
+      "window_title": "Marco da Campanha",
+      "eyebrow": "5/5 Chamados Iniciais Concluídos",
+      "title": "Jornada inicial concluída na Logicompany!",
+      "subtitle": "Você resolveu todos os 5 chamados iniciais disponíveis nesta versão da história.",
+      "grind_title": "Grind de carreira liberado",
+      "grind_desc": "Agora você já pode acumular XP na aba Desafios (incluindo Modos Hard) para subir até {rank} e se preparar para a próxima etapa.",
+      "grind_progress": "{xp} XP atuais · faltam {remaining} XP para {rank}",
+      "grind_reached": "{xp} XP · Cargo {rank} alcançado!",
+      "partial_notice_title": "Conteúdo da história em desenvolvimento",
+      "partial_notice_desc": "Novos capítulos e a trilha de programação chegarão em atualizações futuras. Enquanto isso, você pode rejogar desafios ou recomeçar do zero para testar outras escolhas.",
+      "btn_go_challenges": "Ir para Desafios",
+      "btn_go_lobby": "Voltar ao Lobby",
+      "btn_reset": "Recomeçar história para testar outras escolhas",
+      "reset_confirm_title": "Recomeçar a história do zero?",
+      "reset_confirm_desc": "Isso reinicia seu progresso para o Dia 1 e zera o XP acumulado.",
+      "reset_cancel": "Cancelar",
+      "reset_confirm": "Sim, recomeçar"
+    },
     "promotion": {
       "title": "Parabéns! Você foi Promovido(a)!",
       "badge": "NOVO CARGO DESBLOQUEADO",
@@ -807,9 +1036,9 @@
         "malu_morning_greeting": "Bom dia, meu bem! Dormiu bem? Já tem chamado novo esperando no painel!"
       },
       "post-pattern-recognition-2": {
-        "tipster_bot_intro": "Bip-bop… sou o Tipster, sistema do turno noturno. Só sobrou você aqui no prédio.",
-        "tipster_bot_advice": "A fila da noite zerou. Regra do prédio: luzes apagam em breve. Vai descansar e volta amanhã!",
-        "night_day2_ready": "Bom dia! Vi que você matou tudo ontem à noite — sua área de trabalho já tá liberada. Qualquer coisa me chama!",
+        "manager_closing_1": "Opa, deu seu horário! Cara, show de bola essa entrega, mandou bem demais nos chamados difíceis!",
+        "manager_closing_2": "Mas ó, já deu suas 6 horas — pode bater o ponto e ir! Estágio não pode passar do horário de jeito nenhum, não quero problema com isso. Amanhã a gente continua, beleza?",
+        "night_day2_ready": "Bom dia! Vi que você matou tudo ontem no seu turno — sua área de trabalho já tá liberada. Qualquer coisa me chama!",
         "assistant_all_done": "Prontinho! Os chamados desse turno acabaram.",
         "assistant_go_to_lobby": "Pode relaxar lá na área de trabalho enquanto não chega nada novo, tá? Se aparecer pepino eu te aviso!"
       },
@@ -839,14 +1068,43 @@
         "choiceRestAfterMatrixMessage": "Por enquanto vou dar uma pausa e explorar o Lobby.",
         "replyAcceptMatrixChallenge": "Aí sim, meu bem! Liberei o Chamado #05 no seu painel. Boa sorte!",
         "replyRestAfterMatrix": "Tranquilo! Deixei o Chamado #05 salvo no painel pra quando bater a vontade — te vejo no Lobby!"
+      },
+      "pre-python-blocks": {
+        "pb_welcome_manager": "Olha só quem aceitou o teste da {partnerCompanyName}! Tudo certo por aí na {companyName}?",
+        "pb_welcome_assistant": "Passando rápido pra dar boas-vindas nessa etapa especial! Aqui você vai atender pedidos reais montando lógica em blocos de Python durante 3 dias.",
+        "pb_welcome_manager_ready": "Leia cada e-mail com atenção, organize os blocos e mostre se você tem o perfil pra atuar nas duas empresas. Bora começar!"
+      },
+      "python-blocks-day-2": {
+        "pb_day2_open": "Bom dia! Segundo dia na {partnerCompanyName}. Ontem foi aquecimento com variáveis e condições.",
+        "pb_day2_brief": "Hoje a fila aumenta: chegam listas, repetições com for e filtros combinados. Abra sua caixa de entrada!"
+      },
+      "python-blocks-day-3": {
+        "pb_day3_open": "Terceiro e último dia da trilha de avaliação! Hora de vestir o chapéu de depuração.",
+        "pb_day3_brief": "Os pedidos de hoje trazem código quebrado na produção. Compare o resultado esperado com o que aparece na tela e encontre a linha exata do bug."
+      },
+      "post-python-blocks": {
+        "pb_done_manager": "Trilha concluída com sucesso! Seu desempenho nos 3 dias da {partnerCompanyName} impressionou o time.",
+        "pb_done_assistant": "Parabéns! Agora o intercâmbio entre a {companyName} e a {partnerCompanyName} está oficialmente liberado para a próxima fase da sua carreira.",
+        "pb_done_exchange": "Sempre que quiser treinar no Modo Hard ou bater recordes, o acesso livre está garantido na aba Desafios. Até logo!"
+      },
+      "pre-charade-game": {
+        "charade_intro_assistant": "Enquanto a integração com a {partnerCompanyName} acontecia, a equipe da {companyName} separou um teste clássico de dedução pura!",
+        "charade_intro_bot": "As charadas lógicas cruzam pistas textuais em uma tabela de combinações únicas. Nenhuma pista sobra!",
+        "charade_intro_ready": "Use o raciocínio para preencher todas as células da grade antes de confirmar. Bom desafio!"
+      },
+      "post-charade-game": {
+        "charade_done_assistant": "Mandou muito bem! Todas as charadas da tabela foram solucionadas com lógica pura.",
+        "charade_done_next": "Sempre que quiser afiar a dedução novamente, este desafio continua disponível na aba Desafios!"
       }
     }
   },
   "canvas": {
     "matrix": {
-      "original": "Matriz Original",
-      "mirror": "Sua Matriz (Espelho)",
-      "select": "Matriz de Análise (Linha, Coluna)"
+      "original": "Original",
+      "mirror": "Espelho",
+      "select": "Matriz",
+      "axis_vertical": "VERTICAL",
+      "axis_horizontal": "HORIZONTAL"
     },
     "charade": {
       "library": "Biblioteca",
@@ -897,8 +1155,8 @@
       "completed": "Pode continuar experimentando à vontade, mas lembra que temos que resolver o chamado!"
     },
     "desk": {
-      "window_title_rotation": "Manual de Treinamento • Rotação",
-      "window_title_reflection": "Manual de Treinamento • Espelho vs. Giro",
+      "window_title_rotation": "Rotação",
+      "window_title_reflection": "Espelhamento",
       "desk_title": "Tutorial: Rotação",
       "desk_subtitle": "Orientação Espacial",
       "desk_badge": "Etapa 1 • Giro Mental",
@@ -915,7 +1173,7 @@
       "read_prompt_sequence": "Entenda como funciona o desafio das fases:",
       "read_prompt_flip_h": "Veja como funciona o Espelho Horizontal (⇄):",
       "read_prompt_flip_v": "Veja como funciona o Espelho Vertical (⇅):",
-      "step_1_solved_prompt": "Isso aí! Observe como a peça encaixou em verde. Quando quiser, toque na Nota 2 ou em 'Próximo Passo'!",
+      "step_1_solved_prompt": "Perfeito! Toque em 'Próximo Passo' para continuar.",
       "close_note": "Fechar anotação",
       "swipe_tip": "Deslize para cima ⬆ para praticar na mesa",
       "tap_next_note": "Muito bem! Agora veja a segunda anotação do Rardi e escolha a peça certa.",
@@ -930,7 +1188,7 @@
       "step_prompt_ccw": "No anti-horário (↶), o topo (▲) cai para a esquerda. Leve a peça certa até o '?'!",
       "step_prompt_flip_h": "Espelho Horizontal (⇄): o topo (▲) fica em cima e só os lados trocam. Leve a peça até o '?'!",
       "step_prompt_flip_v": "Espelho Vertical (⇅): inverte topo e base mantendo os lados. Leve a peça até o '?'!",
-      "step_prompt_done": "Perfeito! Durante o jogo, se bater dúvida, toque em '? Dica' no topo para ver essa Cola do Rardi!",
+      "step_prompt_done": "Tudo certo! Toque em 'Iniciar Desafio' para começar.",
       "wrong_cw_picked_ccw": "Quase! Nessa opção o topo tombou para a esquerda (anti-horário ↶). Procure a que o topo (▲) caiu para a DIREITA!",
       "wrong_cw_picked_180": "Ops! Essa peça deu meia-volta (180°) e foi parar de cabeça para baixo. Em 90° horário (↷), o topo cai para a direita!",
       "wrong_ccw_picked_cw": "Quase! Nessa opção o topo caiu para a direita (horário ↷). No anti-horário (↶), o topo (▲) cai para a ESQUERDA!",
@@ -946,11 +1204,18 @@
     "diagram": {
       "top_anchor": "Topo",
       "badges": {
+        "rotate_30": "12h ↷ 1h (+30°)",
+        "rotate_60": "12h ↷ 2h (+60°)",
+        "rotate_ccw_60": "12h ↶ 10h (-60°)",
         "rotate_cw": "12h ↷ 3h",
         "rotate_ccw": "12h ↶ 9h",
+        "rotate_120": "12h ↷ 4h (+120°)",
+        "rotate_ccw_120": "12h ↶ 8h (-120°)",
+        "rotate_135": "+135° ↷",
         "rotate_180": "12h ↻ 6h",
         "rotate_45": "+45° ↷",
         "rotate_ccw_45": "-45° ↶",
+        "rotate_clock_pattern": "1h = 30° no relógio",
         "flip_h": "Esq ⇄ Dir",
         "flip_v": "Topo ⇅ Base"
       }
@@ -977,6 +1242,13 @@
       "note_4_tag_clean": "2. Espelho V",
       "note_4_golden_rule": "Lados fixos • Topo ⇅ Base",
       "note_4_text": "Como reflexo na água: vira de ponta-cabeça mantendo os lados!",
+      "note_30_title": "Passo de 1 Hora (+30° ↷)",
+      "note_60_title": "Salto de 2 Horas (+60° ↷)",
+      "note_ccw_60_title": "Recuo de 2 Horas (-60° ↶)",
+      "note_120_title": "Salto de 4 Horas (+120° ↷)",
+      "note_ccw_120_title": "Recuo de 4 Horas (-120° ↶)",
+      "note_135_title": "Salto Amplo (+135° ↷)",
+      "note_clock_pattern_title": "Leitura no Relógio (1h = 30°)",
       "note_180_title": "Meia-Volta (180°)",
       "note_45_title": "Passo Diagonal (+45° ↷)",
       "note_ccw_45_title": "Diagonal Anti-Horária (-45° ↶)",
@@ -1009,17 +1281,17 @@
       "wrong_angle": "Ainda não está em 180°! Continue girando o bonequinho até ficar de ponta-cabeça."
     },
     "matrix": {
-      "window_title": "Memorando: Matriz & Espelho",
+      "window_title": "Matrizes & Espelho",
       "title": "Laboratório de Matrizes",
       "badge": "Tutorial Prático",
       "instruction": "Complete as duas etapas práticas:",
       "feedback_ok": "Perfeito!",
       "tip_mental": "Use as coordenadas (Linha, Coluna) para conferir cada bloco!",
-      "step_prompt_mirror": "O bloco ciano está no topo (1,1). Toque onde fica o reflexo dele embaixo!",
+      "step_prompt_mirror": "O bloco ciano está no topo da matriz original. Toque onde fica o reflexo dele embaixo!",
       "step_prompt_coords": "Toque na posição 2,1 (Linha 2, Coluna 1).",
-      "read_prompt_mirror": "Veja como funciona o espelho vertical (como um lago):",
+      "read_prompt_mirror": "Veja como funciona o espelho vertical:",
       "read_prompt_coords": "Veja como ler a posição de cada bloco na matriz:",
-      "wrong_mirror_cell": "Ops! No reflexo vertical (⇅), o bloco do topo (1,1) reflete na parte de baixo (2,1).",
+      "wrong_mirror_cell": "Ops! No reflexo vertical, o bloco do topo espelha na parte de baixo da sua matriz.",
       "wrong_coord_cell": "Quase! O 1º número é a Linha (2 = baixo) e o 2º é a Coluna (1 = esquerda).",
       "wrong_coord_swapped": "Você trocou Linha por Coluna! 1,2 é Linha 1, Coluna 2. Queremos 2,1.",
       "row_short": "L{num}",
