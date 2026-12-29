@@ -168,6 +168,7 @@ export default class MatrixMirrorScene extends Phaser.Scene {
   }
 
   isNightMode() {
+    if (this.registry.get("storyMode")) return false;
     const level = this.registry.get("level") ?? 1;
     return level >= 11;
   }

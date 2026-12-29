@@ -1,4 +1,9 @@
 import { resolveStageStartIndex } from "./PatternRecognitionLevels.js";
+import {
+  MATRIX_AFTERNOON_START_MINUTES,
+  STAGE_2_EXTENDED_START_MINUTES,
+  WORKDAY_START_MINUTES,
+} from "../logic/workdayClock.js";
 
 /**
  * Career Ranks in the corporate ladder.
@@ -111,7 +116,7 @@ export const STORY_STAGES = Object.freeze([
     postStageCutsceneId: "post-pattern-recognition-1",
     nextStageId: "stage-2-corrupted-archives",
     workday: {
-      startMinutes: 510,
+      startMinutes: WORKDAY_START_MINUTES,
       durationMinutes: 180,
       endsDay: false,
     },
@@ -145,8 +150,8 @@ export const STORY_STAGES = Object.freeze([
     postStageCutsceneId: "post-pattern-recognition-2",
     nextStageId: "stage-3-advanced-system",
     workday: {
-      startMinutes: 510,
-      nightStartMinutes: 900,
+      startMinutes: WORKDAY_START_MINUTES,
+      nightStartMinutes: STAGE_2_EXTENDED_START_MINUTES,
       durationMinutes: 180,
       endsDay: false,
     },
@@ -174,8 +179,8 @@ export const STORY_STAGES = Object.freeze([
     postStageCutsceneId: "post-pattern-recognition-3",
     nextStageId: "stage-4-matrix-manipulation",
     workday: {
-      startMinutes: 810,
-      durationMinutes: 150,
+      startMinutes: WORKDAY_START_MINUTES,
+      durationMinutes: 180,
       endsDay: false,
     },
     learnedKey: "story.workday.learned.stage3",
@@ -202,8 +207,8 @@ export const STORY_STAGES = Object.freeze([
     postStageCutsceneId: "post-matrix-mirror-1",
     nextStageId: "stage-5-matrix-hard",
     workday: {
-      startMinutes: 960,
-      durationMinutes: 120,
+      startMinutes: MATRIX_AFTERNOON_START_MINUTES,
+      durationMinutes: 90,
       endsDay: "always",
     },
     learnedKey: "story.workday.learned.stage4",
@@ -230,7 +235,7 @@ export const STORY_STAGES = Object.freeze([
     postStageCutsceneId: null,
     nextStageId: null, // Fim das etapas disponíveis nesta versão
     workday: {
-      startMinutes: 540,
+      startMinutes: WORKDAY_START_MINUTES,
       durationMinutes: 180,
       endsDay: "always",
     },

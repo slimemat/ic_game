@@ -2,7 +2,13 @@
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useSettingsStore } from "../../stores/settings";
-import { formatWorkdayTime } from "../../game/logic/workdayClock";
+import {
+  INTERN_SHIFT_END_MINUTES,
+  formatWorkdayTime,
+  resolveWorkdayPeriod,
+} from "../../game/logic/workdayClock";
+import { computeSkyStateForMinutes } from "../../game/utils/duskSky";
+import cloudSprite from "../../assets/images/cloud.png";
 import AudioManager from "../../game/managers/AudioManager";
 import AppIcon from "../ui/AppIcon.vue";
 
@@ -18,18 +24,27 @@ const emit = defineEmits(["complete", "secondary"]);
 const { t } = useI18n();
 const settings = useSettingsStore();
 
-const preciseMinutes = ref(props.transition?.fromMinutes ?? 1020);
+const preciseMinutes = ref(
+  props.transition?.fromMinutes ?? INTERN_SHIFT_END_MINUTES,
+);
 const selectedPerception = ref(null);
 const isFading = ref(false);
 const isClosing = ref(false);
-const scenePhase = ref(settings.reducedMotion ? "end" : "start");
+const isTimelapseActive = ref(!settings.reducedMotion);
 const overlayPhase = ref(settings.reducedMotion ? "card" : "timelapse");
 const isSummaryExpanded = ref(false);
+const cloudLayerEl = ref(null);
 
 let clockTimer = null;
 let fadeTimer = null;
-let skyTimer = null;
 let cardTimer = null;
+
+const CLOUDS = [
+  { id: 1, top: "10%", width: 150, duration: 38, delay: -6, opacity: 0.9 },
+  { id: 2, top: "24%", width: 190, duration: 48, delay: -22, opacity: 0.78 },
+  { id: 3, top: "38%", width: 130, duration: 34, delay: -14, opacity: 0.85 },
+  { id: 4, top: "16%", width: 110, duration: 42, delay: -30, opacity: 0.7 },
+];
 
 const PERCEPTION_OPTIONS = ["easy", "challenging", "hard"];
 
@@ -47,6 +62,11 @@ const mode = computed(() => props.transition?.mode || "end_day");
 const isOvertime = computed(() => props.transition?.period === "overtime");
 const showPerception = computed(
   () => props.transition?.showPerception !== false,
+);
+const activePeriod = computed(() =>
+  resolveWorkdayPeriod(Math.round(preciseMinutes.value), {
+    forceOvertime: isOvertime.value,
+  }),
 );
 const formattedClock = computed(() =>
   formatWorkdayTime(Math.round(preciseMinutes.value)),
@@ -66,59 +86,24 @@ const summary = computed(
     },
 );
 
-const skyState = computed(() => {
-  const settled = scenePhase.value === "end";
-  if (mode.value === "start_day") {
-    return {
-      dia: settled ? 1 : 0,
-      noite: settled ? 0 : 1,
-      entardecer: settled ? 0.12 : 0.35,
-      estrelas: settled ? 0 : 0.9,
-      luzes: settled ? 0 : 0.85,
-      solY: settled ? "12vh" : "52vh",
-      solOpacity: settled ? 1 : 0,
-      luaY: "52vh",
-      luaOpacity: 0,
-    };
+const skyState = computed(() =>
+  computeSkyStateForMinutes(preciseMinutes.value, {
+    isOvertime: isOvertime.value,
+  }),
+);
+
+function setCloudPlaybackRate(rate) {
+  const el = cloudLayerEl.value;
+  if (!el || typeof el.getAnimations !== "function") return;
+  const animations = el.getAnimations({ subtree: true });
+  for (const anim of animations) {
+    try {
+      anim.playbackRate = rate;
+    } catch {
+      // fallback silencioso em navegadores sem suporte a playbackRate dinâmico
+    }
   }
-  if (mode.value === "lunch") {
-    return {
-      dia: 1,
-      noite: 0,
-      entardecer: 0,
-      estrelas: 0,
-      luzes: 0,
-      solY: "8vh",
-      solOpacity: 1,
-      luaY: "52vh",
-      luaOpacity: 0,
-    };
-  }
-  if (isOvertime.value) {
-    return {
-      dia: 0,
-      noite: 1,
-      entardecer: settled ? 0.18 : 0.45,
-      estrelas: 1,
-      luzes: 0.95,
-      solY: "68vh",
-      solOpacity: 0,
-      luaY: settled ? "10vh" : "24vh",
-      luaOpacity: 1,
-    };
-  }
-  return {
-    dia: settled ? 0 : 0.95,
-    noite: settled ? 0.92 : 0.08,
-    entardecer: settled ? 0.42 : 0.2,
-    estrelas: settled ? 0.9 : 0,
-    luzes: settled ? 0.9 : 0,
-    solY: settled ? "66vh" : "12vh",
-    solOpacity: settled ? 0 : 1,
-    luaY: settled ? "10vh" : "50vh",
-    luaOpacity: settled ? 1 : 0,
-  };
-});
+}
 
 const hasSummaryDetails = computed(
   () =>
@@ -150,25 +135,32 @@ const primaryButtonText = computed(
 
 function revealSummaryCard() {
   clearTimeout(cardTimer);
-  const to = Number(props.transition?.toMinutes ?? 1080);
+  const to = Number(props.transition?.toMinutes ?? INTERN_SHIFT_END_MINUTES);
   if (clockTimer !== null) {
     cancelAnimationFrame(clockTimer);
     clockTimer = null;
   }
   preciseMinutes.value = to;
-  scenePhase.value = "end";
+  isTimelapseActive.value = false;
+  setCloudPlaybackRate(1);
   overlayPhase.value = "card";
 }
 
 function startClockAnimation() {
-  const from = Number(props.transition?.fromMinutes ?? 1020);
-  const to = Number(props.transition?.toMinutes ?? 1080);
+  const from = Number(
+    props.transition?.fromMinutes ?? INTERN_SHIFT_END_MINUTES,
+  );
+  const to = Number(props.transition?.toMinutes ?? INTERN_SHIFT_END_MINUTES);
 
   if (settings.reducedMotion || to <= from) {
     preciseMinutes.value = to;
+    isTimelapseActive.value = false;
     overlayPhase.value = "card";
     return;
   }
+
+  isTimelapseActive.value = true;
+  setCloudPlaybackRate(4.5);
 
   const duration = mode.value === "lunch" ? 1200 : 1650;
   const startTime = performance.now();
@@ -176,11 +168,15 @@ function startClockAnimation() {
     const progress = Math.min(1, (now - startTime) / duration);
     const eased = 1 - Math.pow(1 - progress, 3);
     preciseMinutes.value = from + (to - from) * eased;
+    // Desacelera suavemente as nuvens acompanhando o fim do timelapse
+    setCloudPlaybackRate(4.5 - eased * 3.5);
     if (progress < 1) {
       clockTimer = requestAnimationFrame(tick);
     } else {
       preciseMinutes.value = to;
       clockTimer = null;
+      isTimelapseActive.value = false;
+      setCloudPlaybackRate(1);
       cardTimer = setTimeout(() => {
         overlayPhase.value = "card";
       }, 380);
@@ -199,7 +195,9 @@ function handleContinue() {
   isClosing.value = true;
   isFading.value = true;
 
-  AudioManager.play("morning_cock", { volume: 0.7 });
+  if (mode.value === "end_day") {
+    AudioManager.play("morning_cock", { volume: 0.7 });
+  }
 
   const waitMs = settings.reducedMotion ? 350 : 1450;
   fadeTimer = setTimeout(() => {
@@ -209,17 +207,11 @@ function handleContinue() {
 
 onMounted(() => {
   startClockAnimation();
-  if (!settings.reducedMotion) {
-    skyTimer = setTimeout(() => {
-      scenePhase.value = "end";
-    }, 150);
-  }
 });
 
 onBeforeUnmount(() => {
   if (clockTimer !== null) cancelAnimationFrame(clockTimer);
   clearTimeout(fadeTimer);
-  clearTimeout(skyTimer);
   clearTimeout(cardTimer);
 });
 </script>
@@ -258,19 +250,41 @@ onBeforeUnmount(() => {
       <div
         class="sky-astro sky-astro--sun"
         :style="{
-          transform: `translateY(${skyState.solY})`,
+          left: `${skyState.solX}vw`,
+          transform: `translate(-50%, ${skyState.solY}vh)`,
           opacity: skyState.solOpacity,
         }"
       ></div>
       <div
         class="sky-astro sky-astro--moon"
         :style="{
-          transform: `translateY(${skyState.luaY})`,
+          transform: `translateY(${skyState.luaY}vh)`,
           opacity: skyState.luaOpacity,
         }"
       ></div>
 
-      <div class="sky-city">
+      <div
+        ref="cloudLayerEl"
+        class="sky-clouds"
+        :style="{ opacity: skyState.cloudsOpacity }"
+      >
+        <img
+          v-for="cloud in CLOUDS"
+          :key="cloud.id"
+          :src="cloudSprite"
+          alt=""
+          class="sky-cloud"
+          :style="{
+            top: cloud.top,
+            width: `${cloud.width}px`,
+            opacity: cloud.opacity,
+            animationDuration: `${cloud.duration}s`,
+            animationDelay: `${cloud.delay}s`,
+          }"
+        />
+      </div>
+
+      <div class="sky-city" :style="{ opacity: skyState.cityOpacity }">
         <span
           v-for="(b, i) in BUILDINGS"
           :key="i"
@@ -293,9 +307,7 @@ onBeforeUnmount(() => {
           <span class="timelapse-clock-meta">
             {{ $t("story.workday.day_label", { day: summary.day }) }}
             &middot;
-            {{
-              $t(`story.workday.periods.${transition.period || "afternoon"}`)
-            }}
+            {{ $t(`story.workday.periods.${activePeriod}`) }}
           </span>
 
           <div class="timelapse-clock-row">
@@ -409,9 +421,7 @@ onBeforeUnmount(() => {
               <span>{{ formattedClock }}</span>
             </span>
             <span class="period-pill">
-              {{
-                $t(`story.workday.periods.${transition.period || "afternoon"}`)
-              }}
+              {{ $t(`story.workday.periods.${activePeriod}`) }}
             </span>
           </div>
 
@@ -634,10 +644,37 @@ onBeforeUnmount(() => {
 }
 
 .sky-astro--sun {
+  left: 0;
   width: 84px;
   height: 84px;
   background: radial-gradient(circle, #fff3b0 0%, #ffd166 60%, #ffb347 100%);
   box-shadow: 0 0 80px 24px rgba(255, 209, 102, 0.45);
+  transition: opacity 0.4s ease;
+}
+
+.sky-clouds {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: opacity 0.8s ease;
+}
+
+.sky-cloud {
+  position: absolute;
+  left: 0;
+  height: auto;
+  image-rendering: pixelated;
+  animation: workday-cloud-drift linear infinite;
+  will-change: transform;
+}
+
+@keyframes workday-cloud-drift {
+  from {
+    transform: translateX(-220px);
+  }
+  to {
+    transform: translateX(calc(100vw + 220px));
+  }
 }
 
 .sky-astro--moon {
@@ -713,6 +750,24 @@ onBeforeUnmount(() => {
   -webkit-backdrop-filter: blur(18px) saturate(140%);
   color: #0f172a;
   text-align: center;
+}
+
+:global([data-ui-theme="tech-no-logic"]) .timelapse-clock-card {
+  background: rgba(10, 15, 24, 0.88);
+  border-color: rgba(56, 189, 248, 0.45);
+  box-shadow:
+    0 20px 44px rgba(0, 0, 0, 0.48),
+    inset 0 1px 0 rgba(56, 189, 248, 0.2);
+  color: #f1f5f9;
+}
+
+:global([data-ui-theme="tech-no-logic"]) .timelapse-clock-meta,
+:global([data-ui-theme="tech-no-logic"]) .timelapse-clock-analog {
+  color: #38bdf8;
+}
+
+:global([data-ui-theme="tech-no-logic"]) .timelapse-clock-hint {
+  color: #94a3b8;
 }
 
 .timelapse-clock-meta {
@@ -1033,10 +1088,16 @@ onBeforeUnmount(() => {
   .sky-layer,
   .sky-stars,
   .sky-astro,
+  .sky-clouds,
   .city-lights,
   .day-fade-overlay,
   .perception-chip {
     transition: none;
+  }
+
+  .sky-cloud {
+    animation: none;
+    transform: translateX(18vw);
   }
 }
 </style>

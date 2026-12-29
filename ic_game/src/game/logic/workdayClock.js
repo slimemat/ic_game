@@ -7,10 +7,16 @@ export const WORKDAY_PERIODS = Object.freeze({
 
 export const WORKDAY_PRE_START_MINUTES = 8 * 60; // 08:00
 export const WORKDAY_START_MINUTES = 8 * 60 + 30; // 08:30
+export const STAGE_2_EXTENDED_START_MINUTES = 11 * 60 + 30; // 11:30
 export const LUNCH_START_MINUTES = 12 * 60; // 12:00
+export const MATRIX_AFTERNOON_START_MINUTES = 13 * 60; // 13:00
 export const AFTERNOON_START_MINUTES = 13 * 60 + 30; // 13:30
+export const INTERN_SHIFT_END_MINUTES = 14 * 60 + 30; // 14:30
+export const DUSK_START_MINUTES = 16 * 60; // 16:00
 export const WORKDAY_END_MINUTES = 17 * 60; // 17:00
 export const OVERTIME_START_MINUTES = 18 * 60 + 30; // 18:30
+export const DAY_TRANSITION_WINDOW_MINUTES = 90;
+export const MAX_DAY_MINUTES = 23 * 60; // 23:00
 
 /**
  * Formats minutes since 00:00 as "HH:MM".
@@ -116,19 +122,41 @@ export function normalizeWorkdayClock(raw, fallbackDay = 1) {
 }
 
 /**
- * Determines whether a story stage runs late enough to show the sunset sky effect.
- * Single source of truth reused by mini-games and tests.
+ * Resolves the scheduled start time (minutes since 00:00) for a story stage,
+ * accounting for the Stage 2 late-shift decision.
+ *
+ * @param {Record<string, any> | null | undefined} stage
+ * @param {Record<string, any> | null | undefined} [storyDecisions={}]
+ * @returns {number | null}
+ */
+export function resolveStageStartMinutes(stage, storyDecisions = {}) {
+  const workday = stage?.workday;
+  if (!workday) return null;
+  if (
+    stage.stageNumber === 2 &&
+    storyDecisions?.stage2TimeOfDay === "night" &&
+    Number.isFinite(workday.nightStartMinutes)
+  ) {
+    return workday.nightStartMinutes;
+  }
+  return Number.isFinite(workday.startMinutes) ? workday.startMinutes : null;
+}
+
+/**
+ * Determines whether a story stage ends at or after DUSK_START_MINUTES (16:00)
+ * and should display the sunset sky effect. Single source of truth reused by
+ * mini-games and tests.
  *
  * @param {Record<string, any> | null | undefined} stage
  * @param {Record<string, any> | null | undefined} [storyDecisions={}]
  * @returns {boolean}
  */
 export function isStageLateShift(stage, storyDecisions = {}) {
-  if (!stage) return false;
-  if (stage.stageNumber === 2 && storyDecisions?.stage2TimeOfDay === "night") {
-    return true;
-  }
-  return stage.workday?.endsDay === "always";
+  if (!stage?.workday) return false;
+  const startMinutes = resolveStageStartMinutes(stage, storyDecisions);
+  if (!Number.isFinite(startMinutes)) return false;
+  const duration = Math.max(0, Number(stage.workday.durationMinutes) || 0);
+  return startMinutes + duration >= DUSK_START_MINUTES;
 }
 
 /**

@@ -237,3 +237,99 @@ export function advanceDuskController(scene, deltaMs, { locked = false } = {}) {
     computeDuskProgress(elapsed),
   );
 }
+
+/**
+ * Calcula o estado visual contínuo do céu (dia, entardecer, noite, arco do sol e lua)
+ * para um horário em minutos desde 00:00.
+ *
+ * - 06:00–15:59: céu diurno azul claro, sol em arco, sem lua nem estrelas.
+ * - 16:00–18:00: entardecer gradual, sol descendo no horizonte.
+ * - >= 18:00 (ou forceNight/isOvertime): noite com estrelas e lua.
+ *
+ * @param {number} minutesOfDay
+ * @param {{ isOvertime?: boolean }} [options]
+ */
+export function computeSkyStateForMinutes(
+  minutesOfDay,
+  { isOvertime = false } = {},
+) {
+  const mins = (((Number(minutesOfDay) || 0) % 1440) + 1440) % 1440;
+
+  // Arco do sol entre 06:00 (360) e 18:00 (1080)
+  const sunT = Math.max(0, Math.min(1, (mins - 360) / 720));
+  const solX = 12 + sunT * 76; // 12vw -> 88vw
+  // Parábola invertida: pico ao meio-dia (~10vh), horizonte às 06h/18h (~54vh)
+  const arcLift = 4 * sunT * (1 - sunT);
+  const solY = 54 - arcLift * 44;
+
+  if (isOvertime || mins >= 1110) {
+    return {
+      dia: 0,
+      entardecer: mins < 1140 && !isOvertime ? 0.35 : 0.08,
+      noite: 1,
+      estrelas: 1,
+      luzes: 0.95,
+      cloudsOpacity: 0.18,
+      solX,
+      solY: 66,
+      solOpacity: 0,
+      luaY: 12,
+      luaOpacity: 1,
+      cityOpacity: 0.95,
+    };
+  }
+
+  // Dia claro (06:00–15:59): céu azul, nuvens vivas, sem lua nem estrelas
+  if (mins >= 360 && mins < 960) {
+    return {
+      dia: 1,
+      entardecer: 0,
+      noite: 0,
+      estrelas: 0,
+      luzes: 0,
+      cloudsOpacity: 0.92,
+      solX,
+      solY,
+      solOpacity: 1,
+      luaY: 52,
+      luaOpacity: 0,
+      cityOpacity: 0.12,
+    };
+  }
+
+  // Entardecer gradual (16:00–18:30)
+  if (mins >= 960 && mins < 1110) {
+    const duskT = (mins - 960) / 150;
+    const nightT = duskT <= 0.65 ? 0 : (duskT - 0.65) / 0.35;
+    return {
+      dia: Math.max(0, 1 - duskT * 1.1),
+      entardecer: Math.min(1, duskT * 1.15) * (1 - nightT * 0.65),
+      noite: nightT * 0.85,
+      estrelas: nightT * 0.75,
+      luzes: duskT * 0.8,
+      cloudsOpacity: Math.max(0.28, 0.92 - duskT * 0.55),
+      solX,
+      solY: Math.min(64, solY + duskT * 12),
+      solOpacity: Math.max(0, 1 - nightT * 1.2),
+      luaY: 52 - nightT * 38,
+      luaOpacity: nightT,
+      cityOpacity: 0.12 + duskT * 0.8,
+    };
+  }
+
+  // Madrugada (00:00–05:59)
+  return {
+    dia: 0,
+    entardecer: 0,
+    noite: 1,
+    estrelas: 1,
+    luzes: 0.85,
+    cloudsOpacity: 0.15,
+    solX: 12,
+    solY: 66,
+    solOpacity: 0,
+    luaY: 14,
+    luaOpacity: 1,
+    cityOpacity: 0.92,
+  };
+}

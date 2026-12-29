@@ -1036,9 +1036,9 @@
         "malu_morning_greeting": "Bom dia, meu bem! Dormiu bem? Já tem chamado novo esperando no painel!"
       },
       "post-pattern-recognition-2": {
-        "manager_closing_1": "Eita, ainda por aqui? Cara, show de bola essa entrega, mandou bem demais nos chamados difíceis!",
-        "manager_closing_2": "Mas ó, vaza daqui agora! Estágio não pode fazer hora extra de jeito nenhum, vai dar B.O. pro meu lado. Vai descansar que amanhã a gente continua, beleza?",
-        "night_day2_ready": "Bom dia! Vi que você matou tudo ontem à noite — sua área de trabalho já tá liberada. Qualquer coisa me chama!",
+        "manager_closing_1": "Opa, deu seu horário! Cara, show de bola essa entrega, mandou bem demais nos chamados difíceis!",
+        "manager_closing_2": "Mas ó, já deu suas 6 horas — pode bater o ponto e ir! Estágio não pode passar do horário de jeito nenhum, não quero problema com isso. Amanhã a gente continua, beleza?",
+        "night_day2_ready": "Bom dia! Vi que você matou tudo ontem no seu turno — sua área de trabalho já tá liberada. Qualquer coisa me chama!",
         "assistant_all_done": "Prontinho! Os chamados desse turno acabaram.",
         "assistant_go_to_lobby": "Pode relaxar lá na área de trabalho enquanto não chega nada novo, tá? Se aparecer pepino eu te aviso!"
       },

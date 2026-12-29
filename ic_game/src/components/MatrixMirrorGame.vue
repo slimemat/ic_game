@@ -214,6 +214,7 @@ function syncRegistry() {
   game.value?.registry.set("level", currentLevel.value);
   game.value?.registry.set("levelData", currentLevelData.value);
   game.value?.registry.set("inputLocked", isGameInputLocked.value);
+  game.value?.registry.set("storyMode", props.storyMode);
   game.value?.registry.set(DUSK_REGISTRY_ENABLED_KEY, isStageDuskEnabled.value);
 }
 
@@ -322,6 +323,7 @@ onMounted(() => {
         gameInstance.registry.set("inputLocked", isGameInputLocked.value);
         gameInstance.registry.set("level", currentLevel.value);
         gameInstance.registry.set("levelData", currentLevelData.value);
+        gameInstance.registry.set("storyMode", props.storyMode);
         gameInstance.registry.set(
           DUSK_REGISTRY_ENABLED_KEY,
           isStageDuskEnabled.value,

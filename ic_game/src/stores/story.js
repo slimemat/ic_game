@@ -3,12 +3,17 @@ import { computed, ref } from "vue";
 import { STORY_STAGES } from "../game/data/progressionConfig";
 import { calculateStarRating } from "../game/logic/performanceRating";
 import {
+  DAY_TRANSITION_WINDOW_MINUTES,
+  MAX_DAY_MINUTES,
+  STAGE_2_EXTENDED_START_MINUTES,
   WORKDAY_PERIODS,
+  WORKDAY_START_MINUTES,
   advanceWorkdayClock,
   buildDaySummary,
   createInitialWorkdayClock,
   formatWorkdayTime,
   normalizeWorkdayClock,
+  resolveStageStartMinutes,
 } from "../game/logic/workdayClock";
 import { useProgressionStore } from "./progression";
 
@@ -270,12 +275,31 @@ export const useStoryStore = defineStore("story", () => {
           legacyDay,
         );
       } else {
-        const isStage2Overtime =
+        const isStage2Extended =
           currentStageId.value === "stage-2-corrupted-archives" &&
           storyDecisions.value?.stage2TimeOfDay === "night";
-        workdayClock.value = isStage2Overtime
-          ? createInitialWorkdayClock(1, 1110, WORKDAY_PERIODS.OVERTIME)
+        workdayClock.value = isStage2Extended
+          ? createInitialWorkdayClock(1, STAGE_2_EXTENDED_START_MINUTES)
           : createInitialWorkdayClock(legacyDay);
+      }
+
+      // Realinha o relógio salvo caso o jogador recarregue dentro de uma etapa
+      // com horário inicial diferente do salvo (ex.: saves legados).
+      const activeStage =
+        STORY_STAGES.find((s) => s.id === currentStageId.value) || null;
+      const expectedStart = resolveStageStartMinutes(
+        activeStage,
+        storyDecisions.value,
+      );
+      if (
+        checkpoint.value === STORY_CHECKPOINTS.MINIGAME &&
+        Number.isFinite(expectedStart) &&
+        workdayClock.value.minutesOfDay < expectedStart
+      ) {
+        workdayClock.value = createInitialWorkdayClock(
+          workdayClock.value.day,
+          expectedStart,
+        );
       }
 
       dailyLog.value = Array.isArray(data.dailyLog) ? data.dailyLog : [];
@@ -373,7 +397,10 @@ export const useStoryStore = defineStore("story", () => {
     currentStageMistakes.value = 0;
 
     const stage = currentStage.value;
-    const stageStartMinutes = stage.workday?.startMinutes;
+    const stageStartMinutes = resolveStageStartMinutes(
+      stage,
+      storyDecisions.value,
+    );
 
     if (Number.isFinite(stageStartMinutes)) {
       if (workdayClock.value.minutesOfDay < stageStartMinutes) {
@@ -450,15 +477,18 @@ export const useStoryStore = defineStore("story", () => {
    */
   function buildCurrentDayTransitionPayload(toDay) {
     const fromDay = workdayClock.value.day;
-    const endMinutes = Math.max(
+    const endMinutes = Math.min(
+      MAX_DAY_MINUTES,
       workdayClock.value.minutesOfDay,
-      storyDecisions.value?.stage2TimeOfDay === "night" ? 1080 : 1020,
     );
     return {
       fromDay,
       toDay: Math.max(fromDay + 1, Math.trunc(Number(toDay) || fromDay + 1)),
-      fromMinutes: Math.max(510, endMinutes - 90),
-      toMinutes: Math.min(1380, endMinutes),
+      fromMinutes: Math.max(
+        WORKDAY_START_MINUTES,
+        endMinutes - DAY_TRANSITION_WINDOW_MINUTES,
+      ),
+      toMinutes: endMinutes,
       period: workdayClock.value.period,
       summary: buildDaySummary({ day: fromDay, dailyLog: dailyLog.value }),
       nextCheckpoint: null,
@@ -506,13 +536,16 @@ export const useStoryStore = defineStore("story", () => {
     if (shouldShowDayTransition) {
       const fromDay = workdayClock.value.day;
       const toMinutes = Math.min(
-        1380,
-        Math.max(1050, workdayClock.value.minutesOfDay),
+        MAX_DAY_MINUTES,
+        workdayClock.value.minutesOfDay,
       );
       pendingDayTransition.value = {
         fromDay,
         toDay: fromDay + 1,
-        fromMinutes: Math.max(510, toMinutes - 90),
+        fromMinutes: Math.max(
+          WORKDAY_START_MINUTES,
+          toMinutes - DAY_TRANSITION_WINDOW_MINUTES,
+        ),
         toMinutes,
         period: workdayClock.value.period,
         summary: buildDaySummary({ day: fromDay, dailyLog: dailyLog.value }),
@@ -559,10 +592,7 @@ export const useStoryStore = defineStore("story", () => {
     lastStageStars.value = currentStageRating.value.stars;
 
     // Advance unified workday clock and record Visual Novel daily entry
-    const wasOvertime =
-      workdayClock.value.period === WORKDAY_PERIODS.OVERTIME ||
-      (stage.stageNumber === 2 &&
-        storyDecisions.value?.stage2TimeOfDay === "night");
+    const wasOvertime = workdayClock.value.period === WORKDAY_PERIODS.OVERTIME;
     workdayClock.value = advanceWorkdayClock(
       workdayClock.value,
       stage.workday?.durationMinutes || 120,
